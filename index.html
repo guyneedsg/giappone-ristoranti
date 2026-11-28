@@ -51,10 +51,11 @@
   button, a, select, input, textarea { touch-action:manipulation; }
   html, body { height:100%; margin:0; font-family:var(--font-sans); color:var(--ink); background:var(--bg); -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased; }
   #app { display:grid; grid-template-columns:440px 1fr; height:100%; height:100dvh; background:var(--bg); overflow:hidden; }
-  #map { height:100%; position:relative; z-index:1; background:#ebe6dc; }
+  #map-stage { height:100%; position:relative; z-index:1; background:#ebe6dc; overflow:hidden; }
+  #map { width:100%; height:100%; position:relative; z-index:1; background:#ebe6dc; }
   .leaflet-tile-pane { filter:saturate(.72) sepia(.11) brightness(1.03) contrast(.96); }
+  #map-overlay-top, #map-card { display:none; }
   aside#sheet { order:-1; background:var(--surface); border-right:1px solid var(--line); box-shadow:4px 0 24px rgba(26,25,23,.05); display:flex; flex-direction:column; min-height:0; overflow:hidden; position:relative; z-index:4; }
-  .sheet-handle { display:none; }
 
   /* Desktop Editorial Header & Segmented Control */
   header#app-header { padding:16px 18px 12px; border-bottom:1px solid var(--line); flex-shrink:0; background:var(--surface); }
@@ -269,9 +270,23 @@
   .pop a { color:var(--accent); font-weight:700; text-decoration:none; }
   .pop a:hover { text-decoration:underline; }
 
-  /* Editorial Agenda & Interactive Calendar */
+  /* Hotel Distance Pill & Today Strip */
+  .dist-hotel { font-size:.7rem; font-weight:600; font-variant-numeric:tabular-nums; color:var(--ink-2); background:var(--surface-soft); padding:2px 7px; border-radius:999px; white-space:nowrap; }
+  .today-banner { display:flex; align-items:center; justify-content:space-between; gap:8px; width:calc(100% - 28px); margin:10px 14px 2px; padding:9px 13px; border:0; border-radius:13px; background:var(--accent-soft); color:var(--accent); font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; text-align:left; flex-shrink:0; transition:background .15s; }
+  .today-banner:hover { background:#dcece4; }
+  .today-banner .tb-left { display:flex; align-items:center; gap:7px; min-width:0; }
+  .today-banner .tb-left span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .today-banner svg { width:15px; height:15px; flex-shrink:0; }
+  .today-banner .tb-arrow { flex-shrink:0; opacity:.75; }
+
+  /* Editorial Agenda, Interactive Calendar, Notes & To-Do */
   #agenda { padding:0 0 24px; background:var(--surface); }
-  .cal-card { padding:14px 16px 12px; border-bottom:1px solid var(--line); background:var(--bg); }
+  .agenda-top { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 16px 10px; background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:3; }
+  .agenda-subnav { display:inline-flex; align-items:center; gap:2px; padding:3px; border-radius:11px; background:var(--surface-soft); }
+  .agenda-subnav button { font:inherit; font-size:.79rem; font-weight:700; padding:6px 12px; border:0; border-radius:8px; background:transparent; color:var(--ink-2); cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; transition:background .15s, color .15s, box-shadow .15s; }
+  .agenda-subnav button.on { background:var(--surface); color:var(--ink); box-shadow:0 1px 4px rgba(26,25,23,.1); }
+  .todo-cnt-pill { font-size:.67rem; font-weight:800; font-variant-numeric:tabular-nums; background:var(--vermilion-soft); color:var(--vermilion); padding:1px 6px; border-radius:999px; line-height:1.3; }
+  .cal-card { padding:12px 16px 12px; border-bottom:1px solid var(--line); background:var(--bg); }
   .cal-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
   .cal-nav { display:flex; align-items:center; gap:5px; }
   .cal-nav button { width:32px; height:32px; border:0; background:var(--surface); border-radius:10px; cursor:pointer; color:var(--ink); font-size:1rem; line-height:1; display:flex; align-items:center; justify-content:center; padding:0; box-shadow:0 1px 3px rgba(26,25,23,.08); }
@@ -291,9 +306,12 @@
   .cal-day.sel { background:var(--ink) !important; color:#fffdf9 !important; border-color:var(--ink) !important; }
   .cal-dots { display:flex; gap:3px; justify-content:center; min-height:5px; }
   .cal-dot { width:5px; height:5px; border-radius:50%; }
+  .cal-dot.note-dot { background:#a89f91; }
   .cal-day.sel .cal-dot { box-shadow:0 0 0 1px rgba(255,253,249,.75); }
+  .cal-hint { margin:8px 0 0; text-align:center; font-size:.73rem; color:var(--ink-3); }
   .cal-filter-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 16px; background:var(--accent-soft); border-bottom:1px solid var(--line); font-size:.84rem; font-weight:700; color:var(--accent); }
   .cal-filter-bar button { font:inherit; font-size:.76rem; font-weight:700; padding:5px 11px; border:0; background:var(--surface); color:var(--accent); border-radius:999px; cursor:pointer; }
+  .day-empty-inline { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); font-size:.83rem; color:var(--ink-2); background:var(--surface); }
   .ev-form { padding:14px 16px; background:var(--bg); border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:10px; }
   .ev-form-title { font-family:var(--font-serif); font-size:1rem; font-weight:700; color:var(--ink); display:flex; align-items:center; justify-content:space-between; }
   .ev-form label { display:flex; flex-direction:column; gap:4px; font-size:.71rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); }
@@ -304,7 +322,7 @@
   .ev-grid-3 { display:grid; grid-template-columns:1.25fr 1fr .8fr; gap:8px; }
   .ev-form-acts { display:flex; align-items:center; gap:7px; justify-content:flex-end; margin-top:2px; }
   .ev-form-acts .spacer { flex:1; }
-  #agenda h3 { margin:0; padding:11px 16px 7px; font-size:.76rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-2); background:var(--bg); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:1; }
+  #agenda h3 { margin:0; padding:11px 16px 7px; font-size:.76rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-2); background:var(--bg); border-bottom:1px solid var(--line); position:sticky; top:57px; z-index:1; }
   .item { padding:13px 16px; border-bottom:1px solid var(--line); }
   .item-top { display:flex; align-items:flex-start; gap:11px; }
   .ev-dot { width:28px; height:28px; border-radius:9px; color:#fffdf9; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; box-shadow:0 2px 5px rgba(26,25,23,.14); }
@@ -325,7 +343,43 @@
   .item-acts button:hover, .item-acts a:hover { background:var(--surface-soft); }
   .item-acts .go-map { background:var(--accent-soft); border-color:transparent; color:var(--accent); }
   .item-acts .del-ev { color:var(--warn); border-color:#fecaca; }
-  .empty { padding:28px 18px; color:var(--ink-2); font-size:.9rem; display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
+
+  /* Agenda Notes & To-Do Checklist */
+  .notes-panel { padding:14px 16px 8px; display:flex; flex-direction:column; gap:14px; }
+  .day-planner-wrap { padding:14px 16px 6px; border-bottom:1px solid var(--line); background:#faf7f1; }
+  .todo-card { background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:13px 14px; display:flex; flex-direction:column; gap:10px; }
+  .day-planner-wrap .todo-card { background:var(--surface); }
+  .todo-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .todo-head h4 { margin:0; font-family:var(--font-serif); font-size:1rem; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; }
+  .todo-head h4 svg { width:15px; height:15px; color:var(--vermilion); flex-shrink:0; }
+  .todo-clear-btn { border:0; background:transparent; color:var(--ink-3); font:inherit; font-size:.74rem; font-weight:700; cursor:pointer; padding:4px 7px; border-radius:7px; }
+  .todo-clear-btn:hover { background:var(--surface-soft); color:var(--ink); }
+  .todo-add-form { display:flex; gap:6px; align-items:center; }
+  .todo-add-form input { flex:1; min-width:0; font:inherit; font-size:.86rem; padding:9px 12px; border:1px solid var(--line-strong); border-radius:11px; background:var(--surface); color:var(--ink); }
+  .todo-add-form input:focus { outline:none; border-color:var(--ink); }
+  .todo-add-form button { flex-shrink:0; height:38px; padding:0 13px; border:0; border-radius:11px; background:var(--ink); color:#fffdf9; font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+  .todo-add-form button svg { width:14px; height:14px; }
+  .todo-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px; }
+  .todo-item { display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:10px; background:var(--surface); border:1px solid var(--line); }
+  .day-planner-wrap .todo-item { background:var(--bg); }
+  .todo-item.done .todo-txt { text-decoration:line-through; color:var(--ink-3); }
+  .todo-chk { width:22px; height:22px; border-radius:7px; border:1.8px solid var(--line-strong); background:var(--surface); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; padding:0; transition:background .12s, border-color .12s; }
+  .todo-chk svg { width:13px; height:13px; opacity:0; }
+  .todo-item.done .todo-chk { background:var(--accent); border-color:var(--accent); }
+  .todo-item.done .todo-chk svg { opacity:1; }
+  .todo-txt { flex:1; min-width:0; font-size:.88rem; line-height:1.35; color:var(--ink); word-break:break-word; }
+  .todo-del { width:28px; height:28px; border:0; background:transparent; color:var(--ink-3); border-radius:8px; cursor:pointer; font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .todo-del:hover { background:var(--warn-soft); color:var(--warn); }
+  .todo-empty { font-size:.81rem; color:var(--ink-3); margin:0; }
+  .note-area { width:100%; min-height:92px; resize:vertical; font:inherit; font-size:.88rem; line-height:1.5; padding:10px 12px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface); color:var(--ink); }
+  .note-area:focus { outline:none; border-color:var(--ink); }
+  .day-summary-list { display:flex; flex-direction:column; gap:7px; }
+  .day-summary-btn { width:100%; text-align:left; border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:10px 12px; cursor:pointer; font:inherit; display:flex; flex-direction:column; gap:3px; transition:background .12s; }
+  .day-summary-btn:hover { background:var(--surface-soft); }
+  .day-summary-btn strong { font-size:.83rem; color:var(--ink); display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .day-summary-btn span { font-size:.79rem; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .empty { padding:24px 18px; color:var(--ink-2); font-size:.9rem; display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
   .tools { padding:14px 16px; display:flex; flex-wrap:wrap; gap:8px; }
   .tools button { font:inherit; font-size:.8rem; font-weight:600; padding:8px 13px; border:1px solid var(--line-strong); background:var(--surface); border-radius:11px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; gap:6px; }
   .tools button svg { width:14px; height:14px; flex-shrink:0; }
@@ -372,80 +426,94 @@
   #toast.show { opacity:1; }
   [hidden] { display:none !important; }
 
-  /* Mobile Floating Bottom Sheet & Bottom Tab Bar */
+  /* Mobile: Full-Screen 4-Tab Native App Architecture */
   @media (max-width:720px){
-    #app { display:flex; flex-direction:column; height:100%; height:100dvh; overflow:hidden; }
-    #map { width:100%; height:43%; flex-shrink:0; transition:height .28s cubic-bezier(.22,1,.36,1); }
-    #app.map-compact #map { height:32%; }
-    #app.map-expanded #map { height:75%; }
-    #app.map-hidden #map { height:0; overflow:hidden; }
-    .leaflet-top { top:env(safe-area-inset-top); }
-    .leaflet-bottom { bottom:20px; }
-    aside#sheet { order:0; flex:1; min-height:0; border-right:0; border-radius:22px 22px 0 0; margin-top:-18px; box-shadow:0 -8px 28px rgba(26,25,23,.13); background:var(--surface); }
-    #app.map-hidden aside#sheet { border-radius:0; margin-top:0; box-shadow:none; padding-top:env(safe-area-inset-top); }
-    .sheet-handle { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:100%; border:0; background:transparent; padding:10px 16px 6px; cursor:pointer; flex-shrink:0; touch-action:none; }
-    .sheet-pill { width:38px; height:4px; border-radius:999px; background:#d5cec2; transition:background .15s, width .15s; }
-    .sheet-handle:active .sheet-pill { width:46px; background:var(--ink-3); }
-    .sheet-hint { display:none; font:inherit; font-size:.77rem; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:5px 13px; border-radius:999px; align-items:center; gap:5px; }
-    .sheet-hint svg { width:13px; height:13px; flex-shrink:0; }
-    #app.map-hidden .sheet-handle { padding:8px 16px 6px; border-bottom:1px solid var(--line); }
-    #app.map-hidden .sheet-pill { display:none; }
-    #app.map-hidden .sheet-hint { display:inline-flex; }
+    #app { display:flex; flex-direction:column; height:100%; height:100dvh; overflow:hidden; background:var(--surface); }
+    #app:not(.view-map) #map-stage { display:none; }
+    #app.view-map aside#sheet { display:none; }
+    #map-stage { flex:1; min-height:0; position:relative; width:100%; }
+    aside#sheet { order:0; flex:1; min-height:0; border-right:0; box-shadow:none; padding-top:env(safe-area-inset-top); }
+    .leaflet-top { top:calc(54px + env(safe-area-inset-top)); }
 
-    /* Hide redundant desktop brand row on mobile (bottom bar handles navigation!) */
+    /* Floating Top City & Filter Strip over Full-Screen Mobile Map */
+    #map-overlay-top { display:flex; align-items:center; gap:6px; position:absolute; top:calc(10px + env(safe-area-inset-top)); left:10px; right:10px; z-index:650; pointer-events:none; }
+    .map-chips-scroll { display:flex; align-items:center; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:2px 26px 2px 2px; flex:1; min-width:0; pointer-events:auto; -webkit-mask-image:linear-gradient(to right, #000 92%, transparent 100%); mask-image:linear-gradient(to right, #000 92%, transparent 100%); }
+    .map-chips-scroll::-webkit-scrollbar { display:none; }
+    .map-chip { font:inherit; font-size:.78rem; font-weight:700; padding:7px 12px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; white-space:nowrap; flex-shrink:0; }
+    .map-chip.on { background:var(--ink); color:#fffdf9; border-color:var(--ink); }
+    .map-open-pill { pointer-events:auto; font:inherit; font-size:.76rem; font-weight:700; padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink-2); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; white-space:nowrap; flex-shrink:0; }
+    .map-open-pill.on { background:var(--accent); color:#fffdf9; border-color:var(--accent); }
+
+    /* Apple Maps / Airbnb Bottom Pin Preview Card on Mobile Map */
+    #map-card { display:block; position:absolute; left:12px; right:12px; bottom:14px; z-index:700; background:var(--surface); border-radius:18px; padding:14px 15px; border:1px solid var(--line); box-shadow:0 12px 34px rgba(26,25,23,.22); }
+    .mc-top { display:flex; align-items:flex-start; gap:11px; }
+    .mc-body { flex:1; min-width:0; }
+    .mc-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+    .mc-title { font-family:var(--font-serif); font-size:1.05rem; font-weight:700; color:var(--ink); line-height:1.25; }
+    .mc-close { border:0; background:var(--surface-soft); color:var(--ink-2); width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .mc-sub { font-size:.8rem; color:var(--ink-2); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mc-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:7px; }
+    .mc-acts { display:flex; gap:7px; margin-top:11px; }
+    .mc-acts .btn-sm { flex:1; justify-content:center; padding:9px 10px; font-size:.82rem; }
+    .mc-acts .mc-ico-btn { flex:0 0 auto; padding:9px 12px; }
+
+    /* Clean Full-Screen Header in Posti (bottom bar handles navigation!) */
     .brand-row { display:none; }
-    header#app-header { padding:2px 14px 10px; border-bottom:1px solid var(--line); }
+    header#app-header { padding:10px 14px 10px; border-bottom:1px solid var(--line); }
     header#app-header.mobile-empty { display:none; }
-    #elenco-controls { margin-top:2px; gap:8px; }
+    #elenco-controls { margin-top:0; gap:8px; }
     #search { font-size:16px; padding:8px 2px; }
     .filter-trigger { height:36px; padding:0 11px; }
-    #chips, #filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:2px; padding-right:18px; -webkit-mask-image:linear-gradient(to right, #000 88%, transparent 100%); mask-image:linear-gradient(to right, #000 88%, transparent 100%); }
+    #chips, #filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:2px; padding-right:26px; -webkit-mask-image:linear-gradient(to right, #000 92%, transparent 100%); mask-image:linear-gradient(to right, #000 92%, transparent 100%); }
     #chips::-webkit-scrollbar, #filters::-webkit-scrollbar { display:none; }
     #chips button { padding:7px 13px; font-size:.82rem; }
     #filters button { padding:7px 12px; font-size:.8rem; }
-    .filter-drawer select, #place-note, .item textarea, .ev-form input, .ev-form select, .ev-form textarea { font-size:16px; }
+    .filter-drawer select, #place-note, .item textarea, .ev-form input, .ev-form select, .ev-form textarea, .todo-add-form input, .note-area { font-size:16px; }
     .filter-drawer-row button { padding:8px 12px; font-size:.82rem; }
-    .list-meta { display:block; padding:7px 16px 3px; }
-    #app.map-expanded #filters, #app.map-expanded .list-meta, #app.map-expanded #more-filters { display:none !important; }
-    #list .row-main { padding:12px 4px 12px 15px; gap:11px; }
+    .list-meta { display:block; padding:8px 16px 3px; }
+    #list .row-main { padding:13px 4px 13px 15px; gap:11px; }
     .row-actions { padding-right:8px; }
     .icon-btn { width:38px; height:38px; }
     .icon-btn svg { width:18px; height:18px; }
-    #detail { padding:0 14px 20px; }
+    #detail { padding:0 14px 24px; }
     .info-split { grid-template-columns:1fr; gap:0; }
     .info-split > div + div { padding-top:11px; margin-top:11px; border-top:1px solid var(--line); }
     .btn-sm { padding:8px 12px; font-size:.82rem; }
-    .pop { max-width:215px; font-size:.8rem; }
-    .pop .btn-sm { padding:6px 9px; font-size:.76rem; }
+    .agenda-top { padding:10px 14px 9px; }
+    #agenda h3 { top:53px; }
     .cal-card { padding:11px 12px 10px; }
     .cal-nav button { width:34px; height:34px; }
     .cal-day { min-height:38px; font-size:.81rem; }
     .ev-grid-3 { grid-template-columns:1fr 1fr; }
-    #hotels-view { padding:14px 14px 20px; }
+    #hotels-view { padding:14px 14px 24px; }
 
-    /* Native Mobile Bottom Tab Bar */
-    #bottom-nav { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; padding:6px 10px calc(8px + env(safe-area-inset-bottom)); background:rgba(255,253,249,.96); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--line); flex-shrink:0; z-index:6; }
-    #bottom-nav button { position:relative; border:0; background:transparent; color:var(--ink-3); font:inherit; font-size:.71rem; font-weight:700; padding:5px 4px 3px; border-radius:12px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; transition:color .15s; }
+    /* Native 4-Tab Mobile Bottom Bar */
+    #bottom-nav { display:grid; grid-template-columns:repeat(4, 1fr); gap:2px; padding:6px 8px calc(8px + env(safe-area-inset-bottom)); background:rgba(255,253,249,.97); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--line); flex-shrink:0; z-index:20; }
+    #bottom-nav button { position:relative; border:0; background:transparent; color:var(--ink-3); font:inherit; font-size:.7rem; font-weight:700; padding:4px 2px 2px; border-radius:12px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; transition:color .15s; }
     #bottom-nav button .nav-ico { width:44px; height:28px; border-radius:999px; display:flex; align-items:center; justify-content:center; transition:background .15s; position:relative; }
     #bottom-nav button svg { width:19px; height:19px; }
     #bottom-nav button.on { color:var(--ink); }
-    #bottom-nav button.on .nav-ico { background:var(--surface-soft); color:var(--vermilion); }
-    #bottom-nav button[data-v="alloggi"].on .nav-ico { background:var(--hotel-soft); color:var(--hotel); }
+    #bottom-nav button[data-v="elenco"].on .nav-ico { background:var(--vermilion-soft); color:var(--vermilion); }
+    #bottom-nav button[data-v="mappa"].on .nav-ico { background:var(--accent-soft); color:var(--accent); }
     #bottom-nav button[data-v="agenda"].on .nav-ico { background:var(--accent-soft); color:var(--accent); }
+    #bottom-nav button[data-v="alloggi"].on .nav-ico { background:var(--hotel-soft); color:var(--hotel); }
     #nav-agenda-count { position:absolute; top:-4px; right:1px; font-style:normal; font-size:.6rem; font-weight:800; font-variant-numeric:tabular-nums; background:var(--vermilion); color:#fff; padding:1px 5px; border-radius:999px; line-height:1.25; border:2px solid var(--surface); }
     #toast { bottom:calc(74px + env(safe-area-inset-bottom)); }
   }
-  @media (prefers-reduced-motion:reduce){ #map, #toast, .pin, .sheet-pill { transition:none; } }
+  @media (prefers-reduced-motion:reduce){ #toast, .pin { transition:none; } }
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="map"></div>
+  <div id="map-stage">
+    <div id="map"></div>
+    <div id="map-overlay-top">
+      <div class="map-chips-scroll" id="map-chips"></div>
+      <button type="button" id="map-open-toggle" class="map-open-pill" title="Mostra solo aperti">Aperti</button>
+    </div>
+    <div id="map-card" hidden></div>
+  </div>
   <aside id="sheet">
-    <button type="button" id="sheet-handle" class="sheet-handle" aria-label="Ridimensiona mappa">
-      <span class="sheet-pill"></span>
-      <span class="sheet-hint" id="sheet-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Mostra mappa ▾</span>
-    </button>
     <header id="app-header">
       <div class="brand-row">
         <h1><span class="brand-mark" aria-hidden="true">食</span><span class="title-txt">Giappone</span><span id="count"></span></h1>
@@ -502,26 +570,31 @@
         </div>
       </div>
     </header>
+    <button type="button" id="today-banner" class="today-banner" hidden></button>
     <div id="list-meta" class="list-meta"></div>
     <ul id="list"></ul>
     <div id="agenda" hidden></div>
     <div id="hotels-view" hidden></div>
     <div id="detail" hidden></div>
-    <nav id="bottom-nav" aria-label="Navigazione principale">
-      <button type="button" class="on" data-v="elenco">
-        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
-        <span>Posti</span>
-      </button>
-      <button type="button" data-v="agenda">
-        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><em id="nav-agenda-count"></em></span>
-        <span>Agenda</span>
-      </button>
-      <button type="button" data-v="alloggi">
-        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8v11"/><path d="M2 15h20"/><path d="M22 19v-7a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11.5" r="1.5"/></svg></span>
-        <span>Alloggi</span>
-      </button>
-    </nav>
   </aside>
+  <nav id="bottom-nav" aria-label="Navigazione principale">
+    <button type="button" class="on" data-v="elenco">
+      <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a8 8 0 0 1-16 0Z"/><path d="M7 19h10"/><path d="M5 8l14-4"/></svg></span>
+      <span>Posti</span>
+    </button>
+    <button type="button" data-v="mappa">
+      <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></span>
+      <span>Mappa</span>
+    </button>
+    <button type="button" data-v="agenda">
+      <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><em id="nav-agenda-count"></em></span>
+      <span>Agenda</span>
+    </button>
+    <button type="button" data-v="alloggi">
+      <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8v11"/><path d="M2 15h20"/><path d="M22 19v-7a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11.5" r="1.5"/></svg></span>
+      <span>Alloggi</span>
+    </button>
+  </nav>
 </div>
 <div id="taxi-modal" hidden role="dialog" aria-modal="true" aria-labelledby="taxi-name">
   <div class="taxi-card">
@@ -1023,10 +1096,15 @@ function copyText(txt, okMsg = 'Copiato') {
   } else fallback();
 }
 
-// Stato persistente: preferiti (★), provati (✓), note locali ed eventi Agenda
+// Stato persistente: preferiti (★), provati (✓), note locali, eventi, checklist e appunti Agenda
 const STATE_KEY = 'ristoranti-state-v1';
 const EVENTS_KEY = 'agenda-events-v1';
+const OVERRIDES_KEY = 'agenda-overrides-v1';
+const TODOS_KEY = 'agenda-todos-v1';
+const DAYNOTES_KEY = 'agenda-daynotes-v1';
+const LAST_CITY_KEY = 'lastCity-v1';
 const PLACE_NOTE_PREFIX = 'note-place:';
+
 let userState = {};
 try { userState = JSON.parse(localStorage.getItem(STATE_KEY) || '{}') || {}; } catch (e) { userState = {}; }
 function getState(r) { return userState[baseName(r.nome)] || {}; }
@@ -1037,6 +1115,68 @@ try {
   if (Array.isArray(parsed)) customEvents = parsed.filter(e => e && typeof e === 'object' && e.title);
 } catch (e) { customEvents = []; }
 function saveCustomEvents() { try { localStorage.setItem(EVENTS_KEY, JSON.stringify(customEvents)); } catch (e) {} }
+
+let eventOverrides = {};
+try {
+  const parsed = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || '{}');
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) eventOverrides = parsed;
+} catch (e) { eventOverrides = {}; }
+function saveEventOverrides() { try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(eventOverrides)); } catch (e) {} }
+
+let agendaTodos = {};
+try {
+  const parsed = JSON.parse(localStorage.getItem(TODOS_KEY) || '{}');
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) agendaTodos = parsed;
+} catch (e) { agendaTodos = {}; }
+function saveAgendaTodos() { try { localStorage.setItem(TODOS_KEY, JSON.stringify(agendaTodos)); } catch (e) {} }
+function getTodos(scope) { return Array.isArray(agendaTodos[scope]) ? agendaTodos[scope] : []; }
+function addTodoItem(scope, text) {
+  const clean = String(text || '').trim();
+  if (!clean) return false;
+  if (!Array.isArray(agendaTodos[scope])) agendaTodos[scope] = [];
+  agendaTodos[scope].push({ id: 'td-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 5), text: clean, done: false });
+  saveAgendaTodos();
+  return true;
+}
+function toggleTodoItem(scope, id) {
+  const list = getTodos(scope);
+  const item = list.find(x => x.id === id);
+  if (!item) return;
+  item.done = !item.done;
+  saveAgendaTodos();
+}
+function deleteTodoItem(scope, id) {
+  const list = getTodos(scope).filter(x => x.id !== id);
+  if (list.length) agendaTodos[scope] = list;
+  else delete agendaTodos[scope];
+  saveAgendaTodos();
+}
+function clearDoneTodos(scope) {
+  const list = getTodos(scope).filter(x => !x.done);
+  if (list.length) agendaTodos[scope] = list;
+  else delete agendaTodos[scope];
+  saveAgendaTodos();
+}
+function countOpenTodos() {
+  let n = 0;
+  Object.values(agendaTodos).forEach(arr => {
+    if (Array.isArray(arr)) arr.forEach(t => { if (t && !t.done) n++; });
+  });
+  return n;
+}
+
+let agendaDayNotes = {};
+try {
+  const parsed = JSON.parse(localStorage.getItem(DAYNOTES_KEY) || '{}');
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) agendaDayNotes = parsed;
+} catch (e) { agendaDayNotes = {}; }
+function getDayNote(scope) { return typeof agendaDayNotes[scope] === 'string' ? agendaDayNotes[scope] : ''; }
+function setDayNote(scope, val) {
+  const v = String(val || '');
+  if (v.trim()) agendaDayNotes[scope] = v;
+  else delete agendaDayNotes[scope];
+  try { localStorage.setItem(DAYNOTES_KEY, JSON.stringify(agendaDayNotes)); } catch (e) {}
+}
 
 const placeNoteKey = r => PLACE_NOTE_PREFIX + baseName(r.nome);
 function getPlaceNote(r) { try { return localStorage.getItem(placeNoteKey(r)) || ''; } catch (e) { return ''; } }
@@ -1075,6 +1215,9 @@ function buildSyncUrl() {
   const payload = { v: 1 };
   if (Object.keys(userState).length) payload.st = userState;
   if (customEvents.length) payload.ev = customEvents;
+  if (Object.keys(eventOverrides).length) payload.ov = eventOverrides;
+  if (Object.keys(agendaTodos).length) payload.td = agendaTodos;
+  if (Object.keys(agendaDayNotes).length) payload.dn = agendaDayNotes;
   const rn = {}, an = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
@@ -1095,7 +1238,7 @@ function checkSyncHash() {
   let data;
   try { data = decodeSyncPayload(m[1]); } catch (e) { return ''; }
   if (!data || data.v !== 1) return '';
-  let stCount = 0, evCount = 0, noteCount = 0;
+  let stCount = 0, evCount = 0, noteCount = 0, todoCount = 0;
   if (data.st && typeof data.st === 'object') {
     Object.entries(data.st).forEach(([k, v]) => {
       if (!v || typeof v !== 'object') return;
@@ -1127,6 +1270,47 @@ function checkSyncHash() {
     });
     saveCustomEvents();
   }
+  if (data.ov && typeof data.ov === 'object') {
+    Object.entries(data.ov).forEach(([id, ov]) => {
+      if (!ov || typeof ov !== 'object') return;
+      eventOverrides[id] = {
+        title: String(ov.title || ''),
+        type: EVENT_TYPES[ov.type] ? ov.type : 'altro',
+        date: String(ov.date || ''),
+        time: String(ov.time || ''),
+        city: String(ov.city || ''),
+        addr: String(ov.addr || ''),
+        note: String(ov.note || '')
+      };
+      evCount++;
+    });
+    saveEventOverrides();
+  }
+  if (data.td && typeof data.td === 'object') {
+    Object.entries(data.td).forEach(([scope, arr]) => {
+      if (!Array.isArray(arr)) return;
+      const existing = getTodos(scope).slice();
+      arr.forEach(t => {
+        if (!t || !t.text) return;
+        const clean = { id: t.id || ('td-' + Math.random().toString(36).slice(2, 8)), text: String(t.text), done: !!t.done };
+        const idx = existing.findIndex(x => x.id === clean.id || x.text === clean.text);
+        if (idx >= 0) existing[idx] = clean;
+        else existing.push(clean);
+        todoCount++;
+      });
+      if (existing.length) agendaTodos[scope] = existing;
+    });
+    saveAgendaTodos();
+  }
+  if (data.dn && typeof data.dn === 'object') {
+    Object.entries(data.dn).forEach(([scope, val]) => {
+      if (typeof val === 'string' && val.trim()) {
+        agendaDayNotes[scope] = val;
+        noteCount++;
+      }
+    });
+    try { localStorage.setItem(DAYNOTES_KEY, JSON.stringify(agendaDayNotes)); } catch (e) {}
+  }
   if (data.rn && typeof data.rn === 'object') {
     Object.entries(data.rn).forEach(([k, v]) => {
       if (typeof v === 'string' && v.trim()) {
@@ -1146,16 +1330,44 @@ function checkSyncHash() {
   const parts = [];
   if (stCount) parts.push(stCount + ' preferiti/provati');
   if (evCount) parts.push(evCount + (evCount === 1 ? ' evento' : ' eventi'));
+  if (todoCount) parts.push(todoCount + ' da fare');
   if (noteCount) parts.push(noteCount + (noteCount === 1 ? ' nota' : ' note'));
   return parts.length ? 'Sincronizzato: ' + parts.join(', ') : 'Dati sincronizzati dal link';
 }
 const pendingSyncToast = checkSyncHash();
 
-let current = "Tutte", activeView = "elenco", selected = -1, tempMarker = -1, initialized = false, dirtyList = false;
+const HOTEL_SHORT = {
+  Osaka: '302 Kuromon',
+  Koyasan: 'Hojo-in',
+  Kyoto: 'Tavinos',
+  Hakone: 'Ryuguden',
+  Kamakura: 'Plat Hostel',
+  Tokyo: 'Yoin Hotel'
+};
+const hotelByCity = new Map(HOTELS.map(h => [h.citta, h]));
+function hotelDistInfo(r) {
+  const h = hotelByCity.get(r.citta);
+  if (!h) return null;
+  const km = distKm(h.lat, h.lng, r.lat, r.lng);
+  if (km < 0.03) return null; // è lo stesso alloggio
+  return { km, shortName: HOTEL_SHORT[r.citta] || h.nome, fullName: h.nome };
+}
+function detectInitialCity() {
+  const todayIso = tokyoNow().iso;
+  const activeStay = HOTELS.find(h => h.from && h.to && todayIso >= h.from && (todayIso < h.to || (todayIso === '2026-12-30' && h.to === '2026-12-30')));
+  if (activeStay) return activeStay.citta;
+  try {
+    const saved = localStorage.getItem(LAST_CITY_KEY);
+    if (saved && (saved === 'Tutte' || saved === 'Prenotati' || CITTA[saved])) return saved;
+  } catch (e) {}
+  return 'Tutte';
+}
+
+let current = detectInitialCity(), activeView = "elenco", selected = -1, tempMarker = -1, initialized = false, dirtyList = false;
 let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", catFilter = "";
 let userPos = null, userMarker = null, userCircle = null, locateBtnEl = null;
-let legendPanelEl = null, legendBtnEl = null, mapMode = "normal";
-let calYear = 2026, calMonth = 11, agendaSelectedDate = "", editingEvent = null;
+let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false;
+let calYear = 2026, calMonth = 11, agendaSelectedDate = "", agendaTab = "programma", editingEvent = null;
 const filters = { near: false, walkin: false, open: false, nochain: false, star: false, todo: false };
 const savedScroll = { elenco: 0, agenda: 0, alloggi: 0 };
 const isTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
@@ -1167,52 +1379,162 @@ function setLegendOpen(open) {
   legendBtnEl.classList.toggle('active', open);
   legendBtnEl.setAttribute('aria-expanded', String(open));
 }
-function setMapMode(mode) {
-  mapMode = mode || 'normal';
-  const app = $('app');
-  app.classList.toggle('map-compact', mapMode === 'compact');
-  app.classList.toggle('map-expanded', mapMode === 'expanded');
-  app.classList.toggle('map-hidden', mapMode === 'hidden');
-  const handle = $('sheet-handle');
-  if (handle) {
-    handle.setAttribute('aria-label', mapMode === 'hidden' ? 'Mostra mappa' : (mapMode === 'expanded' ? 'Torna alla vista bilanciata' : 'Espandi mappa'));
+function isMapVisible() {
+  return hasMap && map && (!isMobileLayout() || activeView === 'mappa');
+}
+function hideMapCard() {
+  const card = $('map-card');
+  if (card) { card.hidden = true; card.innerHTML = ''; }
+}
+function enterMobileMap(onReady) {
+  if (!hasMap || !map) return;
+  activeView = 'mappa';
+  closeDetail(true);
+  $('app').classList.add('view-map');
+  document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'mappa'));
+  syncMapOverlay();
+  pendingMapFit = false;
+  requestAnimationFrame(() => setTimeout(() => {
+    map.invalidateSize();
+    if (onReady) onReady();
+  }, 45));
+}
+function showMapCardPlace(i) {
+  const r = RISTORANTI[i];
+  if (!r) return;
+  const card = $('map-card');
+  const stay = stayMap.get(baseName(r.nome));
+  const phone = extractPhone(r);
+  const cl = closedInfo(r, dayChoice);
+  const hDist = !userPos ? hotelDistInfo(r) : null;
+  const distTag = userPos
+    ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>`
+    : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} · ${esc(hDist.shortName)}</span>` : '');
+  const tlog = r.tabelog ? `<span class="tlog-pill">★ ${esc(r.tabelog)}</span>` : '';
+  const statusTag = cl.closed
+    ? `<span class="tag closed">${esc(cl.badge)}</span>`
+    : (r.pr.length ? '<span class="tag book-solid">Prenotato</span>' : (isCashOnly(r) ? `<span class="tag cash">${ICONS.cash}Contanti</span>` : ''));
+  card.innerHTML = `
+    <div class="mc-top">
+      ${catDotHtml(r)}
+      <div class="mc-body">
+        <div class="mc-head">
+          <div class="mc-title">${esc(baseName(r.nome))}</div>
+          <button type="button" class="mc-close" aria-label="Chiudi anteprima">×</button>
+        </div>
+        <div class="mc-sub">${esc(r.citta)}${r.zona && r.zona !== '—' ? ' · ' + esc(r.zona) : ''}${r.cosa ? ' · ' + esc(r.cosa) : ''}</div>
+        ${(tlog || distTag || statusTag) ? `<div class="mc-meta">${tlog}${distTag}${statusTag}</div>` : ''}
+      </div>
+    </div>
+    <div class="mc-acts">
+      <button type="button" class="btn-sm primary mc-open">Scheda</button>
+      <a class="btn-sm maps" href="${mapsUrl(r)}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>
+      ${r.ind ? `<button type="button" class="btn-sm mc-ico-btn mc-taxi" title="Mostra al tassista" aria-label="Mostra al tassista">${ICONS.taxi}</button>` : ''}
+    </div>`;
+  card.querySelector('.mc-close').onclick = () => { hideMapCard(); setSelectedPin(-1); };
+  card.querySelector('.mc-open').onclick = () => show(i);
+  if (r.ind) {
+    card.querySelector('.mc-taxi').onclick = () => openTaxiCard({
+      title: stay ? stay.nome : baseName(r.nome),
+      sub: r.citta + (r.zona && r.zona !== '—' ? ' · ' + r.zona : ''),
+      addr: r.ind,
+      phone
+    });
   }
-  if (hasMap && map && mapMode !== 'hidden') {
-    setTimeout(() => map.invalidateSize(), 110);
-    setTimeout(() => map.invalidateSize(), 310);
+  card.hidden = false;
+}
+function showMapCardHotel(h) {
+  if (!h) return;
+  const card = $('map-card');
+  const sub = [h.citta, h.zona, h.note].filter(Boolean).join(' · ');
+  card.innerHTML = `
+    <div class="mc-top">
+      <span class="cat-dot stay">${ICONS.hotel}</span>
+      <div class="mc-body">
+        <div class="mc-head">
+          <div class="mc-title">${esc(h.nome)}</div>
+          <button type="button" class="mc-close" aria-label="Chiudi anteprima">×</button>
+        </div>
+        <div class="mc-sub">${esc(sub)}</div>
+      </div>
+    </div>
+    <div class="mc-acts">
+      ${h.ind ? `<button type="button" class="btn-sm primary mc-taxi">${ICONS.taxi} Tassista</button>` : ''}
+      <a class="btn-sm maps" href="${mapsUrl(h)}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>
+      ${h.phone ? `<a class="btn-sm mc-ico-btn" href="tel:${esc(h.phone)}" title="Chiama" aria-label="Chiama">${ICONS.phone}</a>` : ''}
+    </div>`;
+  card.querySelector('.mc-close').onclick = hideMapCard;
+  if (h.ind) {
+    card.querySelector('.mc-taxi').onclick = () => openTaxiCard({
+      title: h.nome,
+      sub: h.citta + (h.zona ? ' · ' + h.zona : ''),
+      addr: h.ind,
+      phone: h.phone || ''
+    });
+  }
+  card.hidden = false;
+}
+function showMapCardEvent(ev, meta, evMapsUrl) {
+  const card = $('map-card');
+  const et = EVENT_TYPES[ev.type] || EVENT_TYPES.altro;
+  card.innerHTML = `
+    <div class="mc-top">
+      <span class="ev-dot" style="background:${et.color}">${et.icon}</span>
+      <div class="mc-body">
+        <div class="mc-head">
+          <div class="mc-title">${esc(ev.title)}</div>
+          <button type="button" class="mc-close" aria-label="Chiudi anteprima">×</button>
+        </div>
+        ${meta ? `<div class="mc-sub">${esc(meta)}</div>` : ''}
+      </div>
+    </div>
+    <div class="mc-acts">
+      ${evMapsUrl ? `<a class="btn-sm maps" href="${evMapsUrl}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>` : ''}
+      ${ev.addr ? `<button type="button" class="btn-sm primary mc-taxi">${ICONS.taxi} Tassista</button>` : ''}
+      <button type="button" class="btn-sm mc-back">Agenda</button>
+    </div>`;
+  card.querySelector('.mc-close').onclick = hideMapCard;
+  card.querySelector('.mc-back').onclick = () => setView('agenda');
+  if (ev.addr) {
+    card.querySelector('.mc-taxi').onclick = () => openTaxiCard({
+      title: ev.title.replace(/^Check-in:\s*/i, ''),
+      sub: ev.city || '',
+      addr: ev.addr,
+      phone: ev.phone || ''
+    });
+  }
+  card.hidden = false;
+}
+function focusPlaceOnMap(i) {
+  const r = RISTORANTI[i];
+  if (!r || !hasMap || !markers[i]) return;
+  if (isMobileLayout()) {
+    enterMobileMap(() => {
+      setSelectedPin(i);
+      map.setView([r.lat, r.lng], 16, { animate: false });
+      showMapCardPlace(i);
+    });
+  } else {
+    setSelectedPin(i);
+    map.flyTo([r.lat, r.lng], Math.max(map.getZoom(), 16), { duration: .6 });
+    markers[i].openPopup();
   }
 }
-
-// Maniglia bottom-sheet mobile: tap o trascinamento verticale (su = schermo intero, giù = mappa)
-(() => {
-  const handle = $('sheet-handle');
-  if (!handle) return;
-  let startY = 0, dragged = false;
-  const baseMode = () => !$('detail').hidden ? 'compact' : 'normal';
-  handle.addEventListener('touchstart', e => {
-    if (!e.touches || !e.touches.length) return;
-    startY = e.touches[0].clientY;
-    dragged = false;
-  }, { passive: true });
-  handle.addEventListener('touchend', e => {
-    if (!e.changedTouches || !e.changedTouches.length) return;
-    const dy = e.changedTouches[0].clientY - startY;
-    if (Math.abs(dy) < 28) return;
-    dragged = true;
-    if (dy > 0) {
-      if (mapMode === 'hidden') setMapMode(baseMode());
-      else setMapMode('expanded');
-    } else {
-      if (mapMode === 'expanded') setMapMode(baseMode());
-      else setMapMode('hidden');
-    }
-  }, { passive: true });
-  handle.onclick = () => {
-    if (dragged) { dragged = false; return; }
-    if (mapMode === 'hidden' || mapMode === 'expanded') setMapMode(baseMode());
-    else setMapMode('expanded');
-  };
-})();
+function focusCoordOnMap(ev, meta, evMapsUrl) {
+  if (!hasMap || !ev.lat || !ev.lng) return;
+  if (isMobileLayout()) {
+    enterMobileMap(() => {
+      map.setView([ev.lat, ev.lng], 16, { animate: false });
+      showMapCardEvent(ev, meta, evMapsUrl);
+    });
+  } else {
+    map.flyTo([ev.lat, ev.lng], 16, { duration: .6 });
+    L.popup({ ...POPUP_OPTS, offset: [0, -6] })
+      .setLatLng([ev.lat, ev.lng])
+      .setContent(`<div class="pop"><strong>${esc(ev.title)}</strong>${meta ? '<small>' + esc(meta) + '</small>' : ''}${evMapsUrl ? '<a href="' + evMapsUrl + '" target="_blank" rel="noopener">Apri in Google Maps ↗</a>' : ''}</div>`)
+      .openOn(map);
+  }
+}
 
 // Modale card ad alto contrasto per il tassista
 let currentTaxiAddr = '';
@@ -1251,21 +1573,26 @@ function focusHotelOnMap(h) {
   if (!h) return;
   if (h.stayRestaurant) {
     const rIdx = RISTORANTI.findIndex(r => baseName(r.nome) === h.stayRestaurant);
-    if (rIdx >= 0) { show(rIdx); return; }
+    if (rIdx >= 0) {
+      if (isMobileLayout()) focusPlaceOnMap(rIdx);
+      else show(rIdx);
+      return;
+    }
   }
   if (!hasMap) return;
   const hm = hotelMarkers.find(x => x.h.nome === h.nome);
   if (!hm) return;
-  const wasHidden = mapMode === 'hidden';
-  if (wasHidden) setMapMode('normal');
-  const go = () => {
-    map.invalidateSize();
+  if (isMobileLayout()) {
+    enterMobileMap(() => {
+      if (!map.hasLayer(hm.m)) hm.m.addTo(map);
+      map.setView([hm.h.lat, hm.h.lng], 16, { animate: false });
+      showMapCardHotel(h);
+    });
+  } else {
     if (!map.hasLayer(hm.m)) hm.m.addTo(map);
     map.flyTo([hm.h.lat, hm.h.lng], 16, { duration: .6 });
     hm.m.openPopup();
-  };
-  if (wasHidden) setTimeout(go, 140);
-  else go();
+  }
 }
 function renderHotelsView() {
   const box = $('hotels-view');
@@ -1403,7 +1730,7 @@ function locateMe({ enableSort = false } = {}) {
       const rad = Math.min(userPos.acc || 40, 800);
       if (userCircle) userCircle.setLatLng([userPos.lat, userPos.lng]).setRadius(rad);
       else userCircle = L.circle([userPos.lat, userPos.lng], { radius: rad, color: '#2563eb', weight: 1, fillColor: '#3b82f6', fillOpacity: .12, interactive: false }).addTo(map);
-      map.flyTo([userPos.lat, userPos.lng], nearest < 50 ? 15 : 13, { duration: .6 });
+      if (isMapVisible()) map.flyTo([userPos.lat, userPos.lng], nearest < 50 ? 15 : 13, { duration: .6 });
     }
     if (enableSort) {
       filters.near = true;
@@ -1523,7 +1850,15 @@ if (hasMap) {
       zIndexOffset: pinZIndex(r, false)
     }).bindPopup(popupFor(r), { ...POPUP_OPTS, offset: [0, -10] });
     if (!isTouch) m.bindTooltip(tooltipFor(r));
-    m.on('click', () => show(i));
+    m.on('click', () => {
+      if (isMobileLayout()) {
+        m.closePopup();
+        setSelectedPin(i);
+        showMapCardPlace(i);
+      } else {
+        show(i);
+      }
+    });
     return m;
   });
 
@@ -1544,6 +1879,12 @@ if (hasMap) {
       zIndexOffset: 500
     }).bindPopup(popHtml, { ...POPUP_OPTS, offset: [0, -12] });
     if (!isTouch) m.bindTooltip(h.nome + ' (alloggio)');
+    m.on('click', () => {
+      if (isMobileLayout()) {
+        m.closePopup();
+        showMapCardHotel(h);
+      }
+    });
     m.on('popupopen', e => {
       const root = e.popup.getElement();
       if (!root) return;
@@ -1557,11 +1898,16 @@ if (hasMap) {
 
   map.on('click', e => {
     if (legendPanelEl && !legendPanelEl.hidden) setLegendOpen(false);
+    if (!$('map-card').hidden) {
+      hideMapCard();
+      if (isMobileLayout()) setSelectedPin(-1);
+    }
     if (!e.originalEvent || !e.originalEvent.shiftKey) return;
     const txt = e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5);
     copyText(txt, 'Coordinate copiate: ' + txt);
   });
 } else {
+  $('map-overlay-top').hidden = true;
   $('map').innerHTML = '<div class="offline"><strong>Mappa non disponibile offline</strong><span>Elenco, ricerca, filtri, indirizzi giapponesi, card tassista, alloggi, agenda e note funzionano comunque.</span></div>';
 }
 
@@ -1625,31 +1971,46 @@ function setStaticNote(id, v) {
 
 function allAgendaItems() {
   const out = [];
-  RISTORANTI.forEach((r, i) => r.pr.forEach(([d, o]) => out.push({
-    kind: 'pr',
-    r,
-    i,
-    date: d || '',
-    time: o || '',
-    sortTime: o || '',
-    title: r.nome,
-    type: 'ristorante',
-    city: r.citta + (r.zona && r.zona !== '—' ? ' · ' + r.zona : '')
-  })));
+  RISTORANTI.forEach((r, i) => r.pr.forEach(([d, o]) => {
+    const id = 'pr:' + baseName(r.nome) + '|' + (d || '') + '|' + (o || '');
+    const ov = eventOverrides[id];
+    const effTime = ov ? (ov.time || '') : (o || '');
+    out.push({
+      kind: 'pr',
+      id,
+      r,
+      i,
+      origDate: d || '',
+      isEdited: !!ov,
+      date: ov ? (ov.date || '') : (d || ''),
+      time: effTime,
+      sortTime: effTime,
+      title: (ov && ov.title) ? ov.title : baseName(r.nome),
+      type: (ov && EVENT_TYPES[ov.type]) ? ov.type : 'ristorante',
+      city: (ov && ov.city !== undefined) ? ov.city : (r.citta + (r.zona && r.zona !== '—' ? ' · ' + r.zona : '')),
+      addr: (ov && ov.addr !== undefined) ? ov.addr : (r.ind || ''),
+      note: (ov && ov.note !== undefined) ? ov.note : ''
+    });
+  }));
   EVENTI.forEach((ev, idx) => {
     if (!ev || !ev.title) return;
+    const id = ev.id || ('st-' + idx);
+    const ov = eventOverrides[id];
+    const effTime = ov ? (ov.time || '') : (ev.time || '');
+    const effType = ov ? ov.type : ev.type;
     out.push({
       kind: 'static',
-      id: ev.id || ('st-' + idx),
-      date: ev.date || '',
-      time: ev.time || '',
-      sortTime: ev.sortTime || ev.time || '',
-      title: ev.title,
-      type: EVENT_TYPES[ev.type] ? ev.type : 'altro',
-      city: ev.city || '',
-      addr: ev.addr || '',
+      id,
+      isEdited: !!ov,
+      date: ov ? (ov.date || '') : (ev.date || ''),
+      time: effTime,
+      sortTime: effTime || ev.sortTime || '',
+      title: (ov && ov.title) ? ov.title : ev.title,
+      type: EVENT_TYPES[effType] ? effType : 'altro',
+      city: (ov && ov.city !== undefined) ? ov.city : (ev.city || ''),
+      addr: (ov && ov.addr !== undefined) ? ov.addr : (ev.addr || ''),
       phone: ev.phone || '',
-      note: ev.note || '',
+      note: (ov && ov.note !== undefined) ? ov.note : (ev.note || ''),
       restaurant: ev.restaurant || '',
       hotel: ev.hotel || '',
       lat: ev.lat || 0,
@@ -1660,6 +2021,7 @@ function allAgendaItems() {
     out.push({
       kind: 'custom',
       id: ev.id,
+      isEdited: false,
       date: ev.date || '',
       time: ev.time || '',
       sortTime: ev.time || '',
@@ -1683,7 +2045,10 @@ function allAgendaItems() {
 }
 
 function openAgendaEditor(prefill = {}) {
+  agendaTab = 'programma';
   editingEvent = {
+    kind: prefill.kind || 'custom',
+    isEdited: !!prefill.isEdited,
     id: prefill.id || '',
     title: prefill.title || '',
     type: EVENT_TYPES[prefill.type] ? prefill.type : 'museo',
@@ -1703,12 +2068,13 @@ function openAgendaEditor(prefill = {}) {
     setView('agenda');
   } else {
     closeDetail(true);
-    if (isMobileLayout()) setMapMode('hidden');
     syncPanelVisibility();
     renderAgenda();
   }
-  $('agenda').scrollTop = 0;
-  setTimeout(() => { const inp = $('ev-title'); if (inp) inp.focus(); }, 20);
+  const formEl = $('agenda').querySelector('.ev-form');
+  if (formEl) formEl.scrollIntoView({ block: 'nearest' });
+  else $('agenda').scrollTop = 0;
+  setTimeout(() => { const inp = $('ev-title'); if (inp) inp.focus(); }, 25);
 }
 
 function deleteCustomEvent(id) {
@@ -1718,8 +2084,23 @@ function deleteCustomEvent(id) {
     saveCustomEvents();
     if (editingEvent && editingEvent.id === id) editingEvent = null;
     renderAgenda();
+    renderTodayBanner();
     showToast('Evento rimosso', 1600);
   }
+}
+
+function restoreOverriddenEvent(id) {
+  if (!eventOverrides[id]) return;
+  delete eventOverrides[id];
+  saveEventOverrides();
+  editingEvent = null;
+  renderAgenda();
+  renderTodayBanner();
+  showToast('Evento ripristinato', 1600);
+}
+
+function hasDayExtra(iso) {
+  return Boolean(getDayNote(iso).trim() || getTodos(iso).length);
 }
 
 function syncAgendaBadge(n) {
@@ -1728,6 +2109,91 @@ function syncAgendaBadge(n) {
   const cnt = typeof n === 'number' ? n : allAgendaItems().length;
   el.textContent = String(cnt);
   el.hidden = cnt === 0;
+}
+
+function buildNotesAndTodosEl(scope, opts) {
+  const frag = document.createElement('div');
+  frag.style.display = 'flex';
+  frag.style.flexDirection = 'column';
+  frag.style.gap = '12px';
+
+  // 1. Checklist "Da fare"
+  const todoCard = document.createElement('section');
+  todoCard.className = 'todo-card';
+  const renderTodoCard = () => {
+    const items = getTodos(scope);
+    const doneCount = items.filter(t => t.done).length;
+    todoCard.innerHTML = `
+      <div class="todo-head">
+        <h4>${ICONS.check}<span>${esc(opts.todoTitle)}</span></h4>
+        ${doneCount ? `<button type="button" class="todo-clear-btn">Pulisci fatti (${doneCount})</button>` : ''}
+      </div>
+      <form class="todo-add-form">
+        <input type="text" placeholder="${esc(opts.todoPlaceholder)}" aria-label="${esc(opts.todoTitle)}">
+        <button type="submit">${ICONS.plus} Aggiungi</button>
+      </form>
+      ${items.length
+        ? `<ul class="todo-list">${items.map(t => `
+            <li class="todo-item${t.done ? ' done' : ''}" data-tid="${esc(t.id)}">
+              <button type="button" class="todo-chk" aria-label="${t.done ? 'Segna da fare' : 'Segna completato'}" aria-pressed="${t.done}">${ICONS.check}</button>
+              <span class="todo-txt">${esc(t.text)}</span>
+              <button type="button" class="todo-del" aria-label="Elimina">×</button>
+            </li>`).join('')}</ul>`
+        : `<p class="todo-empty">${esc(opts.todoEmpty || 'Nessuna voce ancora.')}</p>`}`;
+    const clearBtn = todoCard.querySelector('.todo-clear-btn');
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        clearDoneTodos(scope);
+        renderTodoCard();
+        if (opts.onMetaChange) opts.onMetaChange();
+      };
+    }
+    const form = todoCard.querySelector('.todo-add-form');
+    const inp = form.querySelector('input');
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (!addTodoItem(scope, inp.value)) return;
+      renderTodoCard();
+      if (opts.onMetaChange) opts.onMetaChange();
+      const nextInp = todoCard.querySelector('.todo-add-form input');
+      if (nextInp) nextInp.focus();
+    };
+    todoCard.querySelectorAll('.todo-item').forEach(li => {
+      const tid = li.dataset.tid;
+      const toggle = () => {
+        toggleTodoItem(scope, tid);
+        renderTodoCard();
+        if (opts.onMetaChange) opts.onMetaChange();
+      };
+      li.querySelector('.todo-chk').onclick = toggle;
+      li.querySelector('.todo-txt').onclick = toggle;
+      li.querySelector('.todo-del').onclick = () => {
+        deleteTodoItem(scope, tid);
+        renderTodoCard();
+        if (opts.onMetaChange) opts.onMetaChange();
+      };
+    });
+  };
+  renderTodoCard();
+  frag.appendChild(todoCard);
+
+  // 2. Blocco appunti auto-salvato
+  const noteCard = document.createElement('section');
+  noteCard.className = 'todo-card';
+  noteCard.innerHTML = `
+    <div class="todo-head">
+      <h4>${ICONS.note}<span>${esc(opts.noteTitle)}</span></h4>
+    </div>
+    <textarea class="note-area" placeholder="${esc(opts.notePlaceholder)}"></textarea>`;
+  const ta = noteCard.querySelector('textarea');
+  ta.value = getDayNote(scope);
+  ta.addEventListener('input', () => {
+    setDayNote(scope, ta.value);
+    if (opts.onMetaChange) opts.onMetaChange();
+  });
+  frag.appendChild(noteCard);
+
+  return frag;
 }
 
 function renderAgenda() {
@@ -1746,282 +2212,407 @@ function renderAgenda() {
     byDate.get(item.date).push(item);
   });
 
-  // 1. Calendario mensile interattivo
-  const cal = document.createElement('div');
-  cal.className = 'cal-card';
-  const monthTitle = new Date(calYear, calMonth, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-  const firstDow = (new Date(calYear, calMonth, 1).getDay() + 6) % 7; // 0=lun .. 6=dom
-  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-  const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
-  const todayIso = tokyoNow().iso;
-  const showTripJump = calYear !== 2026 || calMonth !== 11;
+  // Barra sticky sub-tab Agenda (Programma | Note & Da fare) + pulsante + Evento
+  const topBar = document.createElement('div');
+  topBar.className = 'agenda-top';
+  const openCount = countOpenTodos();
+  topBar.innerHTML = `
+    <div class="agenda-subnav" role="tablist" aria-label="Vista agenda">
+      <button type="button" role="tab" data-atab="programma" class="${agendaTab === 'programma' ? 'on' : ''}" aria-selected="${agendaTab === 'programma'}">Programma</button>
+      <button type="button" role="tab" data-atab="note" class="${agendaTab === 'note' ? 'on' : ''}" aria-selected="${agendaTab === 'note'}">Note &amp; Da fare<span class="todo-cnt-pill" id="agenda-todo-pill"${openCount ? '' : ' hidden'}>${openCount}</span></button>
+    </div>
+    <button type="button" class="cal-add-btn" id="cal-add">${ICONS.plus} Evento</button>`;
+  topBar.querySelectorAll('button[data-atab]').forEach(btn => {
+    btn.onclick = () => {
+      if (agendaTab === btn.dataset.atab) return;
+      agendaTab = btn.dataset.atab;
+      if (agendaTab === 'note') editingEvent = null;
+      renderAgenda();
+      box.scrollTop = 0;
+    };
+  });
+  topBar.querySelector('#cal-add').onclick = () => {
+    if (agendaTab === 'programma' && editingEvent && !editingEvent.id) {
+      editingEvent = null;
+      renderAgenda();
+      return;
+    }
+    openAgendaEditor({ date: agendaSelectedDate || `${calYear}-${String(calMonth + 1).padStart(2, '0')}-15` });
+  };
+  box.appendChild(topBar);
 
-  let gridHtml = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('');
-  for (let k = 0; k < totalCells; k++) {
-    const dt = new Date(calYear, calMonth, 1 - firstDow + k);
-    const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-    const isOther = dt.getMonth() !== calMonth;
+  const dotsHtmlFor = iso => {
     const dayItems = byDate.get(iso) || [];
-    const cls = ['cal-day'];
-    if (isOther) cls.push('other');
-    if (iso === todayIso) cls.push('today');
-    if (dayItems.length) cls.push('has-ev');
-    if (agendaSelectedDate === iso) cls.push('sel');
-    const dots = dayItems.slice(0, 4).map(it => {
+    let html = dayItems.slice(0, 3).map(it => {
       const col = it.kind === 'pr' ? 'var(--book)' : (EVENT_TYPES[it.type] || EVENT_TYPES.altro).color;
       return `<span class="cal-dot" style="background:${col}"></span>`;
     }).join('');
-    gridHtml += `<button type="button" class="${cls.join(' ')}" data-date="${iso}" data-other="${isOther ? '1' : '0'}" aria-label="${esc(fmtDate(iso))}${dayItems.length ? ' · ' + dayItems.length + ' tappe' : ''}"><span>${dt.getDate()}</span><span class="cal-dots">${dots}</span></button>`;
-  }
-
-  cal.innerHTML = `
-    <div class="cal-head">
-      <div class="cal-nav">
-        <button type="button" id="cal-prev" aria-label="Mese precedente">‹</button>
-        <span class="cal-title">${esc(monthTitle)}</span>
-        <button type="button" id="cal-next" aria-label="Mese successivo">›</button>
-        ${showTripJump ? '<button type="button" class="cal-jump" id="cal-jump" title="Torna a dicembre 2026">Dic 2026</button>' : ''}
-      </div>
-      <button type="button" class="cal-add-btn" id="cal-add">${ICONS.plus} Aggiungi</button>
-    </div>
-    <div class="cal-grid">${gridHtml}</div>`;
-  cal.querySelector('#cal-prev').onclick = () => {
-    calMonth--;
-    if (calMonth < 0) { calMonth = 11; calYear--; }
-    renderAgenda();
+    if (hasDayExtra(iso)) html += '<span class="cal-dot note-dot"></span>';
+    return html;
   };
-  cal.querySelector('#cal-next').onclick = () => {
-    calMonth++;
-    if (calMonth > 11) { calMonth = 0; calYear++; }
-    renderAgenda();
-  };
-  if (showTripJump) {
-    cal.querySelector('#cal-jump').onclick = () => {
-      calYear = 2026; calMonth = 11; agendaSelectedDate = '';
-      renderAgenda();
-    };
-  }
-  cal.querySelector('#cal-add').onclick = () => {
-    if (editingEvent && !editingEvent.id) { editingEvent = null; renderAgenda(); return; }
-    openAgendaEditor({ date: agendaSelectedDate || `${calYear}-${String(calMonth + 1).padStart(2, '0')}-15` });
-  };
-  cal.querySelectorAll('.cal-day').forEach(btn => {
-    btn.onclick = () => {
-      const iso = btn.dataset.date;
-      if (btn.dataset.other === '1') {
-        const [y, m] = iso.split('-').map(Number);
-        calYear = y; calMonth = m - 1;
-        agendaSelectedDate = iso;
-      } else {
-        agendaSelectedDate = agendaSelectedDate === iso ? '' : iso;
-      }
-      renderAgenda();
-    };
-  });
-  box.appendChild(cal);
-
-  // 2. Editor inline per aggiungere/modificare un evento (Ghibli, teamLab, treni, ecc.)
-  if (editingEvent) {
-    const form = document.createElement('form');
-    form.className = 'ev-form';
-    const typeOpts = Object.entries(EVENT_TYPES).map(([k, v]) =>
-      `<option value="${k}"${editingEvent.type === k ? ' selected' : ''}>${esc(v.label)}</option>`
-    ).join('');
-    const cityOpts = Object.keys(CITTA).map(c => `<option value="${esc(c)}">`).join('');
-    form.innerHTML = `
-      <div class="ev-form-title">
-        <span>${editingEvent.id ? 'Modifica evento' : 'Nuovo evento in agenda'}</span>
-        <button type="button" class="legend-close" id="ev-close" aria-label="Chiudi">×</button>
-      </div>
-      <label>Titolo *<input id="ev-title" required placeholder="es. Museo Ghibli, teamLab Planets, Shinkansen..."></label>
-      <div class="ev-grid-3">
-        <label>Tipo<select id="ev-type">${typeOpts}</select></label>
-        <label>Data *<input id="ev-date" type="date" required></label>
-        <label>Ora<input id="ev-time" type="time"></label>
-      </div>
-      <div class="ev-grid-2">
-        <label>Città / Zona<input id="ev-city" list="agenda-cities" placeholder="es. Tokyo · Mitaka"></label>
-        <label>Indirizzo (opz.)<input id="ev-addr" placeholder="Indirizzo JP per taxi / Maps"></label>
-      </div>
-      <datalist id="agenda-cities">${cityOpts}</datalist>
-      <label>Note / Biglietti / Conferma<textarea id="ev-note" placeholder="es. codice prenotazione, ingresso orario, portare passaporto..."></textarea></label>
-      <div class="ev-form-acts">
-        ${editingEvent.id ? `<button type="button" class="btn-sm danger" id="ev-del">${ICONS.trash} Elimina</button><span class="spacer"></span>` : ''}
-        <button type="button" class="btn-sm" id="ev-cancel">Annulla</button>
-        <button type="submit" class="btn-sm primary">Salva</button>
-      </div>`;
-    form.querySelector('#ev-title').value = editingEvent.title;
-    form.querySelector('#ev-date').value = editingEvent.date;
-    form.querySelector('#ev-time').value = editingEvent.time;
-    form.querySelector('#ev-city').value = editingEvent.city;
-    form.querySelector('#ev-addr').value = editingEvent.addr;
-    form.querySelector('#ev-note').value = editingEvent.note;
-
-    const closeForm = () => { editingEvent = null; renderAgenda(); };
-    form.querySelector('#ev-close').onclick = closeForm;
-    form.querySelector('#ev-cancel').onclick = closeForm;
-    if (editingEvent.id) {
-      form.querySelector('#ev-del').onclick = () => deleteCustomEvent(editingEvent.id);
+  const refreshAgendaMeta = iso => {
+    const pill = $('agenda-todo-pill');
+    if (pill) {
+      const n = countOpenTodos();
+      pill.textContent = String(n);
+      pill.hidden = n === 0;
     }
-    form.onsubmit = e => {
-      e.preventDefault();
-      const title = form.querySelector('#ev-title').value.trim();
-      const date = form.querySelector('#ev-date').value;
-      if (!title || !date) { showToast('Inserisci titolo e data', 1800); return; }
-      const saved = {
-        id: editingEvent.id || ('ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6)),
-        title,
-        type: form.querySelector('#ev-type').value,
-        date,
-        time: form.querySelector('#ev-time').value,
-        city: form.querySelector('#ev-city').value.trim(),
-        addr: form.querySelector('#ev-addr').value.trim(),
-        note: form.querySelector('#ev-note').value.trim(),
-        restaurant: editingEvent.restaurant || ''
-      };
-      const isEdit = !!editingEvent.id;
-      if (isEdit) {
-        const idx = customEvents.findIndex(x => x.id === saved.id);
-        if (idx >= 0) customEvents[idx] = saved;
-        else customEvents.push(saved);
-      } else {
-        customEvents.push(saved);
+    if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const cell = box.querySelector(`.cal-day[data-date="${iso}"]`);
+      if (cell) {
+        const dotsEl = cell.querySelector('.cal-dots');
+        if (dotsEl) dotsEl.innerHTML = dotsHtmlFor(iso);
       }
-      saveCustomEvents();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(saved.date)) {
-        const [y, m] = saved.date.split('-').map(Number);
-        calYear = y; calMonth = m - 1;
-      }
-      editingEvent = null;
-      renderAgenda();
-      showToast(isEdit ? 'Evento aggiornato' : 'Evento aggiunto in agenda', 1800);
-    };
-    box.appendChild(form);
-  }
+    }
+  };
 
-  // 3. Barra filtro giorno selezionato
-  if (agendaSelectedDate) {
-    const bar = document.createElement('div');
-    bar.className = 'cal-filter-bar';
-    const lbl = fmtDate(agendaSelectedDate);
-    bar.innerHTML = `<span>${esc(lbl[0].toUpperCase() + lbl.slice(1))}</span><button type="button" id="cal-show-all">Mostra tutto</button>`;
-    bar.querySelector('#cal-show-all').onclick = () => { agendaSelectedDate = ''; renderAgenda(); };
-    box.appendChild(bar);
-  }
+  if (agendaTab === 'note') {
+    const panel = document.createElement('div');
+    panel.className = 'notes-panel';
+    panel.appendChild(buildNotesAndTodosEl('trip', {
+      todoTitle: 'Cose da fare',
+      todoPlaceholder: 'es. attivare eSIM, ritirare Suica, comprare ombrello...',
+      todoEmpty: 'Aggiungi cose da fare, biglietti o promemoria per il viaggio.',
+      noteTitle: 'Appunti del viaggio',
+      notePlaceholder: 'Idee libere, quartieri da girare, souvenir, link o note da tenere a portata di mano...',
+      onMetaChange: () => refreshAgendaMeta('')
+    }));
 
-  // 4. Elenco cronologico
-  const shown = agendaSelectedDate ? all.filter(e => e.date === agendaSelectedDate) : all;
-  if (!shown.length) {
-    const emp = document.createElement('div');
-    emp.className = 'empty';
-    emp.innerHTML = `<span>${agendaSelectedDate ? 'Nessun evento in programma per questo giorno.' : 'Nessun evento in agenda.'}</span><button type="button" class="btn-sm primary">${ICONS.plus} Aggiungi evento</button>`;
-    emp.querySelector('button').onclick = () => openAgendaEditor({ date: agendaSelectedDate || `${calYear}-${String(calMonth + 1).padStart(2, '0')}-15` });
-    box.appendChild(emp);
+    // Riepilogo dei giorni che hanno appunti o cose da fare
+    const daySet = new Set();
+    Object.keys(agendaTodos).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && getTodos(k).length) daySet.add(k); });
+    Object.keys(agendaDayNotes).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && getDayNote(k).trim()) daySet.add(k); });
+    const dayList = [...daySet].sort();
+    if (dayList.length) {
+      const sumCard = document.createElement('section');
+      sumCard.className = 'todo-card';
+      sumCard.innerHTML = `<div class="todo-head"><h4>${ICONS.calendar}<span>Appunti per giorno</span></h4></div><div class="day-summary-list"></div>`;
+      const sl = sumCard.querySelector('.day-summary-list');
+      dayList.forEach(iso => {
+        const todos = getTodos(iso);
+        const openT = todos.filter(t => !t.done).length;
+        const noteTxt = getDayNote(iso).trim();
+        const preview = noteTxt
+          ? noteTxt.split('\n')[0]
+          : (todos[0] ? todos[0].text : '');
+        const badge = todos.length ? `${openT}/${todos.length} da fare` : 'appunti';
+        const dl = fmtDate(iso);
+        const dayLbl = dl[0].toUpperCase() + dl.slice(1);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-summary-btn';
+        btn.innerHTML = `<strong><span>${esc(dayLbl)}</span><span class="todo-cnt-pill">${esc(badge)}</span></strong>${preview ? `<span>${esc(preview)}</span>` : ''}`;
+        btn.onclick = () => {
+          const [y, m] = iso.split('-').map(Number);
+          calYear = y; calMonth = m - 1;
+          agendaSelectedDate = iso;
+          agendaTab = 'programma';
+          renderAgenda();
+          const bar = box.querySelector('.cal-filter-bar');
+          if (bar) bar.scrollIntoView({ block: 'start' });
+        };
+        sl.appendChild(btn);
+      });
+      panel.appendChild(sumCard);
+    }
+    box.appendChild(panel);
   } else {
-    let last = null;
-    shown.forEach(e => {
-      if (!agendaSelectedDate && e.date !== last) {
-        const h = document.createElement('h3');
-        if (e.date) h.dataset.date = e.date;
-        h.textContent = e.date ? fmtDate(e.date) : 'Data da definire';
-        box.appendChild(h);
-        last = e.date;
-      }
-      const el = document.createElement('div');
-      el.className = 'item';
+    // 1. Calendario mensile interattivo
+    const cal = document.createElement('div');
+    cal.className = 'cal-card';
+    const monthTitle = new Date(calYear, calMonth, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+    const firstDow = (new Date(calYear, calMonth, 1).getDay() + 6) % 7; // 0=lun .. 6=dom
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const totalCells = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+    const todayIso = tokyoNow().iso;
+    const showTripJump = calYear !== 2026 || calMonth !== 11;
 
-      if (e.kind === 'pr') {
-        const r = e.r;
-        const c = CATS[r.cat] || CATS.washoku;
-        const rPhone = extractPhone(r);
-        el.innerHTML = `
-          <div class="item-top">
-            <span class="ev-dot pr">${c.icon}</span>
-            <div class="item-main">
-              <div class="item-head"><div class="t">${esc(baseName(r.nome))}</div><span class="tag book-solid">prenotato</span></div>
-              <div class="m">${e.time ? esc(e.time) + ' · ' : ''}${esc(e.city)}</div>
-              <div class="item-acts">
-                <button type="button" class="go-map">${ICONS.maps} Dettagli e mappa</button>
-                ${rPhone ? `<a href="tel:${esc(rPhone)}">${ICONS.phone} Chiama</a>` : ''}
-              </div>
-              <textarea placeholder="Note (es. nome della prenotazione, orari, cose da ricordare)"></textarea>
-            </div>
-          </div>`;
-        const ta = el.querySelector('textarea');
-        ta.value = getNote(r, e.date);
-        ta.addEventListener('input', () => setNote(r, e.date, ta.value));
-        el.querySelector('.go-map').onclick = () => show(e.i);
-      } else {
-        const et = EVENT_TYPES[e.type] || EVENT_TYPES.altro;
-        const meta = [e.time, e.city].filter(Boolean).join(' · ');
-        const rIdx = e.restaurant ? RISTORANTI.findIndex(r => baseName(r.nome) === e.restaurant) : -1;
-        const hotelObj = e.hotel ? HOTELS.find(x => x.nome === e.hotel) : null;
-        const hMatch = e.hotel ? hotelMarkers.find(x => x.h.nome === e.hotel) : null;
-        const evPhone = e.phone || (hotelObj && hotelObj.phone) || '';
-        const canFocusMap = rIdx >= 0 || (hasMap && (hMatch || (e.lat && e.lng)));
-        const mapBtnLabel = rIdx >= 0 ? 'Dettagli e mappa' : 'Mappa';
-        const evMapsUrl = e.addr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.title.replace(/^Check-in:\s*/i, '') + ' ' + e.addr) : '';
-        el.innerHTML = `
-          <div class="item-top">
-            <span class="ev-dot" style="background:${et.color}">${et.icon}</span>
-            <div class="item-main">
-              <div class="item-head"><div class="t">${esc(e.title)}</div><span class="tag" style="background:${et.color};color:#fffdf9">${esc(et.label)}</span></div>
-              ${meta ? `<div class="m">${esc(meta)}</div>` : ''}
-              ${e.addr ? `<div class="ev-addr-line">${esc(e.addr)}</div>` : ''}
-              ${e.note ? `<div class="ev-note-view">${esc(e.note)}</div>` : ''}
-              <div class="item-acts">
-                ${canFocusMap ? `<button type="button" class="go-map">${ICONS.maps} ${mapBtnLabel}</button>` : ''}
-                ${e.addr ? `<button type="button" class="ev-copy">${ICONS.copy} Copia</button><button type="button" class="ev-taxi">${ICONS.taxi} Tassista</button><a href="${evMapsUrl}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>` : ''}
-                ${evPhone ? `<a href="tel:${esc(evPhone)}">${ICONS.phone} Chiama</a>` : ''}
-                ${e.kind === 'custom' ? `<button type="button" class="ev-edit">${ICONS.edit} Modifica</button><button type="button" class="del-ev">${ICONS.trash} Elimina</button>` : ''}
-              </div>
-              ${e.kind === 'static' ? '<textarea placeholder="Appunti personali (codice conferma, porta, posto treno...)"></textarea>' : ''}
-            </div>
-          </div>`;
-        if (canFocusMap) {
-          el.querySelector('.go-map').onclick = () => {
-            if (rIdx >= 0) { show(rIdx); return; }
-            if (hMatch) { focusHotelOnMap(hMatch.h); return; }
-            if (e.lat && e.lng) {
-              const wasHidden = mapMode === 'hidden';
-              if (wasHidden) setMapMode('normal');
-              const go = () => {
-                map.invalidateSize();
-                map.flyTo([e.lat, e.lng], 16, { duration: .6 });
-                L.popup({ ...POPUP_OPTS, offset: [0, -6] })
-                  .setLatLng([e.lat, e.lng])
-                  .setContent(`<div class="pop"><strong>${esc(e.title)}</strong>${meta ? '<small>' + esc(meta) + '</small>' : ''}${evMapsUrl ? '<a href="' + evMapsUrl + '" target="_blank" rel="noopener">Apri in Google Maps ↗</a>' : ''}</div>`)
-                  .openOn(map);
-              };
-              if (wasHidden) setTimeout(go, 140);
-              else go();
-            }
-          };
+    let gridHtml = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+    for (let k = 0; k < totalCells; k++) {
+      const dt = new Date(calYear, calMonth, 1 - firstDow + k);
+      const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      const isOther = dt.getMonth() !== calMonth;
+      const dayItems = byDate.get(iso) || [];
+      const cls = ['cal-day'];
+      if (isOther) cls.push('other');
+      if (iso === todayIso) cls.push('today');
+      if (dayItems.length || hasDayExtra(iso)) cls.push('has-ev');
+      if (agendaSelectedDate === iso) cls.push('sel');
+      gridHtml += `<button type="button" class="${cls.join(' ')}" data-date="${iso}" data-other="${isOther ? '1' : '0'}" aria-label="${esc(fmtDate(iso))}${dayItems.length ? ' · ' + dayItems.length + ' tappe' : ''}"><span>${dt.getDate()}</span><span class="cal-dots">${dotsHtmlFor(iso)}</span></button>`;
+    }
+
+    cal.innerHTML = `
+      <div class="cal-head">
+        <div class="cal-nav">
+          <button type="button" id="cal-prev" aria-label="Mese precedente">‹</button>
+          <span class="cal-title">${esc(monthTitle)}</span>
+          <button type="button" id="cal-next" aria-label="Mese successivo">›</button>
+          ${showTripJump ? '<button type="button" class="cal-jump" id="cal-jump" title="Torna a dicembre 2026">Dic 2026</button>' : ''}
+        </div>
+      </div>
+      <div class="cal-grid">${gridHtml}</div>
+      ${!agendaSelectedDate && !editingEvent ? '<p class="cal-hint">Tocca un giorno per aggiungere note e cose da fare</p>' : ''}`;
+    cal.querySelector('#cal-prev').onclick = () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderAgenda();
+    };
+    cal.querySelector('#cal-next').onclick = () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderAgenda();
+    };
+    if (showTripJump) {
+      cal.querySelector('#cal-jump').onclick = () => {
+        calYear = 2026; calMonth = 11; agendaSelectedDate = '';
+        renderAgenda();
+      };
+    }
+    cal.querySelectorAll('.cal-day').forEach(btn => {
+      btn.onclick = () => {
+        const iso = btn.dataset.date;
+        if (btn.dataset.other === '1') {
+          const [y, m] = iso.split('-').map(Number);
+          calYear = y; calMonth = m - 1;
+          agendaSelectedDate = iso;
+        } else {
+          agendaSelectedDate = agendaSelectedDate === iso ? '' : iso;
         }
-        if (e.addr) {
-          el.querySelector('.ev-copy').onclick = () => copyText(e.addr, 'Indirizzo copiato');
-          el.querySelector('.ev-taxi').onclick = () => openTaxiCard({
-            title: e.title.replace(/^Check-in:\s*/i, ''),
-            sub: e.city,
-            addr: e.addr,
-            phone: evPhone
-          });
-        }
-        if (e.kind === 'static') {
-          const ta = el.querySelector('textarea');
-          ta.value = getStaticNote(e.id);
-          ta.addEventListener('input', () => setStaticNote(e.id, ta.value));
-        }
-        if (e.kind === 'custom') {
-          el.querySelector('.ev-edit').onclick = () => openAgendaEditor(e);
-          el.querySelector('.del-ev').onclick = () => deleteCustomEvent(e.id);
-        }
-      }
-      box.appendChild(el);
+        renderAgenda();
+      };
     });
+    box.appendChild(cal);
+
+    // 2. Editor inline per aggiungere/modificare qualsiasi evento (precaricati, prenotazioni o nuovi)
+    if (editingEvent) {
+      const form = document.createElement('form');
+      form.className = 'ev-form';
+      const isStaticOrPr = editingEvent.kind === 'static' || editingEvent.kind === 'pr';
+      const typeOpts = Object.entries(EVENT_TYPES).map(([k, v]) =>
+        `<option value="${k}"${editingEvent.type === k ? ' selected' : ''}>${esc(v.label)}</option>`
+      ).join('');
+      const cityOpts = Object.keys(CITTA).map(c => `<option value="${esc(c)}">`).join('');
+      const leftAction = !isStaticOrPr && editingEvent.id
+        ? `<button type="button" class="btn-sm danger" id="ev-del">${ICONS.trash} Elimina</button><span class="spacer"></span>`
+        : (isStaticOrPr && editingEvent.isEdited
+          ? `<button type="button" class="btn-sm" id="ev-restore">Ripristina</button><span class="spacer"></span>`
+          : '');
+      form.innerHTML = `
+        <div class="ev-form-title">
+          <span>${editingEvent.id ? 'Modifica evento' : 'Nuovo evento in agenda'}</span>
+          <button type="button" class="legend-close" id="ev-close" aria-label="Chiudi">×</button>
+        </div>
+        <label>Titolo *<input id="ev-title" required placeholder="es. Museo Ghibli, teamLab Planets, Shinkansen..."></label>
+        <div class="ev-grid-3">
+          <label>Tipo<select id="ev-type">${typeOpts}</select></label>
+          <label>Data *<input id="ev-date" type="date" required></label>
+          <label>Ora<input id="ev-time" type="time"></label>
+        </div>
+        <div class="ev-grid-2">
+          <label>Città / Zona<input id="ev-city" list="agenda-cities" placeholder="es. Tokyo · Mitaka"></label>
+          <label>Indirizzo (opz.)<input id="ev-addr" placeholder="Indirizzo JP per taxi / Maps"></label>
+        </div>
+        <datalist id="agenda-cities">${cityOpts}</datalist>
+        <label>Note / Biglietti / Conferma<textarea id="ev-note" placeholder="es. codice prenotazione, ingresso orario, portare passaporto..."></textarea></label>
+        <div class="ev-form-acts">
+          ${leftAction}
+          <button type="button" class="btn-sm" id="ev-cancel">Annulla</button>
+          <button type="submit" class="btn-sm primary">Salva</button>
+        </div>`;
+      form.querySelector('#ev-title').value = editingEvent.title;
+      form.querySelector('#ev-date').value = editingEvent.date;
+      form.querySelector('#ev-time').value = editingEvent.time;
+      form.querySelector('#ev-city').value = editingEvent.city;
+      form.querySelector('#ev-addr').value = editingEvent.addr;
+      form.querySelector('#ev-note').value = editingEvent.note;
+
+      const closeForm = () => { editingEvent = null; renderAgenda(); };
+      form.querySelector('#ev-close').onclick = closeForm;
+      form.querySelector('#ev-cancel').onclick = closeForm;
+      const delBtn = form.querySelector('#ev-del');
+      if (delBtn) delBtn.onclick = () => deleteCustomEvent(editingEvent.id);
+      const resBtn = form.querySelector('#ev-restore');
+      if (resBtn) resBtn.onclick = () => restoreOverriddenEvent(editingEvent.id);
+
+      form.onsubmit = e => {
+        e.preventDefault();
+        const title = form.querySelector('#ev-title').value.trim();
+        const date = form.querySelector('#ev-date').value;
+        if (!title || !date) { showToast('Inserisci titolo e data', 1800); return; }
+        const payload = {
+          title,
+          type: form.querySelector('#ev-type').value,
+          date,
+          time: form.querySelector('#ev-time').value,
+          city: form.querySelector('#ev-city').value.trim(),
+          addr: form.querySelector('#ev-addr').value.trim(),
+          note: form.querySelector('#ev-note').value.trim()
+        };
+        if (isStaticOrPr) {
+          eventOverrides[editingEvent.id] = payload;
+          saveEventOverrides();
+        } else {
+          const saved = {
+            id: editingEvent.id || ('ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6)),
+            ...payload,
+            restaurant: editingEvent.restaurant || ''
+          };
+          const idx = customEvents.findIndex(x => x.id === saved.id);
+          if (idx >= 0) customEvents[idx] = saved;
+          else customEvents.push(saved);
+          saveCustomEvents();
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          const [y, m] = date.split('-').map(Number);
+          calYear = y; calMonth = m - 1;
+        }
+        const wasEdit = !!editingEvent.id;
+        editingEvent = null;
+        renderAgenda();
+        renderTodayBanner();
+        showToast(wasEdit ? 'Evento aggiornato' : 'Evento aggiunto in agenda', 1800);
+      };
+      box.appendChild(form);
+    }
+
+    // 3. Barra filtro giorno selezionato
+    if (agendaSelectedDate) {
+      const bar = document.createElement('div');
+      bar.className = 'cal-filter-bar';
+      const lbl = fmtDate(agendaSelectedDate);
+      bar.innerHTML = `<span>${esc(lbl[0].toUpperCase() + lbl.slice(1))}</span><button type="button" id="cal-show-all">Mostra tutto</button>`;
+      bar.querySelector('#cal-show-all').onclick = () => { agendaSelectedDate = ''; renderAgenda(); };
+      box.appendChild(bar);
+    }
+
+    // 4. Elenco cronologico eventi
+    const shown = agendaSelectedDate ? all.filter(e => e.date === agendaSelectedDate) : all;
+    if (!shown.length) {
+      if (agendaSelectedDate) {
+        const emp = document.createElement('div');
+        emp.className = 'day-empty-inline';
+        emp.innerHTML = `<span>Nessun evento prenotato per questo giorno.</span><button type="button" class="btn-sm primary">${ICONS.plus} Evento</button>`;
+        emp.querySelector('button').onclick = () => openAgendaEditor({ date: agendaSelectedDate });
+        box.appendChild(emp);
+      } else {
+        const emp = document.createElement('div');
+        emp.className = 'empty';
+        emp.innerHTML = `<span>Nessun evento in agenda.</span><button type="button" class="btn-sm primary">${ICONS.plus} Aggiungi evento</button>`;
+        emp.querySelector('button').onclick = () => openAgendaEditor({ date: `${calYear}-${String(calMonth + 1).padStart(2, '0')}-15` });
+        box.appendChild(emp);
+      }
+    } else {
+      let last = null;
+      shown.forEach(e => {
+        if (!agendaSelectedDate && e.date !== last) {
+          const h = document.createElement('h3');
+          if (e.date) h.dataset.date = e.date;
+          h.textContent = e.date ? fmtDate(e.date) : 'Data da definire';
+          box.appendChild(h);
+          last = e.date;
+        }
+        const el = document.createElement('div');
+        el.className = 'item';
+
+        if (e.kind === 'pr') {
+          const r = e.r;
+          const c = CATS[r.cat] || CATS.washoku;
+          const rPhone = extractPhone(r);
+          el.innerHTML = `
+            <div class="item-top">
+              <span class="ev-dot pr">${c.icon}</span>
+              <div class="item-main">
+                <div class="item-head"><div class="t">${esc(e.title)}</div><span class="tag book-solid">prenotato</span></div>
+                <div class="m">${e.time ? esc(e.time) + ' · ' : ''}${esc(e.city)}</div>
+                ${e.note ? `<div class="ev-note-view">${esc(e.note)}</div>` : ''}
+                <div class="item-acts">
+                  <button type="button" class="go-map">${ICONS.maps} Scheda</button>
+                  ${rPhone ? `<a href="tel:${esc(rPhone)}">${ICONS.phone} Chiama</a>` : ''}
+                  <button type="button" class="ev-edit">${ICONS.edit} Modifica</button>
+                </div>
+                <textarea placeholder="Appunti prenotazione (nome, tavolo, promemoria...)"></textarea>
+              </div>
+            </div>`;
+          const ta = el.querySelector('textarea');
+          ta.value = getNote(r, e.origDate);
+          ta.addEventListener('input', () => setNote(r, e.origDate, ta.value));
+          el.querySelector('.go-map').onclick = () => show(e.i);
+          el.querySelector('.ev-edit').onclick = () => openAgendaEditor(e);
+        } else {
+          const et = EVENT_TYPES[e.type] || EVENT_TYPES.altro;
+          const meta = [e.time, e.city].filter(Boolean).join(' · ');
+          const rIdx = e.restaurant ? RISTORANTI.findIndex(r => baseName(r.nome) === e.restaurant) : -1;
+          const hotelObj = e.hotel ? HOTELS.find(x => x.nome === e.hotel) : null;
+          const hMatch = e.hotel ? hotelMarkers.find(x => x.h.nome === e.hotel) : null;
+          const evPhone = e.phone || (hotelObj && hotelObj.phone) || '';
+          const canFocusMap = rIdx >= 0 || (hasMap && (hMatch || (e.lat && e.lng)));
+          const mapBtnLabel = rIdx >= 0 ? 'Scheda' : 'Mappa';
+          const evMapsUrl = e.addr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.title.replace(/^Check-in:\s*/i, '') + ' ' + e.addr) : '';
+          el.innerHTML = `
+            <div class="item-top">
+              <span class="ev-dot" style="background:${et.color}">${et.icon}</span>
+              <div class="item-main">
+                <div class="item-head"><div class="t">${esc(e.title)}</div><span class="tag" style="background:${et.color};color:#fffdf9">${esc(et.label)}</span></div>
+                ${meta ? `<div class="m">${esc(meta)}</div>` : ''}
+                ${e.addr ? `<div class="ev-addr-line">${esc(e.addr)}</div>` : ''}
+                ${e.note ? `<div class="ev-note-view">${esc(e.note)}</div>` : ''}
+                <div class="item-acts">
+                  ${canFocusMap ? `<button type="button" class="go-map">${ICONS.maps} ${mapBtnLabel}</button>` : ''}
+                  ${e.addr ? `<button type="button" class="ev-copy">${ICONS.copy} Copia</button><button type="button" class="ev-taxi">${ICONS.taxi} Tassista</button><a href="${evMapsUrl}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>` : ''}
+                  ${evPhone ? `<a href="tel:${esc(evPhone)}">${ICONS.phone} Chiama</a>` : ''}
+                  <button type="button" class="ev-edit">${ICONS.edit} Modifica</button>
+                  ${e.kind === 'custom' ? `<button type="button" class="del-ev">${ICONS.trash} Elimina</button>` : ''}
+                </div>
+                ${e.kind === 'static' ? '<textarea placeholder="Appunti personali (codice conferma, porta, posto treno...)"></textarea>' : ''}
+              </div>
+            </div>`;
+          if (canFocusMap) {
+            el.querySelector('.go-map').onclick = () => {
+              if (rIdx >= 0) { show(rIdx); return; }
+              if (hMatch) { focusHotelOnMap(hMatch.h); return; }
+              if (e.lat && e.lng) focusCoordOnMap(e, meta, evMapsUrl);
+            };
+          }
+          if (e.addr) {
+            el.querySelector('.ev-copy').onclick = () => copyText(e.addr, 'Indirizzo copiato');
+            el.querySelector('.ev-taxi').onclick = () => openTaxiCard({
+              title: e.title.replace(/^Check-in:\s*/i, ''),
+              sub: e.city,
+              addr: e.addr,
+              phone: evPhone
+            });
+          }
+          el.querySelector('.ev-edit').onclick = () => openAgendaEditor(e);
+          if (e.kind === 'static') {
+            const ta = el.querySelector('textarea');
+            ta.value = getStaticNote(e.id);
+            ta.addEventListener('input', () => setStaticNote(e.id, ta.value));
+          }
+          if (e.kind === 'custom') {
+            el.querySelector('.del-ev').onclick = () => deleteCustomEvent(e.id);
+          }
+        }
+        box.appendChild(el);
+      });
+    }
+
+    // 5. Spazio appunti e cose da fare del giorno selezionato
+    if (agendaSelectedDate) {
+      const planner = document.createElement('div');
+      planner.className = 'day-planner-wrap';
+      planner.appendChild(buildNotesAndTodosEl(agendaSelectedDate, {
+        todoTitle: 'Da fare quel giorno',
+        todoPlaceholder: 'es. comprare biglietti, passare a Nishiki, orario treno...',
+        todoEmpty: 'Segna qui le cose da fare o vedere in questa giornata.',
+        noteTitle: 'Appunti del giorno',
+        notePlaceholder: 'Itinerario, quartieri, idee o promemoria per questo giorno...',
+        onMetaChange: () => refreshAgendaMeta(agendaSelectedDate)
+      }));
+      box.appendChild(planner);
+    }
   }
 
-  // 5. Strumenti condivisione e copia
+  // 6. Strumenti condivisione e copia
   const tools = document.createElement('div');
   tools.className = 'tools';
 
@@ -2029,24 +2620,50 @@ function renderAgenda() {
   bSync.type = 'button';
   bSync.className = 'sync-btn';
   bSync.innerHTML = ICONS.share + ' Condividi link';
-  bSync.title = 'Copia un link con preferiti, provati, note ed eventi da inviare su WhatsApp';
+  bSync.title = 'Copia un link con preferiti, provati, eventi, checklist e note da inviare su WhatsApp';
   bSync.onclick = () => copyText(buildSyncUrl(), 'Link di sincronizzazione copiato (invialo su WhatsApp)');
 
   const bNotes = document.createElement('button');
   bNotes.type = 'button';
   bNotes.innerHTML = ICONS.copy + ' Copia agenda';
   bNotes.onclick = () => {
-    const txt = all.map(e => {
+    const sections = [];
+    const evTxt = all.map(e => {
       const head = `${e.date || 'TBD'}${e.time ? ' ' + e.time : ''} - ${e.title}${e.city ? ' (' + e.city + ')' : ''}`;
       if (e.kind === 'pr') {
-        const n = getNote(e.r, e.date).trim();
-        return n ? head + '\n' + n : head;
+        const extra = [e.note, getNote(e.r, e.origDate).trim()].filter(Boolean).join('\n');
+        return extra ? head + '\n' + extra : head;
       }
       const userNote = e.kind === 'static' ? getStaticNote(e.id).trim() : '';
       const extra = [e.addr, e.note, userNote].filter(Boolean).join('\n');
       return extra ? head + '\n' + extra : head;
     }).join('\n\n');
-    copyText(txt, 'Agenda e note copiate');
+    if (evTxt) sections.push(evTxt);
+
+    const tripTodos = getTodos('trip');
+    const tripNote = getDayNote('trip').trim();
+    if (tripTodos.length || tripNote) {
+      const lines = ['--- NOTE & DA FARE (VIAGGIO) ---'];
+      tripTodos.forEach(t => lines.push((t.done ? '[x] ' : '[ ] ') + t.text));
+      if (tripNote) lines.push(tripNote);
+      sections.push(lines.join('\n'));
+    }
+
+    const extraDates = new Set();
+    Object.keys(agendaTodos).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && getTodos(k).length) extraDates.add(k); });
+    Object.keys(agendaDayNotes).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && getDayNote(k).trim()) extraDates.add(k); });
+    const sortedDates = [...extraDates].sort();
+    if (sortedDates.length) {
+      const lines = ['--- APPUNTI PER GIORNO ---'];
+      sortedDates.forEach(d => {
+        lines.push('\n' + d + ' (' + fmtDate(d) + ')');
+        getTodos(d).forEach(t => lines.push((t.done ? '[x] ' : '[ ] ') + t.text));
+        const dn = getDayNote(d).trim();
+        if (dn) lines.push(dn);
+      });
+      sections.push(lines.join('\n'));
+    }
+    copyText(sections.join('\n\n'), 'Agenda, checklist e note copiate');
   };
 
   const bStars = document.createElement('button');
@@ -2066,8 +2683,12 @@ function renderAgenda() {
   box.appendChild(tools);
 }
 
-function badgesHtml(r) {
+function badgesHtml(r, opts = {}) {
   const out = [];
+  if (opts.includeHotelDist && !userPos && current !== 'Tutte' && current !== 'Prenotati') {
+    const hd = hotelDistInfo(r);
+    if (hd) out.push(`<span class="dist-hotel">${esc(fmtDist(hd.km))} · ${esc(hd.shortName)}</span>`);
+  }
   if (stayMap.has(baseName(r.nome))) out.push('<span class="tag hotel">Alloggio</span>');
   if (r.pr.length) out.push('<span class="tag book-solid">Prenotato</span>');
   const cl = closedInfo(r, dayChoice);
@@ -2100,7 +2721,7 @@ function syncListRow(i) {
   }
   const body = row.querySelector('.row-body');
   if (body) {
-    const badges = badgesHtml(r);
+    const badges = badgesHtml(r, { includeHotelDist: true });
     let bEl = body.querySelector('.row-badges');
     if (badges) {
       if (!bEl) { bEl = document.createElement('div'); bEl.className = 'row-badges'; body.appendChild(bEl); }
@@ -2155,9 +2776,74 @@ function toggleState(i, field) {
   );
 }
 
+let lastVisibleMarkers = [];
+function fitVisibleMarkers(animate) {
+  if (!hasMap || !map) return;
+  const vis = lastVisibleMarkers;
+  const bounds = vis.length > 1 ? L.featureGroup(vis).getBounds().pad(0.15) : null;
+  initialized = true;
+  if (!animate) {
+    if (bounds) map.fitBounds(bounds, { animate: false });
+    else if (vis.length === 1) map.setView(vis[0].getLatLng(), 15, { animate: false });
+    else map.setView(CITTA[current] || CITTA.Tokyo, 6, { animate: false });
+  } else if (bounds) {
+    map.flyToBounds(bounds, { duration: .6 });
+  } else if (vis.length === 1) {
+    map.flyTo(vis[0].getLatLng(), 15, { duration: .6 });
+  } else if (CITTA[current]) {
+    map.flyTo(CITTA[current], 12, { duration: .6 });
+  }
+}
+
+function syncMapOverlay() {
+  const chipsBox = $('map-chips');
+  if (chipsBox) {
+    chipsBox.querySelectorAll('.map-chip').forEach(b => b.classList.toggle('on', b.textContent === current));
+    if (isMapVisible()) {
+      const act = chipsBox.querySelector('.map-chip.on');
+      if (act) try { act.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+    }
+  }
+  const openToggle = $('map-open-toggle');
+  if (openToggle) {
+    openToggle.classList.toggle('on', filters.open);
+    openToggle.textContent = dayChoice === 'oggi' ? 'Aperti' : ('Aperti ' + GIORNI_SHORT[Number(dayChoice)]);
+    openToggle.setAttribute('aria-pressed', String(filters.open));
+  }
+}
+
+function renderTodayBanner() {
+  const tb = $('today-banner');
+  if (!tb) return;
+  const showElenco = $('detail').hidden && activeView === 'elenco';
+  if (!showElenco) { tb.hidden = true; return; }
+  const todayIso = tokyoNow().iso;
+  const todayItems = allAgendaItems().filter(x => x.date === todayIso);
+  if (!todayItems.length) { tb.hidden = true; return; }
+  const first = todayItems[0];
+  const more = todayItems.length > 1 ? ` (+${todayItems.length - 1})` : '';
+  const txt = `Oggi · ${first.time ? first.time + ' ' : ''}${first.title}${more}`;
+  tb.innerHTML = `<span class="tb-left">${ICONS.calendar}<span>${esc(txt)}</span></span><span class="tb-arrow" aria-hidden="true">›</span>`;
+  tb.onclick = () => {
+    const [y, m] = todayIso.split('-').map(Number);
+    calYear = y; calMonth = m - 1;
+    agendaTab = 'programma';
+    agendaSelectedDate = todayIso;
+    setView('agenda');
+  };
+  tb.hidden = false;
+}
+
+function selectCity(c, fitMap = true) {
+  current = c;
+  try { localStorage.setItem(LAST_CITY_KEY, c); } catch (e) {}
+  hideMapCard();
+  applyFilter(fitMap);
+}
+
 function scrollAgendaToUpcoming() {
   const todayIso = tokyoNow().iso;
-  if (todayIso < '2026-12-04' || todayIso > '2026-12-30') return;
+  if (todayIso < '2026-12-03' || todayIso > '2026-12-30') return;
   const headers = [...$('agenda').querySelectorAll('h3[data-date]')];
   const target = headers.find(h => h.dataset.date >= todayIso);
   if (target) target.scrollIntoView({ block: 'start' });
@@ -2165,25 +2851,32 @@ function scrollAgendaToUpcoming() {
 
 function syncPanelVisibility() {
   const inDetail = !$('detail').hidden;
+  const showMapMobile = isMobileLayout() && activeView === 'mappa' && !inDetail;
   const showElenco = !inDetail && activeView === 'elenco';
+  $('app').classList.toggle('view-map', showMapMobile);
   $('elenco-controls').hidden = !showElenco;
   $('list-meta').hidden = !showElenco;
   $('list').hidden = !showElenco;
   $('agenda').hidden = inDetail || activeView !== 'agenda';
   $('hotels-view').hidden = inDetail || activeView !== 'alloggi';
   $('app-header').classList.toggle('mobile-empty', !showElenco);
+  renderTodayBanner();
 }
 
 function closeDetail(skipRestore) {
   setSelectedPin(-1);
+  hideMapCard();
   document.querySelectorAll('#list li.row.on').forEach(b => b.classList.remove('on'));
   $('detail').hidden = true;
   if (!skipRestore) {
     syncPanelVisibility();
-    if (isMobileLayout()) setMapMode(activeView === 'elenco' ? 'normal' : 'hidden');
     if (activeView === 'elenco') {
       if (dirtyList) { dirtyList = false; applyFilter(false); }
       $('list').scrollTop = savedScroll.elenco;
+    } else if (activeView === 'mappa') {
+      if (dirtyList) { dirtyList = false; applyFilter(false); }
+      syncMapOverlay();
+      if (hasMap && map) requestAnimationFrame(() => setTimeout(() => map.invalidateSize(), 35));
     } else if (activeView === 'agenda') {
       $('agenda').scrollTop = savedScroll.agenda;
     } else {
@@ -2193,6 +2886,7 @@ function closeDetail(skipRestore) {
 }
 
 function setView(v) {
+  if (v === 'mappa' && !isMobileLayout()) v = 'elenco';
   if (v === activeView && !$('detail').hidden) {
     closeDetail();
     return;
@@ -2200,12 +2894,22 @@ function setView(v) {
   activeView = v;
   if (v !== 'agenda') editingEvent = null;
   closeDetail(true);
-  setMapMode(isMobileLayout() && v !== 'elenco' ? 'hidden' : 'normal');
   document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   syncPanelVisibility();
-  if (v === 'agenda') {
+  if (v === 'mappa') {
+    syncMapOverlay();
+    if (hasMap && map) {
+      requestAnimationFrame(() => setTimeout(() => {
+        map.invalidateSize();
+        if (pendingMapFit || !initialized) {
+          pendingMapFit = false;
+          fitVisibleMarkers(false);
+        }
+      }, 45));
+    }
+  } else if (v === 'agenda') {
     renderAgenda();
-    if (!agendaSelectedDate && !editingEvent) scrollAgendaToUpcoming();
+    if (agendaTab === 'programma' && !agendaSelectedDate && !editingEvent) scrollAgendaToUpcoming();
   } else if (v === 'alloggi') {
     $('count').textContent = String(HOTELS.length);
     $('count').title = HOTELS.length + ' alloggi';
@@ -2219,20 +2923,32 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!$('taxi-modal').hidden) closeTaxiCard();
   else if (legendPanelEl && !legendPanelEl.hidden) setLegendOpen(false);
+  else if (!$('map-card').hidden) { hideMapCard(); if (isMobileLayout()) setSelectedPin(-1); }
   else if (!$('detail').hidden) closeDetail();
 });
-window.addEventListener('resize', () => { if (hasMap && map) map.invalidateSize(); });
+window.addEventListener('resize', () => {
+  if (!isMobileLayout() && activeView === 'mappa') {
+    setView('elenco');
+    return;
+  }
+  syncPanelVisibility();
+  if (hasMap && map && isMapVisible()) {
+    map.invalidateSize();
+    if (pendingMapFit || !initialized) {
+      pendingMapFit = false;
+      fitVisibleMarkers(false);
+    }
+  }
+});
 
 function show(i) {
   const r = RISTORANTI[i];
-  const prevMode = mapMode;
-  if (isMobileLayout()) setMapMode('compact');
-  else if (mapMode !== 'normal') setMapMode('normal');
   if ($('detail').hidden) {
     if (activeView === 'elenco') savedScroll.elenco = $('list').scrollTop;
     else if (activeView === 'agenda') savedScroll.agenda = $('agenda').scrollTop;
-    else savedScroll.alloggi = $('hotels-view').scrollTop;
+    else if (activeView === 'alloggi') savedScroll.alloggi = $('hotels-view').scrollTop;
   }
+  hideMapCard();
   setSelectedPin(i);
   const maps = mapsUrl(r);
   const cl = closedInfo(r, dayChoice);
@@ -2240,9 +2956,12 @@ function show(i) {
   const phone = extractPhone(r);
   const hours = orariTxt(r);
   const catLbl = (CATS[r.cat] && CATS[r.cat].label) || '';
-  const distHtml = userPos ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>` : '';
+  const hDist = !userPos ? hotelDistInfo(r) : null;
+  const distHtml = userPos
+    ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>`
+    : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} da ${esc(hDist.fullName)}</span>` : '');
   document.querySelectorAll('#list li.row').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
-  const backLabel = activeView === 'agenda' ? '← Agenda' : (activeView === 'alloggi' ? '← Alloggi' : '← Posti');
+  const backLabel = activeView === 'agenda' ? '← Agenda' : (activeView === 'alloggi' ? '← Alloggi' : (activeView === 'mappa' ? '← Mappa' : '← Posti'));
   const subTxt = [r.citta, (r.zona && r.zona !== '—') ? r.zona : '', catLbl].filter(Boolean).join(' · ');
   const showTabelogLink = !r.tabelog && !stay && r.nome !== 'Komachi-dori Street';
   const tabelogChip = r.tabelog
@@ -2255,11 +2974,12 @@ function show(i) {
     return (tabelogChip || b) ? (tabelogChip + b) : '';
   };
   const metaStripHtml = renderMetaStrip();
+  const onMapBtn = hasMap ? `<button type="button" class="btn-sm indigo" id="btn-on-map">${ICONS.locate} Su mappa</button>` : '';
   const callBtn = phone ? `<a class="btn-sm" href="tel:${esc(phone)}">${ICONS.phone} Chiama</a>` : '';
   const addAgendaBtn = `<button type="button" class="btn-sm agenda-add" id="btn-add-agenda">${ICONS.calendar} + Agenda</button>`;
   const actionStrip = r.ind
-    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${callBtn}${addAgendaBtn}<button type="button" class="btn-sm" id="btn-copy-addr">${ICONS.copy} Copia</button></div>`
-    : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${callBtn}${addAgendaBtn}</div>`;
+    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}<button type="button" class="btn-sm" id="btn-copy-addr">${ICONS.copy} Copia</button></div>`
+    : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}</div>`;
 
   let spesaOrariRow = '';
   if (r.spesa && hours) {
@@ -2304,6 +3024,8 @@ function show(i) {
   $('detail').querySelector('.back').onclick = () => closeDetail();
   $('detail').querySelector('.state-btn.star').onclick = () => toggleState(i, 'star');
   $('detail').querySelector('.state-btn.done').onclick = () => toggleState(i, 'done');
+  const mapBtn = $('btn-on-map');
+  if (mapBtn) mapBtn.onclick = () => focusPlaceOnMap(i);
   if (r.ind) {
     $('btn-copy-addr').onclick = () => copyText(r.ind, 'Indirizzo copiato');
     $('btn-taxi').onclick = () => openTaxiCard({
@@ -2344,14 +3066,10 @@ function show(i) {
   $('detail').hidden = false;
   syncPanelVisibility();
   $('detail').scrollTop = 0;
-  if (hasMap && markers[i]) {
-    const go = () => {
-      map.invalidateSize();
-      map.flyTo([r.lat, r.lng], Math.max(map.getZoom(), 16), { duration: .6 });
-      markers[i].openPopup();
-    };
-    if (isMobileLayout() && prevMode !== 'compact') setTimeout(go, 140);
-    else go();
+  if (hasMap && markers[i] && !isMobileLayout()) {
+    map.invalidateSize();
+    map.flyTo([r.lat, r.lng], Math.max(map.getZoom(), 16), { duration: .6 });
+    markers[i].openPopup();
   }
 }
 
@@ -2406,6 +3124,7 @@ function applyFilter(fitMap = false) {
   syncFilterUI();
   syncPanelVisibility();
   document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.textContent === current));
+  syncMapOverlay();
   const list = $('list'); list.innerHTML = ''; list.scrollTop = 0;
   const visible = [];
   const matchedIdx = [];
@@ -2439,7 +3158,7 @@ function applyFilter(fitMap = false) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'row-main';
-    const badges = badgesHtml(r);
+    const badges = badgesHtml(r, { includeHotelDist: true });
     const tlogBadge = r.tabelog ? `<span class="tlog-pill" title="Tabelog">★ ${esc(r.tabelog)}</span>` : '';
     const distBadge = userPos ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>` : '';
     const rightMeta = (tlogBadge || distBadge) ? `<div class="row-right-meta">${tlogBadge}${distBadge}</div>` : '';
@@ -2482,6 +3201,7 @@ function applyFilter(fitMap = false) {
       else m.remove();
     });
   }
+  lastVisibleMarkers = visible;
 
   const shownCount = matchedIdx.length;
   $('count').textContent = shownCount === RISTORANTI.length ? String(shownCount) : `${shownCount}/${RISTORANTI.length}`;
@@ -2496,31 +3216,42 @@ function applyFilter(fitMap = false) {
     li.querySelector('button').onclick = () => {
       const hadSubFilters = searchQuery || dayChoice !== 'oggi' || catFilter || mealFilter || priceFilter || Object.values(filters).some(Boolean);
       if (hadSubFilters) resetFilters();
-      else { current = 'Tutte'; applyFilter(true); }
+      else selectCity('Tutte', true);
     };
     list.appendChild(li);
   }
 
-  if (!hasMap || !fitMap || mapMode === 'hidden') return;
-  const bounds = visible.length > 1 ? L.featureGroup(visible).getBounds().pad(0.15) : null;
-  if (!initialized) {
-    initialized = true;
-    if (bounds) map.fitBounds(bounds, { animate: false });
-    else if (visible.length === 1) map.setView(visible[0].getLatLng(), 15, { animate: false });
-    else map.setView(CITTA[current] || CITTA.Tokyo, 6, { animate: false });
-  } else if (bounds) map.flyToBounds(bounds, { duration: .6 });
-  else if (visible.length === 1) map.flyTo(visible[0].getLatLng(), 15, { duration: .6 });
-  else if (CITTA[current]) map.flyTo(CITTA[current], 12, { duration: .6 });
+  if (!hasMap || !fitMap) return;
+  if (isMapVisible()) {
+    pendingMapFit = false;
+    fitVisibleMarkers(initialized);
+  } else {
+    pendingMapFit = true;
+  }
 }
 
-// Popola chips città
+// Popola chips città (lista + barra flottante sulla mappa mobile)
 ["Tutte", "Prenotati", ...Object.keys(CITTA)].forEach(c => {
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = c;
-  b.onclick = () => { current = c; applyFilter(true); };
+  b.onclick = () => selectCity(c, true);
   $('chips').appendChild(b);
+
+  const mb = document.createElement('button');
+  mb.type = 'button';
+  mb.className = 'map-chip';
+  mb.textContent = c;
+  mb.onclick = () => selectCity(c, true);
+  $('map-chips').appendChild(mb);
 });
+
+$('map-open-toggle').onclick = () => {
+  filters.open = !filters.open;
+  const openBtn = $('btn-open');
+  if (openBtn) openBtn.classList.toggle('on', filters.open);
+  applyFilter(false);
+};
 
 // Pannello filtri avanzati & reset rapido
 $('btn-more-filters').onclick = () => {
@@ -2614,6 +3345,10 @@ document.querySelectorAll('button[data-f]').forEach(b => {
 
 syncAgendaBadge();
 applyFilter(true);
+const activeChipEl = $('chips').querySelector('button.on');
+if (activeChipEl && current !== 'Tutte') {
+  try { activeChipEl.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+}
 if (pendingSyncToast) showToast(pendingSyncToast, 3400);
 </script>
 </body>
