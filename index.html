@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#f7f4ee">
+<meta name="theme-color" content="#fffdf9">
 <meta name="description" content="Guida interattiva ai ristoranti, alloggi e agenda per il viaggio in Giappone.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -54,7 +54,7 @@
   #map-stage { height:100%; position:relative; z-index:1; background:#ebe6dc; overflow:hidden; }
   #map { width:100%; height:100%; position:relative; z-index:1; background:#ebe6dc; }
   .leaflet-tile-pane { filter:saturate(.72) sepia(.11) brightness(1.03) contrast(.96); }
-  #map-overlay-top, #map-card { display:none; }
+  #map-overlay-top, #map-filter-pill, #map-card { display:none; }
   aside#sheet { order:-1; background:var(--surface); border-right:1px solid var(--line); box-shadow:4px 0 24px rgba(26,25,23,.05); display:flex; flex-direction:column; min-height:0; overflow:hidden; position:relative; z-index:4; }
 
   /* Desktop Editorial Header & Segmented Control */
@@ -107,6 +107,7 @@
   .filter-drawer { background:var(--bg); border-radius:14px; padding:11px 12px; display:flex; flex-direction:column; gap:10px; border:1px solid var(--line); }
   .filter-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .filter-grid label { display:flex; flex-direction:column; gap:4px; font-size:.68rem; font-weight:700; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em; }
+  .filter-grid label.filter-full { grid-column:1 / -1; }
   .filter-drawer select { font:inherit; font-size:.82rem; font-weight:600; padding:7px 10px; border:1px solid var(--line-strong); border-radius:10px; background:var(--surface); color:var(--ink); width:100%; cursor:pointer; }
   .filter-drawer select.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
   .filter-drawer-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
@@ -208,6 +209,11 @@
   .info-val { font-size:.9rem; line-height:1.48; color:var(--ink); word-break:break-word; }
   .info-val.lead { font-size:.95rem; font-weight:500; }
   .info-val.jp { font-size:.86rem; color:var(--ink-2); }
+  .addr-copy-btn { width:100%; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; text-align:left; font:inherit; font-size:.86rem; line-height:1.48; color:var(--ink-2); background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:9px 11px; cursor:pointer; word-break:break-word; transition:background .12s, border-color .12s; }
+  .addr-copy-btn:hover { background:var(--surface-soft); border-color:var(--line-strong); color:var(--ink); }
+  .addr-copy-btn:active { transform:scale(.99); }
+  .copy-ico { flex-shrink:0; color:var(--ink-3); display:inline-flex; align-items:center; margin-top:2px; }
+  .copy-ico svg { width:14px; height:14px; }
   .info-split { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .place-note-box { margin-top:4px; }
   .place-note-head { display:flex; align-items:center; gap:6px; font-size:.76rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin-bottom:7px; }
@@ -334,7 +340,8 @@
   .item .t { font-weight:700; font-size:.94rem; line-height:1.3; color:var(--ink); }
   .item .m { color:var(--ink-2); font-size:.8rem; margin:3px 0 7px; font-variant-numeric:tabular-nums; }
   .ev-note-view { font-size:.83rem; color:var(--ink-2); background:var(--bg); border-radius:10px; padding:8px 11px; margin:6px 0; white-space:pre-wrap; line-height:1.45; }
-  .ev-addr-line { font-size:.79rem; color:var(--ink-2); margin:3px 0 7px; word-break:break-word; }
+  .ev-addr-line { width:100%; display:flex; align-items:flex-start; justify-content:space-between; gap:8px; text-align:left; font:inherit; font-size:.79rem; line-height:1.42; color:var(--ink-2); background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:7px 9px; margin:4px 0 7px; cursor:pointer; word-break:break-word; transition:background .12s, border-color .12s; }
+  .ev-addr-line:hover { background:var(--surface-soft); border-color:var(--line-strong); color:var(--ink); }
   .item textarea { width:100%; min-height:56px; resize:vertical; font:inherit; font-size:.85rem; padding:9px 11px; border:1px solid var(--line-strong); border-radius:11px; color:var(--ink); background:var(--bg); margin-top:6px; }
   .item textarea:focus { outline:none; border-color:var(--ink); background:var(--surface); }
   .item-acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0 4px; }
@@ -402,7 +409,9 @@
   .stay-dates { font-size:.74rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink-2); background:var(--surface); padding:3px 9px; border-radius:999px; }
   .stay-name { font-family:var(--font-serif); font-size:1.06rem; font-weight:700; color:var(--ink); line-height:1.28; }
   .stay-sub { font-size:.8rem; color:var(--ink-2); margin-top:-4px; }
-  .stay-addr { font-size:.82rem; color:var(--ink); background:var(--surface); border-radius:10px; padding:9px 11px; line-height:1.45; word-break:break-word; }
+  .stay-addr { width:100%; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; text-align:left; font:inherit; font-size:.82rem; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:9px 11px; line-height:1.45; cursor:pointer; word-break:break-word; transition:background .12s, border-color .12s; }
+  .stay-addr:hover { background:var(--surface-soft); border-color:var(--line-strong); }
+  .stay-addr:active { transform:scale(.99); }
   .stay-acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
 
   /* Mobile Bottom Tab Bar (hidden on desktop) */
@@ -443,6 +452,7 @@
     .map-chip.on { background:var(--ink); color:#fffdf9; border-color:var(--ink); }
     .map-open-pill { pointer-events:auto; font:inherit; font-size:.76rem; font-weight:700; padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink-2); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; white-space:nowrap; flex-shrink:0; }
     .map-open-pill.on { background:var(--accent); color:#fffdf9; border-color:var(--accent); }
+    #map-filter-pill { display:inline-flex; align-items:center; gap:5px; position:absolute; top:calc(56px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:640; max-width:calc(100vw - 118px); font:inherit; font-size:.75rem; font-weight:700; font-variant-numeric:tabular-nums; padding:6px 12px; border:1px solid rgba(198,67,43,.24); border-radius:999px; background:rgba(255,253,249,.95); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--vermilion); box-shadow:0 3px 12px rgba(26,25,23,.14); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
     /* Apple Maps / Airbnb Bottom Pin Preview Card on Mobile Map */
     #map-card { display:block; position:absolute; left:12px; right:12px; bottom:14px; z-index:700; background:var(--surface); border-radius:18px; padding:14px 15px; border:1px solid var(--line); box-shadow:0 12px 34px rgba(26,25,23,.22); }
@@ -511,6 +521,7 @@
       <div class="map-chips-scroll" id="map-chips"></div>
       <button type="button" id="map-open-toggle" class="map-open-pill" title="Mostra solo aperti">Aperti</button>
     </div>
+    <button type="button" id="map-filter-pill" hidden title="Azzera filtri attivi"></button>
     <div id="map-card" hidden></div>
   </div>
   <aside id="sheet">
@@ -560,6 +571,13 @@
               </select>
             </label>
             <label>Cucina<select id="cat-select" aria-label="Filtra per tipo di cucina"></select></label>
+            <label class="filter-full">Ordina
+              <select id="sort-select" aria-label="Ordina risultati">
+                <option value="">Predefinito</option>
+                <option value="tabelog">Tabelog ★ (più alto)</option>
+                <option value="hotel">Vicino all'alloggio</option>
+              </select>
+            </label>
           </div>
           <div class="filter-drawer-row">
             <button type="button" data-f="nochain" title="Nascondi le catene">No catene</button>
@@ -655,7 +673,7 @@ const EVENTI = [
   { id:"bf-ryuguden-2", title:"Colazione Ryuguden",                      type:"ristorante", date:"2026-12-14", time:"09:00", city:"Hakone · Lago Ashi / Motohakone", addr:"〒250-0522 神奈川県足柄下郡箱根町元箱根139 龍宮殿", note:"Colazione al ryokan", restaurant:"Ryuguden (cena kaiseki)" },
   { id:"stay-kamakura", title:"Check-in: Plat Hostel Keikyu Kamakura Wave", type:"alloggio", date:"2026-12-14", time:"",      sortTime:"16:00", city:"Kamakura · Yuigahama",          addr:"〒248-0014 神奈川県鎌倉市由比ガ浜2-2-39", phone:"0467-81-5005", note:"Soggiorno 14–16 dicembre (2 notti) · tel 0467-81-5005", hotel:"Plat Hostel Keikyu Kamakura Wave" },
   { id:"stay-tokyo",    title:"Check-in: Yoin HOTEL in Sugamo",          type:"alloggio",   date:"2026-12-16", time:"",      sortTime:"15:00", city:"Tokyo · Sugamo",                addr:"〒170-0002 東京都豊島区巣鴨4-26-3", note:"Soggiorno 16–30 dicembre (14 notti)", hotel:"Yoin HOTEL in Sugamo" },
-  { id:"ev-teamlab",    title:"teamLab (Planets o Borderless)",          type:"museo",      date:"2026-12-18", time:"18:00", city:"Tokyo",                         addr:"", note:"Da scegliere:\n• teamLab Planets TOKYO (Toyosu · 〒135-0061 東京都江東区豊洲6-1-16)\n• teamLab Borderless (Azabudai Hills · 〒106-0041 東京都港区麻布台1-2-4)" },
+  { id:"ev-teamlab",    title:"teamLab Planets TOKYO",                   type:"museo",      date:"2026-12-18", time:"18:00", city:"Tokyo · Toyosu",                addr:"〒135-0061 東京都江東区豊洲6-1-16", lat:35.64908, lng:139.78953, note:"Shin-Toyosu Sta. (Yurikamome, 1 min a piedi) · area Water a piedi nudi (pantaloni comodi)" },
   { id:"ev-ghibli",     title:"Ghibli Museum",                           type:"museo",      date:"2026-12-23", time:"14:00", city:"Tokyo · Mitaka",                addr:"〒181-0013 東京都三鷹市下連雀1-1-83", lat:35.69624, lng:139.57043, note:"Ingresso orario 14:00 · portare passaporto" }
 ];
 
@@ -685,7 +703,7 @@ R("Osaka","street","Kushikatsu Daruma Tsutenkaku [CHAIN]","Shinsekai",34.65270,1
 R("Osaka","street","Yaekatsu","Shinsekai",34.64969,135.50604,"Walk-in · fila","Kushikatsu storici (dal 1949), doteyaki","¥1.500–3.000","10:30–21:00","3.5+",[],"Solo contanti · chiuso anche il 3° mercoledì del mese"),
 R("Osaka","street","Aizuya Namba Walk [CHAIN]","Namba",34.66745,135.50473,"Walk-in","Takoyaki originali senza salsa, Radio-yaki","¥550–1.200","11:00–22:00","",[],"Segue le chiusure di Namba Walk (3° mercoledì dei mesi dispari)"),
 // ---- KOBE / KOYASAN ----
-R("Kobe","meat","Kobe Beef Steak Sakura","Sannomiya",34.69445,135.18991,"Prenotato · tel 078-335-8885","Teppanyaki di manzo di Kobe A5 (steak e shabu-shabu alla piastra)","Pranzo da ¥4.950 · Cena da ¥8.800 (+10% servizio)","11:30–15:00, 17:00–22:30","",[],"Bancone teppan al 2° piano vicino al santuario Ikuta",[["2026-12-04","13:00"]]),
+R("Kobe","meat","Mouriya Sannomiya","Sannomiya",34.69284,135.19157,"Prenotato per 2 persone (3° piano No.1 Kishi Bldg.) · Seat only (2 × ¥0, si paga tutto al ristorante; penali 50% a 48h / 100% a 24h solo sulla reservation fee ¥0) · tel 078-321-1990","Teppanyaki di manzo di Kobe A5 e tagli selezionati alla piastra (set pranzo con zuppa, insalata, verdure grigliate, riso o pane e caffè/tè)","Pranzo Kobe Beef da ¥8.020 (A5 sirloin/ribeye/filetto ¥21.780–34.480)","11:00–22:00 (L.O. 21:00 · pranzo 11:00–15:00)","",[],"Q&A compilate: nessuna allergia · Possible per eventuale sede affiliata a 1 min · Yes per limite 1h20 · carte accettate · 1 min da Sannomiya Sta. (uscita W1)",[["2026-12-04","13:00"]]),
 R("Koyasan","washoku","Cena vegetariana buddista","Hojo-in (宝城院)",34.21457,135.57937,"Prenotata · inclusa nello shukubo","Shojin ryori (cucina vegetariana buddista del tempio)","Inclusa nel soggiorno","","",[],"Servita nel tempio Hojo-in",[["2026-12-06","18:00"]]),
 // ---- KYOTO ----
 R("Kyoto","washoku","Gion Sasaki","Gion",34.99964,135.77510,"Obbligatoria (tel, TABLEALL o concierge)","Kaiseki e kappo moderno al bancone","Pranzo da ¥15.000 (¥31.000 via TABLEALL) · Cena ¥40.000–50.000","","4.32",["3★ Michelin"],""),
@@ -764,7 +782,7 @@ const IND = {
 "Yaekatsu":"〒556-0002 大阪府大阪市浪速区恵美須東３丁目４−１３",
 "Aizuya Namba Walk":"〒542-0074 大阪府大阪市中央区千日前１丁目４ なんばウォーク５－８ なんばウォーク3番街南通り",
 // ---- KOBE / KOYASAN ----
-"Kobe Beef Steak Sakura":"〒650-0011 兵庫県神戸市中央区下山手通2-17-10 ライオンビル三宮203",
+"Mouriya Sannomiya":"〒650-0012 兵庫県神戸市中央区北長狭通1-9-9 第一岸ビル 3F",
 "Cena vegetariana buddista":"〒648-0211 和歌山県伊都郡高野町高野山156 宝城院 (Hojo-in)",
 // ---- KYOTO ----
 "Gion Sasaki":"〒605-0811 京都府京都市東山区八坂通大和大路東入小松町566-27",
@@ -1364,9 +1382,9 @@ function detectInitialCity() {
 }
 
 let current = detectInitialCity(), activeView = "elenco", selected = -1, tempMarker = -1, initialized = false, dirtyList = false;
-let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", catFilter = "";
+let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", catFilter = "", sortMode = "";
 let userPos = null, userMarker = null, userCircle = null, locateBtnEl = null;
-let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false;
+let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false, eventPinMarker = null;
 let calYear = 2026, calMonth = 11, agendaSelectedDate = "", agendaTab = "programma", editingEvent = null;
 const filters = { near: false, walkin: false, open: false, nochain: false, star: false, todo: false };
 const savedScroll = { elenco: 0, agenda: 0, alloggi: 0 };
@@ -1382,7 +1400,11 @@ function setLegendOpen(open) {
 function isMapVisible() {
   return hasMap && map && (!isMobileLayout() || activeView === 'mappa');
 }
+function clearEventPin() {
+  if (eventPinMarker && map) { eventPinMarker.remove(); eventPinMarker = null; }
+}
 function hideMapCard() {
+  clearEventPin();
   const card = $('map-card');
   if (card) { card.hidden = true; card.innerHTML = ''; }
 }
@@ -1445,6 +1467,7 @@ function showMapCardPlace(i) {
 }
 function showMapCardHotel(h) {
   if (!h) return;
+  clearEventPin();
   const card = $('map-card');
   const sub = [h.citta, h.zona, h.note].filter(Boolean).join(' · ');
   card.innerHTML = `
@@ -1522,16 +1545,34 @@ function focusPlaceOnMap(i) {
 }
 function focusCoordOnMap(ev, meta, evMapsUrl) {
   if (!hasMap || !ev.lat || !ev.lng) return;
+  const et = EVENT_TYPES[ev.type] || EVENT_TYPES.altro;
+  const dropPin = () => {
+    setSelectedPin(-1);
+    clearEventPin();
+    eventPinMarker = L.marker([ev.lat, ev.lng], {
+      icon: L.divIcon({
+        className: '',
+        html: `<div class="pin sel" style="background:${et.color}">${et.icon}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      }),
+      zIndexOffset: 1300
+    }).addTo(map);
+  };
   if (isMobileLayout()) {
     enterMobileMap(() => {
+      dropPin();
       map.setView([ev.lat, ev.lng], 16, { animate: false });
       showMapCardEvent(ev, meta, evMapsUrl);
     });
   } else {
+    dropPin();
     map.flyTo([ev.lat, ev.lng], 16, { duration: .6 });
-    L.popup({ ...POPUP_OPTS, offset: [0, -6] })
+    const pinRef = eventPinMarker;
+    L.popup({ ...POPUP_OPTS, offset: [0, -10] })
       .setLatLng([ev.lat, ev.lng])
       .setContent(`<div class="pop"><strong>${esc(ev.title)}</strong>${meta ? '<small>' + esc(meta) + '</small>' : ''}${evMapsUrl ? '<a href="' + evMapsUrl + '" target="_blank" rel="noopener">Apri in Google Maps ↗</a>' : ''}</div>`)
+      .on('remove', () => { if (eventPinMarker === pinRef) clearEventPin(); })
       .openOn(map);
   }
 }
@@ -1623,13 +1664,12 @@ function renderHotelsView() {
       </div>
       <div class="stay-name">${esc(h.nome)}</div>
       ${subParts.length ? `<div class="stay-sub">${esc(subParts.join(' · '))}</div>` : ''}
-      ${h.ind ? `<div class="stay-addr">${esc(h.ind)}</div>` : ''}
+      ${h.ind ? `<button type="button" class="stay-addr s-copy" title="Tocca per copiare l'indirizzo"><span>${esc(h.ind)}</span><span class="copy-ico" aria-hidden="true">${ICONS.copy}</span></button>` : ''}
       <div class="stay-acts">
         ${h.ind ? `<button type="button" class="btn-sm primary s-taxi">${ICONS.taxi} Tassista</button>` : ''}
         <a class="btn-sm maps" href="${mapsUrl(h)}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>
         ${hasMap ? `<button type="button" class="btn-sm indigo s-map">${ICONS.locate} Sulla mappa</button>` : ''}
         ${h.phone ? `<a class="btn-sm" href="tel:${esc(h.phone)}">${ICONS.phone} Chiama</a>` : ''}
-        ${h.ind ? `<button type="button" class="btn-sm s-copy">${ICONS.copy} Copia</button>` : ''}
       </div>`;
     if (h.ind) {
       card.querySelector('.s-taxi').onclick = () => openTaxiCard({ title: h.nome, sub: h.citta + (h.zona ? ' · ' + h.zona : ''), addr: h.ind, phone: h.phone || '' });
@@ -1908,6 +1948,7 @@ if (hasMap) {
   });
 } else {
   $('map-overlay-top').hidden = true;
+  $('map-filter-pill').hidden = true;
   $('map').innerHTML = '<div class="offline"><strong>Mappa non disponibile offline</strong><span>Elenco, ricerca, filtri, indirizzi giapponesi, card tassista, alloggi, agenda e note funzionano comunque.</span></div>';
 }
 
@@ -1933,6 +1974,7 @@ function matchesAllFilters(r) {
   return true;
 }
 function setSelectedPin(idx) {
+  clearEventPin();
   if (!hasMap) { selected = idx; return; }
   const prev = selected;
   if (prev >= 0 && markers[prev]) {
@@ -1958,7 +2000,13 @@ function fmtDate(str) {
   return new Date(y, m - 1, d).toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' });
 }
 function quandoTxt(r) {
-  return r.pr.map(([d, o]) => fmtDate(d) + (o ? ', ' + o : '')).join(' · ');
+  return r.pr.map(([d, o]) => {
+    const id = 'pr:' + baseName(r.nome) + '|' + (d || '') + '|' + (o || '');
+    const ov = eventOverrides[id];
+    const effDate = ov ? (ov.date || '') : (d || '');
+    const effTime = ov ? (ov.time || '') : (o || '');
+    return (effDate ? fmtDate(effDate) : 'Data da definire') + (effTime ? ', ' + effTime : '');
+  }).join(' · ');
 }
 
 function getStaticNote(id) { try { return localStorage.getItem('note:ev:' + id) || ''; } catch (e) { return ''; } }
@@ -2518,6 +2566,7 @@ function renderAgenda() {
           const r = e.r;
           const c = CATS[r.cat] || CATS.washoku;
           const rPhone = extractPhone(r);
+          const legacyNote = getNote(r, e.origDate);
           el.innerHTML = `
             <div class="item-top">
               <span class="ev-dot pr">${c.icon}</span>
@@ -2530,12 +2579,14 @@ function renderAgenda() {
                   ${rPhone ? `<a href="tel:${esc(rPhone)}">${ICONS.phone} Chiama</a>` : ''}
                   <button type="button" class="ev-edit">${ICONS.edit} Modifica</button>
                 </div>
-                <textarea placeholder="Appunti prenotazione (nome, tavolo, promemoria...)"></textarea>
+                ${legacyNote.trim() ? '<textarea placeholder="Appunti prenotazione (nome, tavolo, promemoria...)"></textarea>' : ''}
               </div>
             </div>`;
           const ta = el.querySelector('textarea');
-          ta.value = getNote(r, e.origDate);
-          ta.addEventListener('input', () => setNote(r, e.origDate, ta.value));
+          if (ta) {
+            ta.value = legacyNote;
+            ta.addEventListener('input', () => setNote(r, e.origDate, ta.value));
+          }
           el.querySelector('.go-map').onclick = () => show(e.i);
           el.querySelector('.ev-edit').onclick = () => openAgendaEditor(e);
         } else {
@@ -2548,22 +2599,23 @@ function renderAgenda() {
           const canFocusMap = rIdx >= 0 || (hasMap && (hMatch || (e.lat && e.lng)));
           const mapBtnLabel = rIdx >= 0 ? 'Scheda' : 'Mappa';
           const evMapsUrl = e.addr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.title.replace(/^Check-in:\s*/i, '') + ' ' + e.addr) : '';
+          const legacyNote = e.kind === 'static' ? getStaticNote(e.id) : '';
           el.innerHTML = `
             <div class="item-top">
               <span class="ev-dot" style="background:${et.color}">${et.icon}</span>
               <div class="item-main">
                 <div class="item-head"><div class="t">${esc(e.title)}</div><span class="tag" style="background:${et.color};color:#fffdf9">${esc(et.label)}</span></div>
                 ${meta ? `<div class="m">${esc(meta)}</div>` : ''}
-                ${e.addr ? `<div class="ev-addr-line">${esc(e.addr)}</div>` : ''}
+                ${e.addr ? `<button type="button" class="ev-addr-line ev-copy" title="Tocca per copiare l'indirizzo"><span>${esc(e.addr)}</span><span class="copy-ico" aria-hidden="true">${ICONS.copy}</span></button>` : ''}
                 ${e.note ? `<div class="ev-note-view">${esc(e.note)}</div>` : ''}
                 <div class="item-acts">
                   ${canFocusMap ? `<button type="button" class="go-map">${ICONS.maps} ${mapBtnLabel}</button>` : ''}
-                  ${e.addr ? `<button type="button" class="ev-copy">${ICONS.copy} Copia</button><button type="button" class="ev-taxi">${ICONS.taxi} Tassista</button><a href="${evMapsUrl}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>` : ''}
+                  ${e.addr ? `<button type="button" class="ev-taxi">${ICONS.taxi} Tassista</button><a href="${evMapsUrl}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>` : ''}
                   ${evPhone ? `<a href="tel:${esc(evPhone)}">${ICONS.phone} Chiama</a>` : ''}
                   <button type="button" class="ev-edit">${ICONS.edit} Modifica</button>
                   ${e.kind === 'custom' ? `<button type="button" class="del-ev">${ICONS.trash} Elimina</button>` : ''}
                 </div>
-                ${e.kind === 'static' ? '<textarea placeholder="Appunti personali (codice conferma, porta, posto treno...)"></textarea>' : ''}
+                ${legacyNote.trim() ? '<textarea placeholder="Appunti personali (codice conferma, porta, posto treno...)"></textarea>' : ''}
               </div>
             </div>`;
           if (canFocusMap) {
@@ -2585,8 +2637,10 @@ function renderAgenda() {
           el.querySelector('.ev-edit').onclick = () => openAgendaEditor(e);
           if (e.kind === 'static') {
             const ta = el.querySelector('textarea');
-            ta.value = getStaticNote(e.id);
-            ta.addEventListener('input', () => setStaticNote(e.id, ta.value));
+            if (ta) {
+              ta.value = legacyNote;
+              ta.addEventListener('input', () => setStaticNote(e.id, ta.value));
+            }
           }
           if (e.kind === 'custom') {
             el.querySelector('.del-ev').onclick = () => deleteCustomEvent(e.id);
@@ -2620,8 +2674,8 @@ function renderAgenda() {
   bSync.type = 'button';
   bSync.className = 'sync-btn';
   bSync.innerHTML = ICONS.share + ' Condividi link';
-  bSync.title = 'Copia un link con preferiti, provati, eventi, checklist e note da inviare su WhatsApp';
-  bSync.onclick = () => copyText(buildSyncUrl(), 'Link di sincronizzazione copiato (invialo su WhatsApp)');
+  bSync.title = 'Condividi o copia un link con preferiti, provati, eventi, checklist e note';
+  bSync.onclick = () => shareSyncLink();
 
   const bNotes = document.createElement('button');
   bNotes.type = 'button';
@@ -2683,9 +2737,25 @@ function renderAgenda() {
   box.appendChild(tools);
 }
 
+function shareSyncLink() {
+  const url = buildSyncUrl();
+  if (navigator.share) {
+    navigator.share({
+      title: 'Giappone · Ristoranti & Agenda',
+      text: 'I nostri posti, agenda, checklist e appunti per il viaggio in Giappone',
+      url
+    }).catch(err => {
+      if (err && err.name === 'AbortError') return;
+      copyText(url, 'Link di sincronizzazione copiato (invialo su WhatsApp)');
+    });
+    return;
+  }
+  copyText(url, 'Link di sincronizzazione copiato (invialo su WhatsApp)');
+}
+
 function badgesHtml(r, opts = {}) {
   const out = [];
-  if (opts.includeHotelDist && !userPos && current !== 'Tutte' && current !== 'Prenotati') {
+  if (opts.includeHotelDist && !userPos && (sortMode === 'hotel' || (current !== 'Tutte' && current !== 'Prenotati'))) {
     const hd = hotelDistInfo(r);
     if (hd) out.push(`<span class="dist-hotel">${esc(fmtDist(hd.km))} · ${esc(hd.shortName)}</span>`);
   }
@@ -2809,6 +2879,23 @@ function syncMapOverlay() {
     openToggle.classList.toggle('on', filters.open);
     openToggle.textContent = dayChoice === 'oggi' ? 'Aperti' : ('Aperti ' + GIORNI_SHORT[Number(dayChoice)]);
     openToggle.setAttribute('aria-pressed', String(filters.open));
+  }
+  const filterPill = $('map-filter-pill');
+  if (filterPill) {
+    const hasExtra = Boolean(searchQuery || dayChoice !== 'oggi' || catFilter || mealFilter || priceFilter || filters.walkin || filters.star || filters.nochain || filters.todo);
+    if (hasMap && hasExtra) {
+      let cityTotal = 0, matched = 0;
+      RISTORANTI.forEach(r => {
+        if (matchesCity(r, current)) {
+          cityTotal++;
+          if (matchesAllFilters(r)) matched++;
+        }
+      });
+      filterPill.textContent = `${matched}/${cityTotal} filtrati · Azzera ×`;
+      filterPill.hidden = false;
+    } else {
+      filterPill.hidden = true;
+    }
   }
 }
 
@@ -2978,7 +3065,7 @@ function show(i) {
   const callBtn = phone ? `<a class="btn-sm" href="tel:${esc(phone)}">${ICONS.phone} Chiama</a>` : '';
   const addAgendaBtn = `<button type="button" class="btn-sm agenda-add" id="btn-add-agenda">${ICONS.calendar} + Agenda</button>`;
   const actionStrip = r.ind
-    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}<button type="button" class="btn-sm" id="btn-copy-addr">${ICONS.copy} Copia</button></div>`
+    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}</div>`
     : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}</div>`;
 
   let spesaOrariRow = '';
@@ -3013,7 +3100,7 @@ function show(i) {
       <div class="info-row"><div class="info-lbl">Cosa si mangia</div><div class="info-val lead">${esc(r.cosa)}</div></div>
       ${spesaOrariRow}
       <div class="info-row"><div class="info-lbl">Prenotazione</div><div class="info-val">${esc(r.prenotazione)}</div></div>
-      ${r.ind ? `<div class="info-row"><div class="info-lbl">Indirizzo</div><div class="info-val jp">${esc(r.ind)}</div></div>` : ''}
+      ${r.ind ? `<div class="info-row"><div class="info-lbl">Indirizzo · tocca per copiare</div><button type="button" class="addr-copy-btn" id="btn-copy-addr" title="Copia indirizzo giapponese"><span>${esc(r.ind)}</span><span class="copy-ico" aria-hidden="true">${ICONS.copy}</span></button></div>` : ''}
       ${r.info ? `<div class="info-row"><div class="info-lbl">Note</div><div class="info-val">${esc(r.info)}</div></div>` : ''}
     </div>
     <div class="place-note-box">
@@ -3079,6 +3166,7 @@ function syncFilterUI() {
     (mealFilter ? 1 : 0) +
     (priceFilter ? 1 : 0) +
     (catFilter ? 1 : 0) +
+    (sortMode ? 1 : 0) +
     (filters.nochain ? 1 : 0) +
     (filters.todo ? 1 : 0);
   const badge = $('more-count');
@@ -3103,16 +3191,19 @@ function resetFilters() {
   catFilter = '';
   mealFilter = '';
   priceFilter = '';
+  sortMode = '';
   $('search').value = '';
   $('search-clear').hidden = true;
   $('day-select').value = 'oggi';
   $('cat-select').value = '';
   $('meal-select').value = '';
   $('price-select').value = '';
+  $('sort-select').value = '';
   $('day-select').classList.remove('active');
   $('cat-select').classList.remove('active');
   $('meal-select').classList.remove('active');
   $('price-select').classList.remove('active');
+  $('sort-select').classList.remove('active');
   Object.keys(filters).forEach(k => { filters[k] = false; });
   document.querySelectorAll('button[data-f]').forEach(b => b.classList.remove('on'));
   syncFilterUI();
@@ -3148,7 +3239,24 @@ function applyFilter(fitMap = false) {
       distKm(userPos.lat, userPos.lng, RISTORANTI[a].lat, RISTORANTI[a].lng) -
       distKm(userPos.lat, userPos.lng, RISTORANTI[b].lat, RISTORANTI[b].lng)
     );
+  } else if (sortMode === 'tabelog') {
+    const tScore = r => {
+      const m = (r.tabelog || '').match(/(\d+(?:\.\d+)?)/);
+      return m ? parseFloat(m[1]) : -1;
+    };
+    matchedIdx.sort((a, b) => (tScore(RISTORANTI[b]) - tScore(RISTORANTI[a])) || (a - b));
+  } else if (sortMode === 'hotel') {
+    const hKm = r => {
+      if (stayMap.has(baseName(r.nome))) return 0;
+      const hd = hotelDistInfo(r);
+      return hd ? hd.km : Infinity;
+    };
+    matchedIdx.sort((a, b) => (hKm(RISTORANTI[a]) - hKm(RISTORANTI[b])) || (a - b));
   }
+
+  const showCityInRow = current === 'Tutte' || current === 'Prenotati';
+  let cityTotal = 0;
+  RISTORANTI.forEach(r => { if (matchesCity(r, current)) cityTotal++; });
 
   matchedIdx.forEach(i => {
     const r = RISTORANTI[i], st = getState(r);
@@ -3162,9 +3270,10 @@ function applyFilter(fitMap = false) {
     const tlogBadge = r.tabelog ? `<span class="tlog-pill" title="Tabelog">★ ${esc(r.tabelog)}</span>` : '';
     const distBadge = userPos ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>` : '';
     const rightMeta = (tlogBadge || distBadge) ? `<div class="row-right-meta">${tlogBadge}${distBadge}</div>` : '';
+    const subParts = [showCityInRow ? r.citta : '', (r.zona && r.zona !== '—') ? r.zona : '', r.cosa || ''].filter(Boolean);
     b.innerHTML = `${catDotHtml(r)}<div class="row-body">
       <div class="row-head"><div class="row-title">${esc(baseName(r.nome))}</div>${rightMeta}</div>
-      <div class="row-sub">${esc(r.citta)}${r.zona && r.zona !== '—' ? ' · ' + esc(r.zona) : ''}${r.cosa ? ' · ' + esc(r.cosa) : ''}</div>
+      <div class="row-sub">${esc(subParts.join(' · '))}</div>
       ${badges ? '<div class="row-badges">' + badges + '</div>' : ''}
     </div>`;
     b.onclick = () => show(i);
@@ -3180,16 +3289,7 @@ function applyFilter(fitMap = false) {
     starBtn.innerHTML = st.star ? ICONS.starOn : ICONS.starOff;
     starBtn.onclick = () => toggleState(i, 'star');
 
-    const doneBtn = document.createElement('button');
-    doneBtn.type = 'button';
-    doneBtn.className = 'icon-btn done' + (st.done ? ' on' : '');
-    doneBtn.title = 'Provato';
-    doneBtn.setAttribute('aria-label', 'Segna come provato');
-    doneBtn.setAttribute('aria-pressed', String(!!st.done));
-    doneBtn.innerHTML = ICONS.check;
-    doneBtn.onclick = () => toggleState(i, 'done');
-
-    acts.append(starBtn, doneBtn);
+    acts.append(starBtn);
     li.append(b, acts);
     list.appendChild(li);
   });
@@ -3206,8 +3306,10 @@ function applyFilter(fitMap = false) {
   const shownCount = matchedIdx.length;
   $('count').textContent = shownCount === RISTORANTI.length ? String(shownCount) : `${shownCount}/${RISTORANTI.length}`;
   $('count').title = shownCount + (shownCount === 1 ? ' ristorante mostrato' : ' ristoranti mostrati');
-  const cityScope = current === 'Tutte' ? 'Giappone' : current;
-  $('list-meta').textContent = (shownCount === RISTORANTI.length ? `${shownCount} posti` : `${shownCount} di ${RISTORANTI.length} posti`) + ` · ${cityScope}`;
+  const unit = shownCount === 1 ? 'posto' : 'posti';
+  $('list-meta').textContent = shownCount === cityTotal
+    ? `${shownCount} ${unit}`
+    : `${shownCount} di ${cityTotal} posti`;
 
   if (!shownCount) {
     const li = document.createElement('li');
@@ -3252,6 +3354,7 @@ $('map-open-toggle').onclick = () => {
   if (openBtn) openBtn.classList.toggle('on', filters.open);
   applyFilter(false);
 };
+$('map-filter-pill').onclick = () => resetFilters();
 
 // Pannello filtri avanzati & reset rapido
 $('btn-more-filters').onclick = () => {
@@ -3282,7 +3385,7 @@ $('btn-drawer-reset').onclick = () => resetFilters();
   };
 })();
 
-// Selettori Pranzo/Cena e fascia di spesa
+// Selettori Pranzo/Cena, fascia di spesa e ordinamento
 $('meal-select').onchange = () => {
   mealFilter = $('meal-select').value;
   $('meal-select').classList.toggle('active', !!mealFilter);
@@ -3291,6 +3394,16 @@ $('meal-select').onchange = () => {
 $('price-select').onchange = () => {
   priceFilter = $('price-select').value;
   $('price-select').classList.toggle('active', !!priceFilter);
+  applyFilter(false);
+};
+$('sort-select').onchange = () => {
+  sortMode = $('sort-select').value;
+  $('sort-select').classList.toggle('active', !!sortMode);
+  if (sortMode && filters.near) {
+    filters.near = false;
+    const nb = document.querySelector('#filters button[data-f="near"]');
+    if (nb) nb.classList.remove('on');
+  }
   applyFilter(false);
 };
 
