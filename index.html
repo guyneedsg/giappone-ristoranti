@@ -227,12 +227,16 @@
   .pin { width:28px; height:28px; border-radius:50%; border:2.5px solid #fffdf9; color:#fffdf9; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(26,25,23,.32); transition:transform .16s cubic-bezier(.22,1,.36,1), box-shadow .16s, opacity .16s; position:relative; }
   .pin svg { width:14px; height:14px; }
   .pin.book { background:var(--book) !important; box-shadow:0 0 0 2px rgba(44,94,74,.28), 0 3px 9px rgba(26,25,23,.35); }
-  .pin.hotel, .pin.stay { width:30px; height:30px; border-radius:9px; background:var(--hotel) !important; border:2.5px solid #fffdf9; }
-  .pin.stay { box-shadow:0 0 0 2.5px var(--accent), 0 3px 9px rgba(26,25,23,.36); }
+  .pin.hotel { width:22px; height:22px; border-radius:6px; background:#fffdf9 !important; color:var(--hotel); border:2px solid var(--hotel); box-shadow:0 2px 6px rgba(26,25,23,.22); }
+  .pin.hotel svg { width:12px; height:12px; }
+  .pin.stay { width:24px; height:24px; border-radius:7px; background:#fffdf9 !important; color:var(--book); border:2px solid var(--book); box-shadow:0 2px 6px rgba(26,25,23,.24); }
+  .pin.stay svg { width:13px; height:13px; }
   .pin.star { box-shadow:0 0 0 2.5px #f59e0b, 0 3px 9px rgba(26,25,23,.38); }
   .pin.star::after { content:"★"; position:absolute; top:-7px; right:-6px; font-size:11px; line-height:1; color:#f59e0b; text-shadow:0 0 3px #fffdf9, 0 0 4px #fffdf9; }
   .pin.done { opacity:.4; filter:grayscale(.5); }
   .pin.sel { transform:scale(1.28); opacity:1 !important; filter:none !important; box-shadow:0 0 0 4px rgba(198,67,43,.35), 0 5px 14px rgba(26,25,23,.42); }
+  .pin.hotel.sel { background:var(--hotel) !important; color:#fffdf9; border-color:#fffdf9; box-shadow:0 0 0 4px rgba(59,91,140,.32), 0 5px 14px rgba(26,25,23,.4); }
+  .pin.stay.sel { background:var(--book) !important; color:#fffdf9; border-color:#fffdf9; box-shadow:0 0 0 4px rgba(44,94,74,.32), 0 5px 14px rgba(26,25,23,.4); }
   .gps-dot { width:16px; height:16px; border-radius:50%; background:#2563eb; border:3px solid #fffdf9; box-shadow:0 0 0 6px rgba(37,99,235,.22), 0 2px 5px rgba(0,0,0,.3); }
 
   /* Frosted Warm Leaflet Controls */
@@ -261,7 +265,7 @@
   .legend-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .legend-pin { width:22px; height:22px; border-radius:50%; color:#fffdf9; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 1px 3px rgba(26,25,23,.22); }
   .legend-pin svg { width:12px; height:12px; }
-  .legend-pin.hotel { border-radius:6px; background:var(--hotel); }
+  .legend-pin.hotel { border-radius:6px; background:#fffdf9; color:var(--hotel); border:1.8px solid var(--hotel); }
   .legend-pin.book { background:var(--book); }
   .legend-pin.star { background:#6b655c; box-shadow:0 0 0 2px #f59e0b; }
   .legend-pin.done { background:#8a8277; opacity:.45; }
@@ -1384,7 +1388,7 @@ function detectInitialCity() {
 let current = detectInitialCity(), activeView = "elenco", selected = -1, tempMarker = -1, initialized = false, dirtyList = false;
 let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", catFilter = "", sortMode = "";
 let userPos = null, userMarker = null, userCircle = null, locateBtnEl = null;
-let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false, eventPinMarker = null;
+let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false, eventPinMarker = null, selectedHotel = null;
 let calYear = 2026, calMonth = 11, agendaSelectedDate = "", agendaTab = "programma", editingEvent = null;
 const filters = { near: false, walkin: false, open: false, nochain: false, star: false, todo: false };
 const savedScroll = { elenco: 0, agenda: 0, alloggi: 0 };
@@ -1403,8 +1407,30 @@ function isMapVisible() {
 function clearEventPin() {
   if (eventPinMarker && map) { eventPinMarker.remove(); eventPinMarker = null; }
 }
+function hotelIcon(isSel) {
+  return L.divIcon({
+    className: '',
+    html: `<div class="pin hotel${isSel ? ' sel' : ''}">${ICONS.hotel}</div>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 11]
+  });
+}
+function setSelectedHotel(hm) {
+  const next = hm || null;
+  if (selectedHotel === next) return;
+  if (selectedHotel && hasMap) {
+    selectedHotel.m.setIcon(hotelIcon(false));
+    selectedHotel.m.setZIndexOffset(-1000);
+  }
+  selectedHotel = next;
+  if (selectedHotel && hasMap) {
+    selectedHotel.m.setIcon(hotelIcon(true));
+    selectedHotel.m.setZIndexOffset(1200);
+  }
+}
 function hideMapCard() {
   clearEventPin();
+  setSelectedHotel(null);
   const card = $('map-card');
   if (card) { card.hidden = true; card.innerHTML = ''; }
 }
@@ -1626,11 +1652,15 @@ function focusHotelOnMap(h) {
   if (isMobileLayout()) {
     enterMobileMap(() => {
       if (!map.hasLayer(hm.m)) hm.m.addTo(map);
+      setSelectedPin(-1);
+      setSelectedHotel(hm);
       map.setView([hm.h.lat, hm.h.lng], 16, { animate: false });
       showMapCardHotel(h);
     });
   } else {
     if (!map.hasLayer(hm.m)) hm.m.addTo(map);
+    setSelectedPin(-1);
+    setSelectedHotel(hm);
     map.flyTo([hm.h.lat, hm.h.lng], 16, { duration: .6 });
     hm.m.openPopup();
   }
@@ -1706,8 +1736,8 @@ function pinIconFor(r, isSel) {
   if (st.star) cls.push('star');
   if (st.done) cls.push('done');
   if (isSel) cls.push('sel');
-  const size = isStay ? [30, 30] : [28, 28];
-  const anchor = isStay ? [15, 15] : [14, 14];
+  const size = isStay ? [24, 24] : [28, 28];
+  const anchor = isStay ? [12, 12] : [14, 14];
   const bg = (isStay || r.pr.length) ? '' : ` style="background:${c.color}"`;
   return L.divIcon({
     className: '',
@@ -1736,7 +1766,7 @@ function popupFor(r) {
 }
 function pinZIndex(r, isSel) {
   if (isSel) return 1200;
-  if (stayMap.has(baseName(r.nome))) return 500;
+  if (stayMap.has(baseName(r.nome))) return -500;
   if (r.pr.length) return 300;
   if (getState(r).star) return 200;
   return 0;
@@ -1915,17 +1945,26 @@ if (hasMap) {
       </div>
     </div>`;
     const m = L.marker([h.lat, h.lng], {
-      icon: L.divIcon({ className:'', html:`<div class="pin hotel">${ICONS.hotel}</div>`, iconSize:[30,30], iconAnchor:[15,15] }),
-      zIndexOffset: 500
-    }).bindPopup(popHtml, { ...POPUP_OPTS, offset: [0, -12] });
+      icon: hotelIcon(false),
+      zIndexOffset: -1000,
+      riseOnHover: !isTouch,
+      riseOffset: 1000
+    }).bindPopup(popHtml, { ...POPUP_OPTS, offset: [0, -10] });
+    const entry = { h, m };
     if (!isTouch) m.bindTooltip(h.nome + ' (alloggio)');
     m.on('click', () => {
       if (isMobileLayout()) {
         m.closePopup();
+        setSelectedPin(-1);
+        setSelectedHotel(entry);
         showMapCardHotel(h);
       }
     });
     m.on('popupopen', e => {
+      if (!isMobileLayout()) {
+        if (selected >= 0) setSelectedPin(-1);
+        setSelectedHotel(entry);
+      }
       const root = e.popup.getElement();
       if (!root) return;
       const cp = root.querySelector('.h-copy');
@@ -1933,7 +1972,10 @@ if (hasMap) {
       if (cp) cp.onclick = () => copyText(h.ind, 'Indirizzo copiato');
       if (tx) tx.onclick = () => openTaxiCard({ title: h.nome, sub: h.citta + (h.zona ? ' · ' + h.zona : ''), addr: h.ind, phone: h.phone || '' });
     });
-    return { h, m };
+    m.on('popupclose', () => {
+      if (!isMobileLayout() && selectedHotel === entry) setSelectedHotel(null);
+    });
+    return entry;
   });
 
   map.on('click', e => {
@@ -1975,6 +2017,7 @@ function matchesAllFilters(r) {
 }
 function setSelectedPin(idx) {
   clearEventPin();
+  setSelectedHotel(null);
   if (!hasMap) { selected = idx; return; }
   const prev = selected;
   if (prev >= 0 && markers[prev]) {
