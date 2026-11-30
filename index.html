@@ -124,6 +124,8 @@
   .active-filters[hidden] { display:none; }
   .af-chip { font:inherit; font-size:.72rem; font-weight:700; padding:4px 9px; border:1px solid rgba(198,67,43,.22); border-radius:999px; background:var(--vermilion-soft); color:var(--vermilion); cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:background .15s, color .15s; }
   .af-chip:hover { background:#f5ddd4; }
+  .af-chip.anchor { background:var(--hotel-soft); border-color:rgba(59,91,140,.28); color:var(--hotel); }
+  .af-chip.anchor:hover { background:#dce5f4; }
   .af-chip .af-x { font-size:.82rem; line-height:1; opacity:.75; }
   .af-reset { font:inherit; font-size:.72rem; font-weight:700; padding:4px 8px; border:0; border-radius:999px; background:transparent; color:var(--ink-3); cursor:pointer; white-space:nowrap; flex-shrink:0; }
   .af-reset:hover { color:var(--vermilion); background:var(--vermilion-soft); }
@@ -151,8 +153,16 @@
   /* Focus accessibility */
   button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--vermilion); outline-offset:2px; }
 
-  /* Subtle List Meta Bar */
-  .list-meta { display:none; padding:6px 16px 4px; font-size:.71rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-3); background:var(--surface); flex-shrink:0; font-variant-numeric:tabular-nums; }
+  /* Subtle List Meta & Utility Bar */
+  .list-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 16px 6px; border-bottom:1px solid var(--line); background:var(--surface); flex-shrink:0; }
+  .list-meta-txt { font-size:.71rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-3); font-variant-numeric:tabular-nums; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .list-meta-acts { display:inline-flex; align-items:center; gap:5px; flex-shrink:0; }
+  .meta-btn { font:inherit; font-size:.72rem; font-weight:700; padding:4px 9px; border:1px solid var(--line); border-radius:999px; background:var(--surface-soft); color:var(--ink-2); cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; line-height:1.3; transition:background .14s, color .14s, border-color .14s, transform .1s; }
+  .meta-btn:hover { background:var(--surface-hover); color:var(--ink); border-color:var(--line-strong); }
+  .meta-btn:active { transform:scale(.96); }
+  .meta-btn.pick { background:var(--vermilion-soft); border-color:rgba(198,67,43,.22); color:var(--vermilion); }
+  .meta-btn.pick:hover { background:#f5ddd4; }
+  .meta-btn.fx { font-variant-numeric:tabular-nums; }
 
   /* Scrollable Panels */
   #list, #agenda, #hotels-view, #detail { flex:1; overflow:auto; min-height:0; -webkit-overflow-scrolling:touch; }
@@ -161,7 +171,7 @@
   #list { list-style:none; margin:0; padding:4px 0 18px; }
   #list li.row { display:flex; align-items:stretch; border-bottom:1px solid var(--line); transition:background .12s; }
   #list li.row.done { background:#faf7f1; }
-  #list li.row.done .row-main { opacity:.52; }
+  #list li.row.done .row-main { opacity:.66; }
   #list li.row:hover, #list li.row.on { background:var(--bg); }
   #list .row-main { flex:1; min-width:0; text-align:left; background:none; border:0; padding:13px 4px 13px 18px; font:inherit; cursor:pointer; color:inherit; display:flex; gap:12px; align-items:flex-start; }
   .cat-dot { width:30px; height:30px; border-radius:10px; color:#fffdf9; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; box-shadow:0 2px 5px rgba(26,25,23,.14); }
@@ -174,6 +184,7 @@
   .row-right-meta { display:inline-flex; align-items:center; gap:5px; flex-shrink:0; margin-top:1px; }
   .tlog-pill { font-size:.71rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--gold); background:var(--gold-soft); padding:2px 7px; border-radius:999px; white-space:nowrap; display:inline-flex; align-items:center; gap:2px; }
   .dist { font-size:.71rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--hotel); background:var(--hotel-soft); padding:2px 7px; border-radius:999px; white-space:nowrap; }
+  .dist-anchor { font-size:.7rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--hotel); background:var(--hotel-soft); padding:2px 8px; border-radius:999px; white-space:nowrap; box-shadow:inset 0 0 0 1px rgba(59,91,140,.2); }
   .row-sub { color:var(--ink-2); margin-top:3px; font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.35; }
   #list .row-badges { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
   .row-actions { display:flex; align-items:center; gap:1px; padding-right:10px; flex-shrink:0; }
@@ -198,6 +209,9 @@
   .tag.award.hyaku { background:var(--surface-soft); color:var(--ink-2); }
   .tag.donburi { background:var(--tag-donburi-soft); color:var(--tag-donburi); box-shadow:inset 0 0 0 1px rgba(140,61,30,.18); }
   .tag.uni { background:var(--tag-uni-soft); color:var(--tag-uni); box-shadow:inset 0 0 0 1px rgba(180,83,9,.22); }
+  .tag.rate-top { background:#fde8e1; color:#b8321b; box-shadow:inset 0 0 0 1px rgba(184,50,27,.22); }
+  .tag.rate-good { background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 0 0 1px rgba(44,94,74,.2); }
+  .tag.rate-ok { background:var(--surface-soft); color:var(--ink-2); }
   button.tag-btn { font:inherit; font-size:.68rem; font-weight:700; border:0; cursor:pointer; transition:transform .1s, filter .15s; }
   button.tag-btn:hover { filter:brightness(.94); }
   button.tag-btn:active { transform:scale(.95); }
@@ -261,6 +275,36 @@
   .copy-ico { flex-shrink:0; color:var(--ink-3); display:inline-flex; align-items:center; margin-top:2px; }
   .copy-ico svg { width:14px; height:14px; }
   .info-split { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .eur-est { margin-top:5px; font:inherit; font-size:.73rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--accent); background:var(--accent-soft); border:1px solid rgba(44,94,74,.18); border-radius:999px; padding:3px 9px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; transition:background .14s, transform .1s; }
+  .eur-est:hover { background:#dcece4; }
+  .eur-est:active { transform:scale(.97); }
+  .rate-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--bg); border:1px solid var(--line); border-radius:13px; padding:8px 11px; margin-bottom:12px; }
+  .rate-lbl { font-size:.71rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); }
+  .rate-btns { display:flex; align-items:center; gap:5px; }
+  .rate-btn { font:inherit; font-size:.76rem; font-weight:700; padding:5px 10px; border:1px solid var(--line-strong); border-radius:999px; background:var(--surface); color:var(--ink-2); cursor:pointer; transition:background .14s, border-color .14s, color .14s, transform .1s; }
+  .rate-btn:hover { background:var(--surface-soft); color:var(--ink); }
+  .rate-btn:active { transform:scale(.95); }
+  .rate-btn[data-rate="top"].on { background:#fde8e1; border-color:#e89e89; color:#b8321b; }
+  .rate-btn[data-rate="good"].on { background:var(--accent-soft); border-color:#a5cbb9; color:var(--accent); }
+  .rate-btn[data-rate="ok"].on { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
+  .nearby-box { margin:0 0 14px; }
+  .nearby-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin-bottom:8px; }
+  .nearby-head-left { display:inline-flex; align-items:center; gap:6px; }
+  .nearby-head-left svg { width:14px; height:14px; color:var(--hotel); flex-shrink:0; }
+  .nearby-cnt { font-size:.69rem; font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink-2); background:var(--surface-soft); padding:2px 7px; border-radius:999px; }
+  .nearby-list { display:flex; flex-direction:column; gap:6px; }
+  .nearby-row { width:100%; display:flex; align-items:center; gap:10px; text-align:left; font:inherit; background:var(--bg); border:1px solid var(--line); border-radius:13px; padding:9px 11px; cursor:pointer; color:inherit; transition:background .13s, border-color .13s, transform .1s; }
+  .nearby-row:hover { background:var(--surface-soft); border-color:var(--line-strong); }
+  .nearby-row:active { transform:scale(.99); }
+  .nearby-row .cat-dot { width:26px; height:26px; border-radius:8px; margin-top:0; }
+  .nearby-row .cat-dot svg { width:14px; height:14px; }
+  .nearby-body { flex:1; min-width:0; }
+  .nearby-title { font-weight:700; font-size:.85rem; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.3; }
+  .nearby-sub { font-size:.75rem; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+  .nearby-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .nearby-right { display:inline-flex; align-items:center; gap:5px; flex-shrink:0; }
+  .nearby-dist { font-size:.71rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--hotel); background:var(--hotel-soft); padding:2px 7px; border-radius:999px; white-space:nowrap; }
+  .nearby-arrow { color:var(--ink-3); font-size:.95rem; font-weight:700; line-height:1; }
   .place-note-box { margin-top:4px; }
   .place-note-head { display:flex; align-items:center; gap:6px; font-size:.76rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-3); margin-bottom:7px; }
   .place-note-head svg { width:14px; height:14px; flex-shrink:0; color:var(--vermilion); }
@@ -490,6 +534,46 @@
   .taxi-foot button { font:inherit; font-size:.9rem; font-weight:700; padding:11px 18px; border-radius:12px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer; }
   .taxi-foot button.close { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
 
+  /* Lightweight Utility Modals (¥⇄€ Converter & Scegli tu Picker) */
+  #fx-modal, #pick-modal { position:fixed; inset:0; z-index:2100; background:rgba(26,25,23,.62); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .util-card { width:100%; max-width:420px; background:var(--surface); border-radius:22px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,.32); border:1px solid var(--line); display:flex; flex-direction:column; gap:14px; max-height:90dvh; overflow:auto; }
+  .util-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .util-title { font-family:var(--font-serif); font-size:1.2rem; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; }
+  .modal-close { border:0; background:var(--surface-soft); color:var(--ink-2); width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:1.1rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .14s, color .14s; }
+  .modal-close:hover { background:var(--surface-hover); color:var(--ink); }
+
+  /* Offline ¥ ⇄ € Converter */
+  .fx-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .fx-box { background:var(--bg); border:1.5px solid var(--line-strong); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:3px; transition:border-color .15s, background .15s; }
+  .fx-box:focus-within { border-color:var(--ink); background:var(--surface); }
+  .fx-lbl { font-size:.67rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); }
+  .fx-inp-row { display:flex; align-items:baseline; gap:4px; }
+  .fx-sym { font-size:1.1rem; font-weight:800; color:var(--ink-2); }
+  .fx-inp { width:100%; min-width:0; border:0; background:transparent; font:inherit; font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink); outline:none; padding:2px 0; }
+  .fx-inp:focus-visible { outline:none; }
+  .fx-presets { display:flex; flex-wrap:wrap; gap:6px; }
+  .fx-preset { font:inherit; font-size:.78rem; font-weight:700; font-variant-numeric:tabular-nums; padding:6px 11px; border:1px solid var(--line-strong); border-radius:999px; background:var(--surface); color:var(--ink-2); cursor:pointer; transition:background .13s, color .13s, border-color .13s; }
+  .fx-preset:hover { background:var(--surface-soft); color:var(--ink); }
+  .fx-preset.on { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
+  .fx-rate-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:10px; border-top:1px solid var(--line); font-size:.78rem; color:var(--ink-2); }
+  .fx-rate-edit { display:inline-flex; align-items:center; gap:5px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .fx-rate-inp { width:72px; font:inherit; font-size:.82rem; font-weight:700; font-variant-numeric:tabular-nums; text-align:right; padding:4px 7px; border:1px solid var(--line-strong); border-radius:8px; background:var(--bg); color:var(--ink); }
+  .fx-rate-inp:focus { outline:none; border-color:var(--ink); background:var(--surface); }
+  .fx-rate-reset { font:inherit; font-size:.72rem; font-weight:700; border:0; background:transparent; color:var(--vermilion); cursor:pointer; padding:3px 6px; border-radius:6px; }
+  .fx-rate-reset:hover { background:var(--vermilion-soft); }
+
+  /* Scegli tu Picker Modal */
+  .pick-eyebrow { font-size:.69rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--vermilion); }
+  .pick-winner { background:var(--bg); border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+  .pick-top { display:flex; align-items:flex-start; gap:11px; }
+  .pick-name { font-family:var(--font-serif); font-size:1.22rem; font-weight:700; color:var(--ink); line-height:1.22; }
+  .pick-sub { font-size:.8rem; color:var(--ink-2); margin-top:3px; display:flex; align-items:center; flex-wrap:wrap; gap:5px; }
+  .pick-tags { display:flex; flex-wrap:wrap; gap:5px; }
+  .pick-cosa { font-size:.86rem; color:var(--ink); line-height:1.45; }
+  .pick-spesa { font-size:.8rem; color:var(--ink-2); font-weight:600; }
+  .pick-foot { display:flex; gap:8px; }
+  .pick-foot .btn-sm { flex:1; justify-content:center; padding:10px 12px; font-size:.85rem; }
+
   #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:#fffdf9; padding:10px 16px; border-radius:999px; font-size:.83rem; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s; z-index:2500; max-width:90vw; text-align:center; box-shadow:0 8px 24px rgba(26,25,23,.28); }
   #toast.show { opacity:1; }
   [hidden] { display:none !important; }
@@ -556,9 +640,10 @@
     #chips button { padding:7px 13px; font-size:.82rem; }
     #filters button { padding:7px 12px; font-size:.8rem; }
     .filter-drawer { max-height:56dvh; overflow:auto; -webkit-overflow-scrolling:touch; }
-    .filter-drawer select, #map-filter-sheet select, #place-note, .item textarea, .ev-form input, .ev-form select, .ev-form textarea, .todo-add-form input, .note-area { font-size:16px; }
+    .filter-drawer select, #map-filter-sheet select, #place-note, .item textarea, .ev-form input, .ev-form select, .ev-form textarea, .todo-add-form input, .note-area, .fx-rate-inp { font-size:16px; }
     .filter-drawer-row button { padding:8px 12px; font-size:.82rem; }
-    .list-meta { display:block; padding:8px 16px 3px; }
+    .list-meta { padding:7px 14px 6px; }
+    .meta-btn { padding:5px 10px; font-size:.75rem; }
     #list .row-main { padding:13px 4px 13px 15px; gap:11px; }
     .row-actions { padding-right:8px; }
     .icon-btn { width:38px; height:38px; }
@@ -748,7 +833,13 @@
       </div>
     </header>
     <button type="button" id="today-banner" class="today-banner" hidden></button>
-    <div id="list-meta" class="list-meta"></div>
+    <div id="list-meta" class="list-meta">
+      <span id="list-meta-txt" class="list-meta-txt"></span>
+      <div class="list-meta-acts">
+        <button type="button" id="btn-pick" class="meta-btn pick" title="Scegli un posto a caso tra quelli filtrati"><span aria-hidden="true">🎲</span><span>Scegli tu</span></button>
+        <button type="button" id="btn-fx" class="meta-btn fx" title="Convertitore offline Yen ⇄ Euro">¥⇄€</button>
+      </div>
+    </div>
     <ul id="list"></ul>
     <div id="agenda" hidden></div>
     <div id="hotels-view" hidden></div>
@@ -783,6 +874,56 @@
     <div class="taxi-foot">
       <button type="button" id="taxi-copy">Copia indirizzo</button>
       <button type="button" class="close" id="taxi-close">Chiudi</button>
+    </div>
+  </div>
+</div>
+<div id="fx-modal" hidden role="dialog" aria-modal="true" aria-labelledby="fx-title">
+  <div class="util-card">
+    <div class="util-head">
+      <div class="util-title" id="fx-title">Convertitore ¥ ⇄ €</div>
+      <button type="button" class="modal-close" id="fx-close" aria-label="Chiudi convertitore">×</button>
+    </div>
+    <div class="fx-fields">
+      <label class="fx-box">
+        <span class="fx-lbl">Yen (JPY)</span>
+        <span class="fx-inp-row"><span class="fx-sym">¥</span><input id="fx-jpy" class="fx-inp" type="text" inputmode="decimal" autocomplete="off" aria-label="Importo in Yen"></span>
+      </label>
+      <label class="fx-box">
+        <span class="fx-lbl">Euro (EUR)</span>
+        <span class="fx-inp-row"><span class="fx-sym">€</span><input id="fx-eur" class="fx-inp" type="text" inputmode="decimal" autocomplete="off" aria-label="Importo in Euro"></span>
+      </label>
+    </div>
+    <div class="fx-presets" id="fx-presets">
+      <button type="button" class="fx-preset" data-yen="500">¥500</button>
+      <button type="button" class="fx-preset" data-yen="1000">¥1.000</button>
+      <button type="button" class="fx-preset" data-yen="2000">¥2.000</button>
+      <button type="button" class="fx-preset" data-yen="3000">¥3.000</button>
+      <button type="button" class="fx-preset" data-yen="5000">¥5.000</button>
+      <button type="button" class="fx-preset" data-yen="10000">¥10.000</button>
+    </div>
+    <div class="fx-rate-row">
+      <span>Cambio offline</span>
+      <span class="fx-rate-edit">
+        <span>1 € = ¥</span>
+        <input id="fx-rate" class="fx-rate-inp" type="text" inputmode="decimal" autocomplete="off" aria-label="Tasso di cambio Yen per 1 Euro">
+        <button type="button" id="fx-rate-reset" class="fx-rate-reset" hidden>Reset</button>
+      </span>
+    </div>
+  </div>
+</div>
+<div id="pick-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pick-title">
+  <div class="util-card">
+    <div class="util-head">
+      <div>
+        <div class="pick-eyebrow" id="pick-eyebrow">Scelto a caso</div>
+        <div class="util-title" id="pick-title">🎲 Scegli tu</div>
+      </div>
+      <button type="button" class="modal-close" id="pick-close" aria-label="Chiudi proposta">×</button>
+    </div>
+    <div class="pick-winner" id="pick-winner"></div>
+    <div class="pick-foot">
+      <button type="button" class="btn-sm" id="pick-reroll">🎲 Altro posto</button>
+      <button type="button" class="btn-sm primary" id="pick-open">Apri scheda →</button>
     </div>
   </div>
 </div>
@@ -1381,14 +1522,19 @@ const isChain = r => /\[CHAIN\]$/.test(r.nome);
 const getPlaceTags = r => PLACE_TAGS[baseName(r.nome)] || [];
 const hasTag = (r, tag) => getPlaceTags(r).includes(tag);
 const isCashOnly = r => /(solo contanti|no carte|solo banconote|(?:^|;\s*)contanti(?:\s*;|$))/i.test((r.info || '') + '; ' + (r.prenotazione || ''));
+const RATINGS = {
+  top:  { label: 'Top',   emoji: '🔥', full: '🔥 Top' },
+  good: { label: 'Buono', emoji: '👍', full: '👍 Buono' },
+  ok:   { label: 'Ok',    emoji: '😐', full: '😐 Ok' }
+};
 function isWalkIn(r) {
-  if (r.pr.length) return false;
+  if (isBooked(r)) return false;
   const p = r.prenotazione || '';
   if (/obbligatoria|prenotat|pagamento anticipato/i.test(p)) return false;
   return /^(no\b|non applicabile)|walk-in/i.test(p);
 }
 function reservationTier(r) {
-  if (r.pr && r.pr.length) return 'booked';
+  if (isBooked(r)) return 'booked';
   const p = (r.prenotazione || '').toLowerCase();
   if (/obbligatoria|pagamento anticipato/.test(p)) return 'required';
   if (/consigliata|fastpass|su prenotazione|prenotabil|o online|hotpepper|tablecheck|ikyu|autoreserve|gurunavi|sito ufficiale|corsi\b/.test(p)) return 'available';
@@ -1687,7 +1833,35 @@ const OVERRIDES_KEY = 'agenda-overrides-v1';
 const TODOS_KEY = 'agenda-todos-v1';
 const DAYNOTES_KEY = 'agenda-daynotes-v1';
 const LAST_CITY_KEY = 'lastCity-v1';
+const FX_KEY = 'fx-jpy-eur-v1';
+const DEFAULT_FX_RATE = 174.5;
 const PLACE_NOTE_PREFIX = 'note-place:';
+
+let fxRate = DEFAULT_FX_RATE;
+try {
+  const savedFx = parseFloat(localStorage.getItem(FX_KEY));
+  if (Number.isFinite(savedFx) && savedFx >= 50 && savedFx <= 500) fxRate = savedFx;
+} catch (e) {}
+function saveFxRate(val) {
+  if (!Number.isFinite(val) || val < 50 || val > 500) return false;
+  fxRate = Math.round(val * 100) / 100;
+  try { localStorage.setItem(FX_KEY, String(fxRate)); } catch (e) {}
+  return true;
+}
+function eurEstimateInfo(r) {
+  const raw = (r && r.spesa) || '';
+  if (!raw || /inclusa nel soggiorno|variabile/i.test(raw)) return null;
+  const nums = extractPrices(r);
+  if (!nums.length) return null;
+  const lo = Math.min(...nums), hi = Math.max(...nums);
+  const useDec = (hi / fxRate) < 10;
+  const fmt = y => {
+    const e = y / fxRate;
+    return useDec ? e.toFixed(1).replace('.', ',') : String(Math.round(e));
+  };
+  const text = lo === hi ? `≈ €${fmt(lo)}` : `≈ €${fmt(lo)}–${fmt(hi)}`;
+  return { lo, hi, text };
+}
 
 let userState = {};
 try { userState = JSON.parse(localStorage.getItem(STATE_KEY) || '{}') || {}; } catch (e) { userState = {}; }
@@ -1706,6 +1880,37 @@ try {
   if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) eventOverrides = parsed;
 } catch (e) { eventOverrides = {}; }
 function saveEventOverrides() { try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(eventOverrides)); } catch (e) {} }
+
+function effectiveBookings(r) {
+  if (!r) return [];
+  const k = baseName(r.nome);
+  const out = [];
+  (r.pr || []).forEach(([d, o]) => {
+    const id = 'pr:' + k + '|' + (d || '') + '|' + (o || '');
+    const ov = eventOverrides[id];
+    out.push({
+      date: ov ? (ov.date || '') : (d || ''),
+      time: ov ? (ov.time || '') : (o || ''),
+      source: 'pr'
+    });
+  });
+  customEvents.forEach(ev => {
+    if (ev && ev.restaurant && ev.restaurant === k) {
+      out.push({
+        date: ev.date || '',
+        time: ev.time || '',
+        source: 'custom',
+        id: ev.id
+      });
+    }
+  });
+  out.sort((a, b) =>
+    ((a.date || '9999-99-99') + ' ' + (a.time || '99:99'))
+      .localeCompare((b.date || '9999-99-99') + ' ' + (b.time || '99:99'))
+  );
+  return out;
+}
+function isBooked(r) { return effectiveBookings(r).length > 0; }
 
 let agendaTodos = {};
 try {
@@ -1829,6 +2034,7 @@ function checkSyncHash() {
       const merged = { ...(userState[k] || {}) };
       if (v.star) merged.star = true;
       if (v.done) merged.done = true;
+      if (v.rate && RATINGS[v.rate]) { merged.done = true; merged.rate = v.rate; }
       if (merged.star || merged.done) { userState[k] = merged; stCount++; }
     });
     try { localStorage.setItem(STATE_KEY, JSON.stringify(userState)); } catch (e) {}
@@ -1950,13 +2156,113 @@ function detectInitialCity() {
 let current = detectInitialCity(), activeView = "elenco", selected = -1, tempMarker = -1, initialized = false, dirtyList = false;
 let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", catFilter = "", resFilter = "", sortMode = "";
 let userPos = null, userMarker = null, userCircle = null, locateBtnEl = null;
-let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false, eventPinMarker = null, selectedHotel = null;
+let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false, eventPinMarker = null, anchorPinMarker = null, selectedHotel = null;
+let nearAnchor = null, lastMatchedIdx = [], lastPickedIdx = -1;
 let calYear = 2026, calMonth = 11, agendaSelectedDate = "", agendaTab = "programma", editingEvent = null;
 const filters = { near: false, walkin: false, open: false, donburi: false, uni: false, award: false, nochain: false, star: false, todo: false, card: false };
 const selectedDishes = new Set();
+const pickHistory = new Set();
 const savedScroll = { elenco: 0, agenda: 0, alloggi: 0 };
 const isTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const isMobileLayout = () => window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
+
+function shortAnchorName(name) {
+  const clean = String(name || '').replace(/\s*\([^)]*\)\s*/g, '').replace(/\s+TOKYO$/i, '').trim();
+  return clean.length > 20 ? clean.slice(0, 19).trim() + '…' : clean;
+}
+function syncAnchorPin() {
+  if (!hasMap || !map) return;
+  if (anchorPinMarker) { anchorPinMarker.remove(); anchorPinMarker = null; }
+  if (!nearAnchor) return;
+  anchorPinMarker = L.marker([nearAnchor.lat, nearAnchor.lng], {
+    icon: L.divIcon({
+      className: '',
+      html: `<div class="pin sel" style="background:${nearAnchor.color || 'var(--hotel)'}">${nearAnchor.icon || ICONS.locate}</div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    }),
+    zIndexOffset: 1250
+  }).addTo(map);
+  if (!isTouch) anchorPinMarker.bindTooltip('Vicino a: ' + nearAnchor.name);
+}
+function clearNearAnchor() {
+  nearAnchor = null;
+  syncAnchorPin();
+}
+function eventCoords(e) {
+  if (!e) return null;
+  if (e.kind === 'pr' && e.r) {
+    return {
+      name: baseName(e.r.nome),
+      lat: e.r.lat,
+      lng: e.r.lng,
+      city: e.r.citta,
+      color: 'var(--book)',
+      icon: (CATS[e.r.cat] || CATS.washoku).icon
+    };
+  }
+  const cleanTitle = String(e.title || '').replace(/^Check-in:\s*/i, '').trim();
+  if (e.lat && e.lng) {
+    const et = EVENT_TYPES[e.type] || EVENT_TYPES.altro;
+    const cityKey = Object.keys(CITTA).find(c => (e.city || '').toLowerCase().startsWith(c.toLowerCase())) || '';
+    return { name: cleanTitle, lat: e.lat, lng: e.lng, city: cityKey, color: et.color, icon: et.icon };
+  }
+  if (e.restaurant) {
+    const r = RISTORANTI.find(x => baseName(x.nome) === e.restaurant);
+    if (r) {
+      const et = EVENT_TYPES[e.type] || EVENT_TYPES.ristorante;
+      return { name: cleanTitle || baseName(r.nome), lat: r.lat, lng: r.lng, city: r.citta, color: et.color, icon: et.icon };
+    }
+  }
+  if (e.hotel) {
+    const h = HOTELS.find(x => x.nome === e.hotel);
+    if (h) {
+      return { name: cleanTitle || h.nome, lat: h.lat, lng: h.lng, city: h.citta, color: 'var(--hotel)', icon: ICONS.hotel };
+    }
+  }
+  return null;
+}
+function focusNearbyEvent(anchor) {
+  if (!anchor || !anchor.lat || !anchor.lng) return;
+  nearAnchor = anchor;
+  filters.near = false;
+  sortMode = '';
+  if (searchQuery) {
+    searchQuery = '';
+    $('search').value = '';
+    $('search-clear').hidden = true;
+  }
+  current = (anchor.city && CITTA[anchor.city]) ? anchor.city : 'Tutte';
+  activeView = 'elenco';
+  editingEvent = null;
+  setMapFilterSheetOpen(false);
+  hideMapCard();
+  document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'elenco'));
+  applyFilter(false);
+  if (hasMap && map && !isMobileLayout()) {
+    const pts = [[anchor.lat, anchor.lng]];
+    lastMatchedIdx.slice(0, 4).forEach(idx => {
+      const r = RISTORANTI[idx];
+      if (r && distKm(anchor.lat, anchor.lng, r.lat, r.lng) <= 5) pts.push([r.lat, r.lng]);
+    });
+    if (pts.length > 1) map.flyToBounds(L.latLngBounds(pts).pad(0.22), { duration: .6, maxZoom: 16 });
+    else map.flyTo([anchor.lat, anchor.lng], 14, { duration: .6 });
+  }
+  showToast('Ordinati per distanza da ' + shortAnchorName(anchor.name), 2200);
+}
+function nearbyPlaces(idx, maxKm = 0.85, limit = 4) {
+  const base = RISTORANTI[idx];
+  if (!base) return [];
+  const res = [];
+  RISTORANTI.forEach((r, i) => {
+    if (i === idx) return;
+    if (stayMap.has(baseName(r.nome))) return;
+    const km = distKm(base.lat, base.lng, r.lat, r.lng);
+    if (km <= maxKm) res.push({ i, r, km });
+  });
+  res.sort((a, b) => a.km - b.km);
+  return res.slice(0, limit);
+}
 
 function setMapFilterSheetOpen(open) {
   const sheet = $('map-filter-sheet'), btn = $('map-filter-btn');
@@ -2030,10 +2336,12 @@ function showMapCardPlace(i) {
   const stay = stayMap.get(baseName(r.nome));
   const phone = extractPhone(r);
   const cl = closedInfo(r, dayChoice);
-  const hDist = !userPos ? hotelDistInfo(r) : null;
-  const distTag = userPos
-    ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>`
-    : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} · ${esc(hDist.shortName)}</span>` : '');
+  const hDist = (!userPos && !nearAnchor) ? hotelDistInfo(r) : null;
+  const distTag = nearAnchor
+    ? `<span class="dist-anchor">${esc(fmtDist(distKm(nearAnchor.lat, nearAnchor.lng, r.lat, r.lng)))} · ${esc(shortAnchorName(nearAnchor.name))}</span>`
+    : (userPos
+      ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>`
+      : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} · ${esc(hDist.shortName)}</span>` : ''));
   const tlog = r.tabelog ? `<span class="tlog-pill">★ ${esc(r.tabelog)}</span>` : '';
   const tNow = tokyoNow();
   const showClosedNow = cl.closedNow && (tNow.hour >= 9 && tNow.hour < 23);
@@ -2041,7 +2349,7 @@ function showMapCardPlace(i) {
     ? `<span class="tag closed">${esc(cl.badge)}</span>`
     : (showClosedNow
       ? `<span class="tag soon">${esc(cl.badge)}</span>`
-      : (r.pr.length ? '<span class="tag book-solid">Prenotato</span>' : (isCashOnly(r) ? `<span class="tag cash">${ICONS.cash}Contanti</span>` : '')));
+      : (isBooked(r) ? '<span class="tag book-solid">Prenotato</span>' : (isCashOnly(r) ? `<span class="tag cash">${ICONS.cash}Contanti</span>` : '')));
   const specTags = (hasTag(r, 'donburi') ? '<span class="tag donburi">Donburi</span>' : '')
     + (hasTag(r, 'uni') ? '<span class="tag uni">Uni</span>' : '');
   card.innerHTML = `
@@ -2109,6 +2417,7 @@ function showMapCardHotel(h) {
 function showMapCardEvent(ev, meta, evMapsUrl) {
   const card = $('map-card');
   const et = EVENT_TYPES[ev.type] || EVENT_TYPES.altro;
+  const ac = eventCoords(ev);
   card.innerHTML = `
     <div class="mc-top">
       <span class="ev-dot" style="background:${et.color}">${et.icon}</span>
@@ -2121,12 +2430,12 @@ function showMapCardEvent(ev, meta, evMapsUrl) {
       </div>
     </div>
     <div class="mc-acts">
-      ${evMapsUrl ? `<a class="btn-sm maps" href="${evMapsUrl}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>` : ''}
+      ${ac ? `<button type="button" class="btn-sm indigo mc-nearby">${ICONS.locate} Posti vicini</button>` : ''}
       ${ev.addr ? `<button type="button" class="btn-sm primary mc-taxi">${ICONS.taxi} Tassista</button>` : ''}
-      <button type="button" class="btn-sm mc-back">Agenda</button>
+      ${evMapsUrl ? `<a class="btn-sm maps" href="${evMapsUrl}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>` : ''}
     </div>`;
   card.querySelector('.mc-close').onclick = hideMapCard;
-  card.querySelector('.mc-back').onclick = () => setView('agenda');
+  if (ac) card.querySelector('.mc-nearby').onclick = () => focusNearbyEvent(ac);
   if (ev.addr) {
     card.querySelector('.mc-taxi').onclick = () => openTaxiCard({
       title: ev.title.replace(/^Check-in:\s*/i, ''),
@@ -2206,6 +2515,134 @@ function closeTaxiCard() { $('taxi-modal').hidden = true; }
 $('taxi-close').onclick = closeTaxiCard;
 $('taxi-copy').onclick = () => copyText(currentTaxiAddr, 'Indirizzo copiato');
 $('taxi-modal').addEventListener('click', e => { if (e.target === $('taxi-modal')) closeTaxiCard(); });
+
+// Convertitore rapido offline ¥ ⇄ € (con cambio personalizzabile salvato in localStorage)
+function parseFxNum(raw, isJpy = false) {
+  let s = String(raw || '').trim().replace(/[¥€\s]/g, '');
+  if (!s) return NaN;
+  if (isJpy && /^\d{1,3}(?:\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  else s = s.replace(',', '.');
+  const v = parseFloat(s);
+  return Number.isFinite(v) && v >= 0 ? v : NaN;
+}
+function syncFxPresets(yenVal) {
+  document.querySelectorAll('#fx-presets .fx-preset').forEach(b => {
+    b.classList.toggle('on', Number.isFinite(yenVal) && Math.round(yenVal) === Number(b.dataset.yen));
+  });
+}
+function syncFxFromJpy(jpyVal, updateJpyInput = false) {
+  if (updateJpyInput) $('fx-jpy').value = Number.isFinite(jpyVal) ? String(Math.round(jpyVal)) : '';
+  $('fx-eur').value = Number.isFinite(jpyVal) ? (jpyVal / fxRate).toFixed(2).replace('.', ',') : '';
+  syncFxPresets(jpyVal);
+}
+function syncFxFromEur(eurVal) {
+  const jpy = Number.isFinite(eurVal) ? Math.round(eurVal * fxRate) : NaN;
+  $('fx-jpy').value = Number.isFinite(jpy) ? String(jpy) : '';
+  syncFxPresets(jpy);
+}
+function refreshDetailEurEstimate() {
+  const btn = $('btn-eur-est');
+  if (!btn || $('detail').hidden || selected < 0 || !RISTORANTI[selected]) return;
+  const info = eurEstimateInfo(RISTORANTI[selected]);
+  if (info) btn.textContent = info.text + ' · converti';
+}
+function openFxModal(prefillYen) {
+  const yen = (typeof prefillYen === 'number' && prefillYen > 0) ? Math.round(prefillYen) : 2000;
+  $('fx-rate').value = String(fxRate).replace('.', ',');
+  $('fx-rate-reset').hidden = Math.abs(fxRate - DEFAULT_FX_RATE) < 0.01;
+  syncFxFromJpy(yen, true);
+  $('fx-modal').hidden = false;
+  $('fx-jpy').focus();
+  try { $('fx-jpy').select(); } catch (e) {}
+}
+function closeFxModal() { $('fx-modal').hidden = true; }
+$('fx-close').onclick = closeFxModal;
+$('fx-modal').addEventListener('click', e => { if (e.target === $('fx-modal')) closeFxModal(); });
+$('fx-jpy').addEventListener('input', () => syncFxFromJpy(parseFxNum($('fx-jpy').value, true), false));
+$('fx-eur').addEventListener('input', () => syncFxFromEur(parseFxNum($('fx-eur').value, false)));
+$('fx-presets').addEventListener('click', e => {
+  const btn = e.target.closest('.fx-preset');
+  if (!btn) return;
+  syncFxFromJpy(Number(btn.dataset.yen), true);
+});
+$('fx-rate').addEventListener('input', () => {
+  const v = parseFxNum($('fx-rate').value, false);
+  if (saveFxRate(v)) {
+    $('fx-rate-reset').hidden = Math.abs(fxRate - DEFAULT_FX_RATE) < 0.01;
+    syncFxFromJpy(parseFxNum($('fx-jpy').value, true), false);
+    refreshDetailEurEstimate();
+  }
+});
+$('fx-rate-reset').onclick = () => {
+  saveFxRate(DEFAULT_FX_RATE);
+  $('fx-rate').value = String(fxRate).replace('.', ',');
+  $('fx-rate-reset').hidden = true;
+  syncFxFromJpy(parseFxNum($('fx-jpy').value, true), false);
+  refreshDetailEurEstimate();
+  showToast('Cambio ripristinato a ¥' + String(DEFAULT_FX_RATE).replace('.', ','), 1600);
+};
+
+// Modale "Scegli tu" (estrazione casuale tra i posti attualmente filtrati)
+function renderPickWinner(idx) {
+  const r = RISTORANTI[idx];
+  if (!r) return;
+  lastPickedIdx = idx;
+  const total = lastMatchedIdx.length;
+  $('pick-eyebrow').textContent = `Scelto tra ${total} ${total === 1 ? 'posto filtrato' : 'posti filtrati'}`;
+  const catLbl = (CATS[r.cat] && CATS[r.cat].label) || '';
+  const subParts = [r.citta, (r.zona && r.zona !== '—') ? r.zona : '', catLbl].filter(Boolean);
+  const hDist = (!userPos && !nearAnchor) ? hotelDistInfo(r) : null;
+  const distTag = nearAnchor
+    ? `<span class="dist-anchor">${esc(fmtDist(distKm(nearAnchor.lat, nearAnchor.lng, r.lat, r.lng)))} · ${esc(shortAnchorName(nearAnchor.name))}</span>`
+    : (userPos
+      ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>`
+      : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} · ${esc(hDist.shortName)}</span>` : ''));
+  const tlog = r.tabelog ? `<span class="tlog-pill">★ ${esc(r.tabelog)}</span>` : '';
+  const badges = badgesHtml(r);
+  const eur = eurEstimateInfo(r);
+  $('pick-winner').innerHTML = `
+    <div class="pick-top">
+      ${catDotHtml(r)}
+      <div style="flex:1;min-width:0">
+        <div class="pick-name">${esc(baseName(r.nome))}</div>
+        <div class="pick-sub"><span>${esc(subParts.join(' · '))}</span>${distTag}</div>
+      </div>
+    </div>
+    ${(tlog || badges) ? `<div class="pick-tags">${tlog}${badges}</div>` : ''}
+    ${r.cosa ? `<div class="pick-cosa">${esc(r.cosa)}</div>` : ''}
+    ${r.spesa ? `<div class="pick-spesa">${esc(r.spesa)}${eur ? ' · ' + esc(eur.text) : ''}</div>` : ''}`;
+  $('pick-reroll').disabled = total < 2;
+}
+function rollPicker() {
+  if (!lastMatchedIdx.length) return;
+  let pool = lastMatchedIdx.filter(i => !pickHistory.has(i));
+  if (!pool.length) {
+    pickHistory.clear();
+    pool = lastMatchedIdx.length > 1 ? lastMatchedIdx.filter(i => i !== lastPickedIdx) : lastMatchedIdx.slice();
+  }
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  pickHistory.add(chosen);
+  renderPickWinner(chosen);
+}
+function openPickerModal() {
+  if (lastMatchedIdx.length < 2) {
+    showToast('Servono almeno 2 posti nell\'elenco per estrarre', 1800);
+    return;
+  }
+  pickHistory.clear();
+  rollPicker();
+  $('pick-modal').hidden = false;
+  $('pick-open').focus();
+}
+function closePickerModal() { $('pick-modal').hidden = true; }
+$('pick-close').onclick = closePickerModal;
+$('pick-modal').addEventListener('click', e => { if (e.target === $('pick-modal')) closePickerModal(); });
+$('pick-reroll').onclick = rollPicker;
+$('pick-open').onclick = () => {
+  const idx = lastPickedIdx;
+  closePickerModal();
+  if (idx >= 0) show(idx);
+};
 
 // Alloggi: determinazione tappa attiva (per città filtrata o data JST del viaggio)
 function activeStayIndex() {
@@ -2598,7 +3035,7 @@ if (hasMap) {
 }
 
 function matchesCity(r, c) {
-  return c === "Tutte" || (c === "Prenotati" ? !!r.pr.length : r.citta === c);
+  return c === "Tutte" || (c === "Prenotati" ? isBooked(r) : r.citta === c);
 }
 function matchesAllFilters(r, omit = {}) {
   if (!omit.city && !matchesCity(r, current)) return false;
@@ -2620,7 +3057,8 @@ function matchesAllFilters(r, omit = {}) {
   if (!omit.search && searchQuery) {
     const catLbl = (CATS[r.cat] && CATS[r.cat].label) || '';
     const tagTxt = getPlaceTags(r).map(t => t === 'uni' ? 'uni riccio di mare' : t).join(' ');
-    const hay = norm(r.nome + ' ' + r.cosa + ' ' + r.zona + ' ' + r.citta + ' ' + r.info + ' ' + r.orari + ' ' + r.premi.join(' ') + ' ' + catLbl + ' ' + tagTxt + ' ' + getPlaceNote(r));
+    const rateTxt = (st.done && st.rate && RATINGS[st.rate]) ? RATINGS[st.rate].label : '';
+    const hay = norm(r.nome + ' ' + r.cosa + ' ' + r.zona + ' ' + r.citta + ' ' + r.info + ' ' + r.orari + ' ' + r.premi.join(' ') + ' ' + catLbl + ' ' + tagTxt + ' ' + rateTxt + ' ' + getPlaceNote(r));
     if (!searchQuery.split(/\s+/).every(tok => hay.includes(tok))) return false;
   }
   return true;
@@ -2653,13 +3091,21 @@ function fmtDate(str) {
   return new Date(y, m - 1, d).toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' });
 }
 function quandoTxt(r) {
-  return r.pr.map(([d, o]) => {
-    const id = 'pr:' + baseName(r.nome) + '|' + (d || '') + '|' + (o || '');
-    const ov = eventOverrides[id];
-    const effDate = ov ? (ov.date || '') : (d || '');
-    const effTime = ov ? (ov.time || '') : (o || '');
-    return (effDate ? fmtDate(effDate) : 'Data da definire') + (effTime ? ', ' + effTime : '');
-  }).join(' · ');
+  return effectiveBookings(r).map(({ date, time }) =>
+    (date ? fmtDate(date) : 'Data da definire') + (time ? ', ' + time : '')
+  ).join(' · ');
+}
+function syncBookingsToMapAndList() {
+  if (hasMap && markers.length) {
+    RISTORANTI.forEach((r, i) => {
+      refreshMarker(i);
+      if (matchesAllFilters(r)) markers[i].addTo(map);
+      else if (selected !== i) markers[i].remove();
+    });
+  }
+  syncFilterUI();
+  syncMapOverlay();
+  dirtyList = true;
 }
 
 function getStaticNote(id) { try { return localStorage.getItem('note:ev:' + id) || ''; } catch (e) { return ''; } }
@@ -2784,6 +3230,7 @@ function deleteCustomEvent(id) {
   if (customEvents.length !== before) {
     saveCustomEvents();
     if (editingEvent && editingEvent.id === id) editingEvent = null;
+    syncBookingsToMapAndList();
     renderAgenda();
     renderTodayBanner();
     showToast('Evento rimosso', 1600);
@@ -2795,6 +3242,7 @@ function restoreOverriddenEvent(id) {
   delete eventOverrides[id];
   saveEventOverrides();
   editingEvent = null;
+  syncBookingsToMapAndList();
   renderAgenda();
   renderTodayBanner();
   showToast('Evento ripristinato', 1600);
@@ -3153,10 +3601,15 @@ function renderAgenda() {
           eventOverrides[editingEvent.id] = payload;
           saveEventOverrides();
         } else {
+          let linkedRest = editingEvent.restaurant || '';
+          if (!linkedRest && payload.type === 'ristorante') {
+            const mRest = RISTORANTI.find(r => baseName(r.nome).toLowerCase() === title.toLowerCase());
+            if (mRest) linkedRest = baseName(mRest.nome);
+          }
           const saved = {
             id: editingEvent.id || ('ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6)),
             ...payload,
-            restaurant: editingEvent.restaurant || ''
+            restaurant: linkedRest
           };
           const idx = customEvents.findIndex(x => x.id === saved.id);
           if (idx >= 0) customEvents[idx] = saved;
@@ -3169,6 +3622,7 @@ function renderAgenda() {
         }
         const wasEdit = !!editingEvent.id;
         editingEvent = null;
+        syncBookingsToMapAndList();
         renderAgenda();
         renderTodayBanner();
         showToast(wasEdit ? 'Evento aggiornato' : 'Evento aggiunto in agenda', 1800);
@@ -3214,6 +3668,7 @@ function renderAgenda() {
         }
         const el = document.createElement('div');
         el.className = 'item';
+        const ac = eventCoords(e);
 
         if (e.kind === 'pr') {
           const r = e.r;
@@ -3229,6 +3684,7 @@ function renderAgenda() {
                 ${e.note ? `<div class="ev-note-view">${esc(e.note)}</div>` : ''}
                 <div class="item-acts">
                   <button type="button" class="go-map">${ICONS.maps} Scheda</button>
+                  ${ac ? `<button type="button" class="ev-nearby">${ICONS.locate} Posti vicini</button>` : ''}
                   ${rPhone ? `<a href="tel:${esc(rPhone)}">${ICONS.phone} Chiama</a>` : ''}
                   <button type="button" class="ev-edit">${ICONS.edit} Modifica</button>
                 </div>
@@ -3241,6 +3697,7 @@ function renderAgenda() {
             ta.addEventListener('input', () => setNote(r, e.origDate, ta.value));
           }
           el.querySelector('.go-map').onclick = () => show(e.i);
+          if (ac) el.querySelector('.ev-nearby').onclick = () => focusNearbyEvent(ac);
           el.querySelector('.ev-edit').onclick = () => openAgendaEditor(e);
         } else {
           const et = EVENT_TYPES[e.type] || EVENT_TYPES.altro;
@@ -3253,16 +3710,21 @@ function renderAgenda() {
           const mapBtnLabel = rIdx >= 0 ? 'Scheda' : 'Mappa';
           const evMapsUrl = e.addr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.title.replace(/^Check-in:\s*/i, '') + ' ' + e.addr) : '';
           const legacyNote = e.kind === 'static' ? getStaticNote(e.id) : '';
+          const isBookedRest = e.kind === 'custom' && rIdx >= 0;
+          const tagHtml = isBookedRest
+            ? '<span class="tag book-solid">prenotato</span>'
+            : `<span class="tag" style="background:${et.color};color:#fffdf9">${esc(et.label)}</span>`;
           el.innerHTML = `
             <div class="item-top">
-              <span class="ev-dot" style="background:${et.color}">${et.icon}</span>
+              <span class="ev-dot" style="background:${isBookedRest ? 'var(--book)' : et.color}">${et.icon}</span>
               <div class="item-main">
-                <div class="item-head"><div class="t">${esc(e.title)}</div><span class="tag" style="background:${et.color};color:#fffdf9">${esc(et.label)}</span></div>
+                <div class="item-head"><div class="t">${esc(e.title)}</div>${tagHtml}</div>
                 ${meta ? `<div class="m">${esc(meta)}</div>` : ''}
                 ${e.addr ? `<button type="button" class="ev-addr-line ev-copy" title="Tocca per copiare l'indirizzo"><span>${esc(e.addr)}</span><span class="copy-ico" aria-hidden="true">${ICONS.copy}</span></button>` : ''}
                 ${e.note ? `<div class="ev-note-view">${esc(e.note)}</div>` : ''}
                 <div class="item-acts">
                   ${canFocusMap ? `<button type="button" class="go-map">${ICONS.maps} ${mapBtnLabel}</button>` : ''}
+                  ${ac ? `<button type="button" class="ev-nearby">${ICONS.locate} Posti vicini</button>` : ''}
                   ${e.addr ? `<button type="button" class="ev-taxi">${ICONS.taxi} Tassista</button><a href="${evMapsUrl}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>` : ''}
                   ${evPhone ? `<a href="tel:${esc(evPhone)}">${ICONS.phone} Chiama</a>` : ''}
                   <button type="button" class="ev-edit">${ICONS.edit} Modifica</button>
@@ -3278,6 +3740,7 @@ function renderAgenda() {
               if (e.lat && e.lng) focusCoordOnMap(e, meta, evMapsUrl);
             };
           }
+          if (ac) el.querySelector('.ev-nearby').onclick = () => focusNearbyEvent(ac);
           if (e.addr) {
             el.querySelector('.ev-copy').onclick = () => copyText(e.addr, 'Indirizzo copiato');
             el.querySelector('.ev-taxi').onclick = () => openTaxiCard({
@@ -3380,8 +3843,10 @@ function renderAgenda() {
     const starred = RISTORANTI.filter(r => getState(r).star);
     if (!starred.length) { showToast('Nessun preferito salvato', 1800); return; }
     const txt = starred.map(r => {
+      const st = getState(r);
+      const rLbl = (st.done && st.rate && RATINGS[st.rate]) ? ` [${RATINGS[st.rate].full}]` : '';
       const pNote = getPlaceNote(r).trim();
-      return `★ ${r.nome} (${r.citta}${r.zona ? ' · ' + r.zona : ''})\n${r.cosa}${r.ind ? '\n' + r.ind : ''}${pNote ? '\nNote: ' + pNote : ''}`;
+      return `★ ${r.nome}${rLbl} (${r.citta}${r.zona ? ' · ' + r.zona : ''})\n${r.cosa}${r.ind ? '\n' + r.ind : ''}${pNote ? '\nNote: ' + pNote : ''}`;
     }).join('\n\n');
     copyText(txt, `${starred.length} preferiti copiati`);
   };
@@ -3408,12 +3873,21 @@ function shareSyncLink() {
 
 function badgesHtml(r, opts = {}) {
   const out = [];
-  if (opts.includeHotelDist && !userPos && (sortMode === 'hotel' || (current !== 'Tutte' && current !== 'Prenotati'))) {
-    const hd = hotelDistInfo(r);
-    if (hd) out.push(`<span class="dist-hotel">${esc(fmtDist(hd.km))} · ${esc(hd.shortName)}</span>`);
+  if (opts.includeHotelDist) {
+    if (nearAnchor) {
+      const km = distKm(nearAnchor.lat, nearAnchor.lng, r.lat, r.lng);
+      out.push(`<span class="dist-anchor">${esc(fmtDist(km))} · ${esc(shortAnchorName(nearAnchor.name))}</span>`);
+    } else if (!userPos && (sortMode === 'hotel' || (current !== 'Tutte' && current !== 'Prenotati'))) {
+      const hd = hotelDistInfo(r);
+      if (hd) out.push(`<span class="dist-hotel">${esc(fmtDist(hd.km))} · ${esc(hd.shortName)}</span>`);
+    }
   }
   if (stayMap.has(baseName(r.nome))) out.push('<span class="tag hotel">Alloggio</span>');
-  if (r.pr.length) out.push('<span class="tag book-solid">Prenotato</span>');
+  if (isBooked(r)) out.push('<span class="tag book-solid">Prenotato</span>');
+  const st = getState(r);
+  if (st.done && st.rate && RATINGS[st.rate]) {
+    out.push(`<span class="tag rate-${st.rate}">${RATINGS[st.rate].full}</span>`);
+  }
   const cl = closedInfo(r, dayChoice);
   if (cl.closedAllDay) out.push(`<span class="tag closed">${esc(cl.badge)}</span>`);
   else if (cl.closedNow) {
@@ -3471,6 +3945,7 @@ function syncListRow(i) {
   }
 }
 
+let refreshOpenDetailMeta = null;
 function updateDetailStates(i) {
   const st = getState(RISTORANTI[i]);
   const sb = $('detail').querySelector('.state-btn.star');
@@ -3485,6 +3960,15 @@ function updateDetailStates(i) {
     db.innerHTML = (st.done ? ICONS.check : ICONS.circle) + ' Provato';
     db.setAttribute('aria-pressed', String(!!st.done));
   }
+  const rb = $('detail-rate-bar');
+  if (rb) {
+    rb.hidden = !st.done;
+    rb.querySelectorAll('.rate-btn').forEach(b => {
+      const on = !!(st.done && st.rate === b.dataset.rate);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
 }
 
 function toggleState(i, field) {
@@ -3492,7 +3976,7 @@ function toggleState(i, field) {
   const cur = { ...(userState[k] || {}) };
   cur[field] = !cur[field];
   if (!cur.star) delete cur.star;
-  if (!cur.done) delete cur.done;
+  if (!cur.done) { delete cur.done; delete cur.rate; }
   if (cur.star || cur.done) userState[k] = cur;
   else delete userState[k];
   try { localStorage.setItem(STATE_KEY, JSON.stringify(userState)); } catch (e) {}
@@ -3500,6 +3984,7 @@ function toggleState(i, field) {
   const affectsFilter = (field === 'star' && filters.star) || (field === 'done' && filters.todo);
   if (!$('detail').hidden && selected === i) {
     updateDetailStates(i);
+    if (refreshOpenDetailMeta) refreshOpenDetailMeta();
     syncListRow(i);
     if (affectsFilter) dirtyList = true;
   } else if (affectsFilter) {
@@ -3513,6 +3998,24 @@ function toggleState(i, field) {
       : (cur.done ? 'Segnato come provato ✓' : 'Segnato come da provare'),
     1400
   );
+}
+
+function setRating(i, rate) {
+  if (!RATINGS[rate]) return;
+  const r = RISTORANTI[i], k = baseName(r.nome);
+  const cur = { ...(userState[k] || {}) };
+  cur.done = true;
+  if (cur.rate === rate) delete cur.rate;
+  else cur.rate = rate;
+  userState[k] = cur;
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(userState)); } catch (e) {}
+  refreshMarker(i);
+  if (!$('detail').hidden && selected === i) {
+    updateDetailStates(i);
+    if (refreshOpenDetailMeta) refreshOpenDetailMeta();
+  }
+  syncListRow(i);
+  showToast(cur.rate ? ('Voto salvato: ' + RATINGS[cur.rate].full) : 'Voto rimosso', 1400);
 }
 
 let lastVisibleMarkers = [];
@@ -3551,6 +4054,7 @@ function syncMapOverlay() {
   }
   const extraCount =
     (searchQuery ? 1 : 0) +
+    (nearAnchor ? 1 : 0) +
     (dayChoice !== 'oggi' ? 1 : 0) +
     (catFilter ? 1 : 0) +
     (resFilter ? 1 : 0) +
@@ -3619,6 +4123,7 @@ function renderTodayBanner() {
 }
 
 function selectCity(c, fitMap = true) {
+  if (nearAnchor && c !== nearAnchor.city) clearNearAnchor();
   current = c;
   try { localStorage.setItem(LAST_CITY_KEY, c); } catch (e) {}
   hideMapCard();
@@ -3683,6 +4188,8 @@ function setView(v) {
   document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   syncPanelVisibility();
   if (v === 'mappa') {
+    if (dirtyList) { dirtyList = false; applyFilter(false); }
+    syncAnchorPin();
     syncMapOverlay();
     if (hasMap && map) {
       requestAnimationFrame(() => setTimeout(() => {
@@ -3708,6 +4215,8 @@ document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').f
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!$('taxi-modal').hidden) closeTaxiCard();
+  else if (!$('fx-modal').hidden) closeFxModal();
+  else if (!$('pick-modal').hidden) closePickerModal();
   else if ($('map-filter-sheet') && !$('map-filter-sheet').hidden) setMapFilterSheetOpen(false);
   else if (legendPanelEl && !legendPanelEl.hidden) setLegendOpen(false);
   else if (!$('map-card').hidden) { hideMapCard(); if (isMobileLayout()) setSelectedPin(-1); }
@@ -3743,10 +4252,12 @@ function show(i) {
   const phone = extractPhone(r);
   const hours = orariTxt(r);
   const catLbl = (CATS[r.cat] && CATS[r.cat].label) || '';
-  const hDist = !userPos ? hotelDistInfo(r) : null;
-  const distHtml = userPos
-    ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>`
-    : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} da ${esc(hDist.fullName)}</span>` : '');
+  const hDist = (!userPos && !nearAnchor) ? hotelDistInfo(r) : null;
+  const distHtml = nearAnchor
+    ? `<span class="dist-anchor">${esc(fmtDist(distKm(nearAnchor.lat, nearAnchor.lng, r.lat, r.lng)))} da ${esc(nearAnchor.name)}</span>`
+    : (userPos
+      ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>`
+      : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} da ${esc(hDist.fullName)}</span>` : ''));
   document.querySelectorAll('#list li.row').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
   const backLabel = activeView === 'agenda' ? '← Agenda' : (activeView === 'alloggi' ? '← Alloggi' : (activeView === 'mappa' ? '← Mappa' : '← Posti'));
   const subTxt = [r.citta, (r.zona && r.zona !== '—') ? r.zona : '', catLbl].filter(Boolean).join(' · ');
@@ -3773,6 +4284,22 @@ function show(i) {
       };
     });
   };
+  refreshOpenDetailMeta = () => {
+    const curHtml = renderMetaStrip();
+    let db = $('detail').querySelector('.detail-meta-strip');
+    if (curHtml) {
+      if (!db) {
+        db = document.createElement('div');
+        db.className = 'detail-meta-strip';
+        const hero = $('detail').querySelector('.detail-hero');
+        if (hero) hero.after(db);
+      }
+      db.innerHTML = curHtml;
+      bindDetailTagButtons();
+    } else if (db) {
+      db.remove();
+    }
+  };
   const metaStripHtml = renderMetaStrip();
   const onMapBtn = hasMap ? `<button type="button" class="btn-sm indigo" id="btn-on-map">${ICONS.locate} Su mappa</button>` : '';
   const callBtn = phone ? `<a class="btn-sm" href="tel:${esc(phone)}">${ICONS.phone} Chiama</a>` : '';
@@ -3781,20 +4308,60 @@ function show(i) {
     ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}</div>`
     : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}</div>`;
 
+  const eurEst = eurEstimateInfo(r);
+  const eurBtnHtml = eurEst
+    ? `<div><button type="button" class="eur-est" id="btn-eur-est" title="Apri convertitore offline ¥ ⇄ €">${esc(eurEst.text)} · converti</button></div>`
+    : '';
+
   let spesaOrariRow = '';
   if (r.spesa && hours) {
-    spesaOrariRow = `<div class="info-row"><div class="info-split"><div><div class="info-lbl">Spesa</div><div class="info-val">${esc(r.spesa)}</div></div><div><div class="info-lbl">Orari</div><div class="info-val">${esc(hours)}</div></div></div></div>`;
+    spesaOrariRow = `<div class="info-row"><div class="info-split"><div><div class="info-lbl">Spesa</div><div class="info-val">${esc(r.spesa)}</div>${eurBtnHtml}</div><div><div class="info-lbl">Orari</div><div class="info-val">${esc(hours)}</div></div></div></div>`;
   } else if (r.spesa) {
-    spesaOrariRow = `<div class="info-row"><div class="info-lbl">Spesa</div><div class="info-val">${esc(r.spesa)}</div></div>`;
+    spesaOrariRow = `<div class="info-row"><div class="info-lbl">Spesa</div><div class="info-val">${esc(r.spesa)}</div>${eurBtnHtml}</div>`;
   } else if (hours) {
     spesaOrariRow = `<div class="info-row"><div class="info-lbl">Orari</div><div class="info-val">${esc(hours)}</div></div>`;
   }
 
-  const bLinks = !r.pr.length ? (BOOK_LINKS[baseName(r.nome)] || []) : [];
+  const booked = isBooked(r);
+  const bLinks = !booked ? (BOOK_LINKS[baseName(r.nome)] || []) : [];
   const isReqRes = reservationTier(r) === 'required';
   const bookLinksHtml = bLinks.length
     ? '<div class="book-links">' + bLinks.map(b => `<a class="book-link${isReqRes ? ' req' : ''}" href="${b.url}" target="_blank" rel="noopener">${esc(b.label)} ↗</a>`).join('') + '</div>'
     : '';
+
+  const nearby = nearbyPlaces(i, 0.85, 4);
+  const nearbyHtml = nearby.length ? `
+    <div class="nearby-box">
+      <div class="nearby-head">
+        <span class="nearby-head-left">${ICONS.maps}<span>Qui vicino (&lt; 850 m)</span></span>
+        <span class="nearby-cnt">${nearby.length}</span>
+      </div>
+      <div class="nearby-list">
+        ${nearby.map(nb => {
+          const nr = nb.r;
+          const nCat = (CATS[nr.cat] && CATS[nr.cat].label) || '';
+          const nSub = [(nr.zona && nr.zona !== '—') ? nr.zona : nCat, nr.cosa].filter(Boolean).join(' · ');
+          const nCl = closedInfo(nr, dayChoice);
+          const nTags = [];
+          if (isBooked(nr)) nTags.push('<span class="tag book-solid">Prenotato</span>');
+          if (nCl.closedAllDay) nTags.push(`<span class="tag closed">${esc(nCl.badge)}</span>`);
+          if (hasTag(nr, 'donburi')) nTags.push('<span class="tag donburi">Donburi</span>');
+          if (hasTag(nr, 'uni')) nTags.push('<span class="tag uni">Uni</span>');
+          return `<button type="button" class="nearby-row" data-nearby-i="${nb.i}">
+            ${catDotHtml(nr)}
+            <div class="nearby-body">
+              <div class="nearby-title">${esc(baseName(nr.nome))}</div>
+              ${nSub ? `<div class="nearby-sub">${esc(nSub)}</div>` : ''}
+              ${nTags.length ? `<div class="nearby-tags">${nTags.join('')}</div>` : ''}
+            </div>
+            <div class="nearby-right">
+              <span class="nearby-dist">${esc(fmtDist(nb.km))}</span>
+              <span class="nearby-arrow" aria-hidden="true">›</span>
+            </div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>` : '';
 
   $('detail').innerHTML = `
     <div class="detail-bar">
@@ -3812,8 +4379,16 @@ function show(i) {
       </div>
     </div>
     ${metaStripHtml ? '<div class="detail-meta-strip">' + metaStripHtml + '</div>' : ''}
+    <div class="rate-bar" id="detail-rate-bar" hidden>
+      <span class="rate-lbl">Il tuo voto</span>
+      <div class="rate-btns">
+        <button type="button" class="rate-btn" data-rate="top">🔥 Top</button>
+        <button type="button" class="rate-btn" data-rate="good">👍 Buono</button>
+        <button type="button" class="rate-btn" data-rate="ok">😐 Ok</button>
+      </div>
+    </div>
     ${cl.closed ? `<div class="closed-alert${cl.closedNow ? ' now' : ''}">${ICONS.alert}<span>${esc(cl.detail)}</span></div>` : ''}
-    ${r.pr.length ? `<div class="booked-banner">${ICONS.calendar}<span>Prenotato${quandoTxt(r) ? ' · ' + esc(quandoTxt(r)) : ''}</span></div>` : ''}
+    ${booked ? `<div class="booked-banner">${ICONS.calendar}<span>Prenotato${quandoTxt(r) ? ' · ' + esc(quandoTxt(r)) : ''}</span></div>` : ''}
     ${actionStrip}
     <div class="info-sheet">
       <div class="info-row"><div class="info-lbl">Cosa si mangia</div><div class="info-val lead">${esc(r.cosa)}</div></div>
@@ -3822,6 +4397,7 @@ function show(i) {
       ${r.ind ? `<div class="info-row"><div class="info-lbl">Indirizzo · tocca per copiare</div><button type="button" class="addr-copy-btn" id="btn-copy-addr" title="Copia indirizzo giapponese"><span>${esc(r.ind)}</span><span class="copy-ico" aria-hidden="true">${ICONS.copy}</span></button></div>` : ''}
       ${r.info ? `<div class="info-row"><div class="info-lbl">Note</div><div class="info-val">${esc(r.info)}</div></div>` : ''}
     </div>
+    ${nearbyHtml}
     <div class="place-note-box">
       <div class="place-note-head">${ICONS.note}<span>Le tue note</span></div>
       <textarea id="place-note" placeholder="Appunti personali (es. piatto consigliato, codice prenotazione, orario preferito)..."></textarea>
@@ -3831,6 +4407,14 @@ function show(i) {
   $('detail').querySelector('.back').onclick = () => closeDetail();
   $('detail').querySelector('.state-btn.star').onclick = () => toggleState(i, 'star');
   $('detail').querySelector('.state-btn.done').onclick = () => toggleState(i, 'done');
+  $('detail').querySelectorAll('#detail-rate-bar .rate-btn').forEach(btn => {
+    btn.onclick = () => setRating(i, btn.dataset.rate);
+  });
+  const eurBtn = $('btn-eur-est');
+  if (eurBtn && eurEst) eurBtn.onclick = () => openFxModal(eurEst.lo);
+  $('detail').querySelectorAll('.nearby-row[data-nearby-i]').forEach(btn => {
+    btn.onclick = () => show(Number(btn.dataset.nearbyI));
+  });
   const mapBtn = $('btn-on-map');
   if (mapBtn) mapBtn.onclick = () => focusPlaceOnMap(i);
   if (r.ind) {
@@ -3857,19 +4441,7 @@ function show(i) {
   pNote.addEventListener('input', () => {
     setPlaceNote(r, pNote.value);
     syncListRow(i);
-    const curHtml = renderMetaStrip();
-    let db = $('detail').querySelector('.detail-meta-strip');
-    if (curHtml) {
-      if (!db) {
-        db = document.createElement('div');
-        db.className = 'detail-meta-strip';
-        $('detail').querySelector('.detail-hero').after(db);
-      }
-      db.innerHTML = curHtml;
-      bindDetailTagButtons();
-    } else if (db) {
-      db.remove();
-    }
+    if (refreshOpenDetailMeta) refreshOpenDetailMeta();
   });
   $('detail').hidden = false;
   syncPanelVisibility();
@@ -3992,6 +4564,13 @@ function renderActiveFilterChips(drawerCount) {
   const resLabels = { booked: 'Prenotato', required: 'Obbligatoria', available: 'Prenotabile', walkin: 'Solo walk-in' };
   const sortLabels = { tabelog: 'Ord: Tabelog ★', 'price-asc': 'Ord: Più economici', hotel: 'Ord: Alloggio' };
   const chips = [];
+  if (nearAnchor) {
+    chips.push({
+      label: 'Vicino a: ' + nearAnchor.name,
+      cls: 'anchor',
+      clear: () => { clearNearAnchor(); }
+    });
+  }
   if (searchQuery) {
     chips.push({
       label: `“${$('search').value.trim()}”`,
@@ -4034,7 +4613,7 @@ function renderActiveFilterChips(drawerCount) {
   if (filters.card) chips.push({ label: 'Accetta carte', clear: () => { filters.card = false; } });
   if (filters.near) chips.push({ label: 'Vicini', clear: () => { filters.near = false; } });
 
-  const showStrip = drawerCount > 0 || !!searchQuery || chips.length >= 2;
+  const showStrip = drawerCount > 0 || !!searchQuery || !!nearAnchor || chips.length >= 2;
   box.innerHTML = '';
   if (!showStrip) {
     box.hidden = true;
@@ -4043,7 +4622,7 @@ function renderActiveFilterChips(drawerCount) {
   chips.forEach(c => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'af-chip';
+    btn.className = 'af-chip' + (c.cls ? ' ' + c.cls : '');
     btn.title = 'Rimuovi filtro: ' + c.label;
     btn.innerHTML = `<span>${esc(c.label)}</span><span class="af-x" aria-hidden="true">×</span>`;
     btn.onclick = () => { c.clear(); applyFilter(false); };
@@ -4089,11 +4668,12 @@ function syncFilterUI() {
   syncDynamicCounts();
   renderDishChips();
   const stripShown = renderActiveFilterChips(drawerCount);
-  const anyActive = drawerCount > 0 || filters.near || filters.open || filters.walkin || filters.donburi || filters.uni || filters.star || !!searchQuery;
+  const anyActive = drawerCount > 0 || !!nearAnchor || filters.near || filters.open || filters.walkin || filters.donburi || filters.uni || filters.star || !!searchQuery;
   $('btn-reset-quick').hidden = !anyActive || stripShown;
 }
 
 function resetFilters() {
+  clearNearAnchor();
   searchQuery = '';
   dayChoice = 'oggi';
   catFilter = '';
@@ -4132,7 +4712,12 @@ function applyFilter(fitMap = false) {
     }
   });
 
-  if (filters.near && userPos) {
+  if (nearAnchor) {
+    matchedIdx.sort((a, b) =>
+      distKm(nearAnchor.lat, nearAnchor.lng, RISTORANTI[a].lat, RISTORANTI[a].lng) -
+      distKm(nearAnchor.lat, nearAnchor.lng, RISTORANTI[b].lat, RISTORANTI[b].lng)
+    );
+  } else if (filters.near && userPos) {
     matchedIdx.sort((a, b) =>
       distKm(userPos.lat, userPos.lng, RISTORANTI[a].lat, RISTORANTI[a].lng) -
       distKm(userPos.lat, userPos.lng, RISTORANTI[b].lat, RISTORANTI[b].lng)
@@ -4153,6 +4738,9 @@ function applyFilter(fitMap = false) {
     };
     matchedIdx.sort((a, b) => (hKm(RISTORANTI[a]) - hKm(RISTORANTI[b])) || (a - b));
   }
+
+  lastMatchedIdx = matchedIdx.slice();
+  syncAnchorPin();
 
   const showCityInRow = current === 'Tutte' || current === 'Prenotati';
   let cityTotal = 0;
@@ -4210,9 +4798,14 @@ function applyFilter(fitMap = false) {
   const openNowSuffix = (filters.open && dayChoice === 'oggi')
     ? ` · aperti ora (${tokyoNow().timeStr} JST)`
     : (filters.open && dayChoice !== 'oggi' ? ` · aperti ${formatDayChoiceLabel(dayChoice)}` : '');
-  $('list-meta').textContent = (shownCount === cityTotal
-    ? `${shownCount} ${unit}`
-    : `${shownCount} di ${cityTotal} posti`) + openNowSuffix;
+  const metaTxt = $('list-meta-txt');
+  if (metaTxt) {
+    metaTxt.textContent = (shownCount === cityTotal
+      ? `${shownCount} ${unit}`
+      : `${shownCount} di ${cityTotal} posti`) + openNowSuffix;
+  }
+  const pickBtn = $('btn-pick');
+  if (pickBtn) pickBtn.hidden = shownCount < 2;
 
   if (!shownCount) {
     const li = document.createElement('li');
@@ -4246,7 +4839,7 @@ function applyFilter(fitMap = false) {
     btnReset.className = 'btn-sm' + (!allCityN && !withClosedN ? ' primary' : '');
     btnReset.textContent = 'Azzera filtri';
     btnReset.onclick = () => {
-      const hadSubFilters = searchQuery || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || sortMode || selectedDishes.size > 0 || Object.values(filters).some(Boolean);
+      const hadSubFilters = searchQuery || nearAnchor || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || sortMode || selectedDishes.size > 0 || Object.values(filters).some(Boolean);
       if (hadSubFilters) resetFilters();
       else selectCity('Tutte', true);
     };
@@ -4292,13 +4885,15 @@ if ($('mfs-close')) $('mfs-close').onclick = () => setMapFilterSheetOpen(false);
 if ($('mfs-apply')) $('mfs-apply').onclick = () => setMapFilterSheetOpen(false);
 if ($('mfs-reset')) $('mfs-reset').onclick = () => resetFilters();
 
-// Pannello filtri avanzati & reset rapido
+// Pannello filtri avanzati, reset rapido e utility barra lista
 $('btn-more-filters').onclick = () => {
   $('more-filters').hidden = !$('more-filters').hidden;
   syncFilterUI();
 };
 $('btn-reset-quick').onclick = () => resetFilters();
 $('btn-drawer-reset').onclick = () => resetFilters();
+if ($('btn-pick')) $('btn-pick').onclick = openPickerModal;
+if ($('btn-fx')) $('btn-fx').onclick = () => openFxModal();
 
 // Popola selettori giorno (Oggi JST + Domani + Giorni esatti del viaggio dic 2026 + Giorni generici)
 function populateDaySelect(sel) {
@@ -4357,7 +4952,10 @@ function populateDaySelect(sel) {
 });
 $('sort-select').onchange = () => {
   sortMode = $('sort-select').value;
-  if (sortMode && filters.near) filters.near = false;
+  if (sortMode) {
+    if (filters.near) filters.near = false;
+    if (nearAnchor) clearNearAnchor();
+  }
   applyFilter(false);
 };
 ['cat-select', 'map-cat-select'].forEach(id => {
@@ -4393,6 +4991,7 @@ document.querySelectorAll('button[data-f]').forEach(b => {
   b.onclick = () => {
     const f = b.dataset.f;
     if (f === 'near') {
+      if (nearAnchor) clearNearAnchor();
       if (!filters.near && !userPos) { locateMe({ enableSort: true }); return; }
       filters.near = !filters.near;
       applyFilter(false);
