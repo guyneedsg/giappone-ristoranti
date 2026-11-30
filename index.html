@@ -64,7 +64,7 @@
   #map-stage { height:100%; position:relative; z-index:1; background:#ebe6dc; overflow:hidden; }
   #map { width:100%; height:100%; position:relative; z-index:1; background:#ebe6dc; }
   .leaflet-tile-pane { filter:saturate(.72) sepia(.11) brightness(1.03) contrast(.96); }
-  #map-overlay-top, #map-filter-pill, #map-card { display:none; }
+  #map-overlay-top, #map-filter-pill, #map-card, #map-filter-sheet { display:none; }
   aside#sheet { order:-1; background:var(--surface); border-right:1px solid var(--line); box-shadow:4px 0 24px rgba(26,25,23,.05); display:flex; flex-direction:column; min-height:0; overflow:hidden; position:relative; z-index:4; }
 
   /* Desktop Editorial Header & Segmented Control */
@@ -104,25 +104,46 @@
   #chips button:hover { background:var(--surface-hover); color:var(--ink); }
   #chips button.on { background:var(--ink); color:#fffdf9; }
   #filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-  #filters button, .filter-drawer-row button { font:inherit; font-size:.76rem; font-weight:600; padding:6px 11px; border:1px solid var(--line-strong); background:var(--surface); border-radius:999px; cursor:pointer; color:var(--ink-2); white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:4px; transition:background .15s, border-color .15s, color .15s; }
-  #filters button svg, .filter-drawer-row button svg { width:13px; height:13px; flex-shrink:0; }
-  #filters button:hover, .filter-drawer-row button:hover { background:var(--surface-soft); color:var(--ink); }
-  #filters button.on, .filter-drawer-row button.on { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
-  #filters button[data-f="star"].on { background:var(--gold); border-color:var(--gold); color:#fff; }
-  #filters button[data-f="open"].on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #filters button, .filter-drawer-row button, .mfs-toggles button { font:inherit; font-size:.76rem; font-weight:600; padding:6px 11px; border:1px solid var(--line-strong); background:var(--surface); border-radius:999px; cursor:pointer; color:var(--ink-2); white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:4px; transition:background .15s, border-color .15s, color .15s, opacity .15s; }
+  #filters button svg, .filter-drawer-row button svg, .mfs-toggles button svg { width:13px; height:13px; flex-shrink:0; }
+  #filters button:hover, .filter-drawer-row button:hover, .mfs-toggles button:hover { background:var(--surface-soft); color:var(--ink); }
+  #filters button.on, .filter-drawer-row button.on, .mfs-toggles button.on { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
+  #filters button[data-f="star"].on, .mfs-toggles button[data-f="star"].on { background:var(--gold); border-color:var(--gold); color:#fff; }
+  #filters button[data-f="open"].on, .mfs-toggles button[data-f="open"].on { background:var(--accent); border-color:var(--accent); color:#fff; }
   #filters button[data-f="near"].on { background:var(--hotel); border-color:var(--hotel); color:#fff; }
-  #filters button[data-f="donburi"].on { background:var(--tag-donburi); border-color:var(--tag-donburi); color:#fffdf9; }
-  #filters button[data-f="uni"].on { background:var(--tag-uni); border-color:var(--tag-uni); color:#fffdf9; }
+  #filters button[data-f="donburi"].on, .mfs-toggles button[data-f="donburi"].on { background:var(--tag-donburi); border-color:var(--tag-donburi); color:#fffdf9; }
+  #filters button[data-f="uni"].on, .mfs-toggles button[data-f="uni"].on { background:var(--tag-uni); border-color:var(--tag-uni); color:#fffdf9; }
+  button[data-f="award"].on { background:var(--ink) !important; border-color:var(--ink) !important; color:#f6d97e !important; }
+  #filters button .pill-n, .mfs-toggles button .pill-n, .dish-chip .pill-n { font-size:.69rem; opacity:.72; font-variant-numeric:tabular-nums; font-weight:700; }
+  #filters button.on .pill-n, .mfs-toggles button.on .pill-n, .dish-chip.on .pill-n { opacity:.86; }
+  #filters button.zero:not(.on), .mfs-toggles button.zero:not(.on), .dish-chip.zero:not(.on) { opacity:.46; }
   .reset-quick { border-color:transparent !important; color:var(--vermilion) !important; background:var(--vermilion-soft) !important; font-weight:700 !important; }
+
+  /* Active Filter Summary Chips */
+  .active-filters { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+  .active-filters[hidden] { display:none; }
+  .af-chip { font:inherit; font-size:.72rem; font-weight:700; padding:4px 9px; border:1px solid rgba(198,67,43,.22); border-radius:999px; background:var(--vermilion-soft); color:var(--vermilion); cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; flex-shrink:0; transition:background .15s, color .15s; }
+  .af-chip:hover { background:#f5ddd4; }
+  .af-chip .af-x { font-size:.82rem; line-height:1; opacity:.75; }
+  .af-reset { font:inherit; font-size:.72rem; font-weight:700; padding:4px 8px; border:0; border-radius:999px; background:transparent; color:var(--ink-3); cursor:pointer; white-space:nowrap; flex-shrink:0; }
+  .af-reset:hover { color:var(--vermilion); background:var(--vermilion-soft); }
 
   /* Collapsible Filter Drawer */
   .filter-drawer { background:var(--bg); border-radius:14px; padding:11px 12px; display:flex; flex-direction:column; gap:10px; border:1px solid var(--line); }
   .filter-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .filter-grid label { display:flex; flex-direction:column; gap:4px; font-size:.68rem; font-weight:700; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em; }
   .filter-grid label.filter-full { grid-column:1 / -1; }
-  .filter-drawer select { font:inherit; font-size:.82rem; font-weight:600; padding:7px 10px; border:1px solid var(--line-strong); border-radius:10px; background:var(--surface); color:var(--ink); width:100%; cursor:pointer; }
-  .filter-drawer select.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
-  .filter-drawer-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .filter-drawer select, #map-filter-sheet select { font:inherit; font-size:.82rem; font-weight:600; padding:7px 10px; border:1px solid var(--line-strong); border-radius:10px; background:var(--surface); color:var(--ink); width:100%; cursor:pointer; }
+  .filter-drawer select.active, #map-filter-sheet select.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .dish-section { display:flex; flex-direction:column; gap:6px; padding-top:2px; border-top:1px solid var(--line); }
+  .dish-section[hidden] { display:none; }
+  .dish-label { font-size:.68rem; font-weight:700; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em; display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:4px; }
+  .dish-label span:last-child { font-weight:600; text-transform:none; letter-spacing:0; color:var(--vermilion); }
+  .dish-chips { display:flex; flex-wrap:wrap; gap:5px; }
+  .dish-chip { font:inherit; font-size:.73rem; font-weight:600; padding:5px 9px; border:1px solid var(--line-strong); border-radius:999px; background:var(--surface); color:var(--ink-2); cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; transition:background .15s, border-color .15s, color .15s, opacity .15s; }
+  .dish-chip:hover { background:var(--surface-soft); color:var(--ink); }
+  .dish-chip.on { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
+  .filter-drawer-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding-top:2px; border-top:1px solid var(--line); }
   .filter-drawer-row .spacer { flex:1; }
   .drawer-reset { border:0 !important; background:transparent !important; color:var(--vermilion) !important; font-weight:700 !important; padding:5px 8px !important; }
   .drawer-reset:hover { background:var(--vermilion-soft) !important; }
@@ -177,6 +198,9 @@
   .tag.award.hyaku { background:var(--surface-soft); color:var(--ink-2); }
   .tag.donburi { background:var(--tag-donburi-soft); color:var(--tag-donburi); box-shadow:inset 0 0 0 1px rgba(140,61,30,.18); }
   .tag.uni { background:var(--tag-uni-soft); color:var(--tag-uni); box-shadow:inset 0 0 0 1px rgba(180,83,9,.22); }
+  button.tag-btn { font:inherit; font-size:.68rem; font-weight:700; border:0; cursor:pointer; transition:transform .1s, filter .15s; }
+  button.tag-btn:hover { filter:brightness(.94); }
+  button.tag-btn:active { transform:scale(.95); }
 
   /* Editorial Detail View */
   #detail { padding:0 18px 28px; background:var(--surface); }
@@ -419,6 +443,7 @@
   .day-summary-btn span { font-size:.79rem; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
   .empty { padding:24px 18px; color:var(--ink-2); font-size:.9rem; display:flex; flex-direction:column; gap:12px; align-items:flex-start; }
+  .empty-acts { display:flex; flex-wrap:wrap; gap:8px; }
   .tools { padding:14px 16px; display:flex; flex-wrap:wrap; gap:8px; }
   .tools button { font:inherit; font-size:.8rem; font-weight:600; padding:8px 13px; border:1px solid var(--line-strong); background:var(--surface); border-radius:11px; cursor:pointer; color:var(--ink); display:inline-flex; align-items:center; gap:6px; }
   .tools button svg { width:14px; height:14px; flex-shrink:0; }
@@ -486,7 +511,20 @@
     .map-chip.on { background:var(--ink); color:#fffdf9; border-color:var(--ink); }
     .map-open-pill { pointer-events:auto; font:inherit; font-size:.76rem; font-weight:700; padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink-2); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; white-space:nowrap; flex-shrink:0; }
     .map-open-pill.on { background:var(--accent); color:#fffdf9; border-color:var(--accent); }
+    .map-filter-btn { pointer-events:auto; font:inherit; height:33px; padding:0 10px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; flex-shrink:0; }
+    .map-filter-btn svg { width:15px; height:15px; flex-shrink:0; }
+    .map-filter-btn.has-active, .map-filter-btn.open { background:var(--vermilion-soft); border-color:rgba(198,67,43,.28); color:var(--vermilion); }
     #map-filter-pill { display:inline-flex; align-items:center; gap:5px; position:absolute; top:calc(56px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:640; max-width:calc(100vw - 118px); font:inherit; font-size:.75rem; font-weight:700; font-variant-numeric:tabular-nums; padding:6px 12px; border:1px solid rgba(198,67,43,.24); border-radius:999px; background:rgba(255,253,249,.95); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--vermilion); box-shadow:0 3px 12px rgba(26,25,23,.14); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    /* Mobile Map Live Filter Sheet */
+    #map-filter-sheet { display:flex; flex-direction:column; gap:10px; position:absolute; left:10px; right:10px; bottom:12px; z-index:720; max-height:74%; overflow:auto; -webkit-overflow-scrolling:touch; background:var(--surface); border-radius:18px; padding:13px 14px 14px; border:1px solid var(--line); box-shadow:0 14px 38px rgba(26,25,23,.24); }
+    .mfs-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .mfs-title { font-family:var(--font-serif); font-size:1.05rem; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; }
+    .mfs-count { font-family:var(--font-sans); font-size:.73rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink-2); background:var(--surface-soft); padding:2px 8px; border-radius:999px; }
+    .mfs-head-acts { display:flex; align-items:center; gap:6px; }
+    .mfs-toggles { display:flex; flex-wrap:wrap; gap:6px; }
+    .mfs-toggles button { padding:7px 11px; font-size:.79rem; }
+    .mfs-apply { width:100%; justify-content:center; padding:10px 14px; font-size:.86rem; }
 
     /* Apple Maps / Airbnb Bottom Pin Preview Card on Mobile Map */
     #map-card { display:block; position:absolute; left:12px; right:12px; bottom:14px; z-index:700; background:var(--surface); border-radius:18px; padding:14px 15px; border:1px solid var(--line); box-shadow:0 12px 34px rgba(26,25,23,.22); }
@@ -508,11 +546,12 @@
     #elenco-controls { margin-top:0; gap:8px; }
     #search { font-size:16px; padding:8px 2px; }
     .filter-trigger { height:36px; padding:0 11px; }
-    #chips, #filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:2px; padding-right:26px; -webkit-mask-image:linear-gradient(to right, #000 92%, transparent 100%); mask-image:linear-gradient(to right, #000 92%, transparent 100%); }
-    #chips::-webkit-scrollbar, #filters::-webkit-scrollbar { display:none; }
+    #chips, #filters, #active-filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:2px; padding-right:26px; -webkit-mask-image:linear-gradient(to right, #000 92%, transparent 100%); mask-image:linear-gradient(to right, #000 92%, transparent 100%); }
+    #chips::-webkit-scrollbar, #filters::-webkit-scrollbar, #active-filters::-webkit-scrollbar { display:none; }
     #chips button { padding:7px 13px; font-size:.82rem; }
     #filters button { padding:7px 12px; font-size:.8rem; }
-    .filter-drawer select, #place-note, .item textarea, .ev-form input, .ev-form select, .ev-form textarea, .todo-add-form input, .note-area { font-size:16px; }
+    .filter-drawer { max-height:56dvh; overflow:auto; -webkit-overflow-scrolling:touch; }
+    .filter-drawer select, #map-filter-sheet select, #place-note, .item textarea, .ev-form input, .ev-form select, .ev-form textarea, .todo-add-form input, .note-area { font-size:16px; }
     .filter-drawer-row button { padding:8px 12px; font-size:.82rem; }
     .list-meta { display:block; padding:8px 16px 3px; }
     #list .row-main { padding:13px 4px 13px 15px; gap:11px; }
@@ -554,9 +593,67 @@
     <div id="map-overlay-top">
       <div class="map-chips-scroll" id="map-chips"></div>
       <button type="button" id="map-open-toggle" class="map-open-pill" title="Mostra solo aperti">Aperti</button>
+      <button type="button" id="map-filter-btn" class="map-filter-btn" aria-expanded="false" aria-controls="map-filter-sheet" title="Filtri mappa" aria-label="Filtri mappa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg><span id="map-filter-badge" class="f-badge" hidden></span>
+      </button>
     </div>
     <button type="button" id="map-filter-pill" hidden title="Azzera filtri attivi"></button>
     <div id="map-card" hidden></div>
+    <div id="map-filter-sheet" hidden role="dialog" aria-label="Filtri mappa">
+      <div class="mfs-head">
+        <div class="mfs-title">Filtri mappa <span id="mfs-count" class="mfs-count"></span></div>
+        <div class="mfs-head-acts">
+          <button type="button" id="mfs-reset" class="drawer-reset">Azzera</button>
+          <button type="button" id="mfs-close" class="mc-close" aria-label="Chiudi filtri mappa">×</button>
+        </div>
+      </div>
+      <div class="mfs-toggles">
+        <button type="button" data-f="open" title="Nascondi i posti chiusi">Solo aperti</button>
+        <button type="button" data-f="walkin" title="Solo posti senza prenotazione obbligatoria">Walk-in</button>
+        <button type="button" data-f="donburi" title="Posti con donburi">Donburi</button>
+        <button type="button" data-f="uni" title="Posti con riccio di mare fresco">Uni</button>
+        <button type="button" data-f="award" title="Posti premiati (Michelin, Bib Gourmand, Hyakumeiten)">★ Premiati</button>
+        <button type="button" data-f="star" title="Solo preferiti">★ Preferiti</button>
+        <button type="button" data-f="card" title="Accetta carte">Accetta carte</button>
+        <button type="button" data-f="nochain" title="Nascondi le catene">No catene</button>
+        <button type="button" data-f="todo" title="Solo da provare">Da provare</button>
+      </div>
+      <div class="filter-grid">
+        <label>Giorno<select id="map-day-select" aria-label="Giorno mappa"></select></label>
+        <label>Pasto
+          <select id="map-meal-select" aria-label="Pasto mappa">
+            <option value="">Ogni fascia</option>
+            <option value="breakfast">Colazione / Mattina (&lt; 10:00)</option>
+            <option value="lunch">Pranzo</option>
+            <option value="dinner">Cena</option>
+            <option value="late">Tarda sera (≥ 22:00)</option>
+          </select>
+        </label>
+        <label>Spesa
+          <select id="map-price-select" aria-label="Spesa mappa">
+            <option value="">Ogni spesa</option>
+            <option value="1">¥ · fino a ¥2.000</option>
+            <option value="2">¥¥ · ¥2.000–5.000</option>
+            <option value="3">¥¥¥ · oltre ¥5.000</option>
+          </select>
+        </label>
+        <label>Cucina<select id="map-cat-select" aria-label="Cucina mappa"></select></label>
+        <label class="filter-full">Prenotazione
+          <select id="map-res-select" aria-label="Prenotazione mappa">
+            <option value="">Tutte</option>
+            <option value="booked">Prenotato</option>
+            <option value="required">Obbligatoria</option>
+            <option value="available">Prenotabile</option>
+            <option value="walkin">Solo walk-in</option>
+          </select>
+        </label>
+      </div>
+      <div class="dish-section" id="map-dish-section">
+        <div class="dish-label"><span>Piatto / Specialità</span><span id="map-dish-hint"></span></div>
+        <div class="dish-chips" id="map-dish-chips"></div>
+      </div>
+      <button type="button" id="mfs-apply" class="btn-sm primary mfs-apply">Mostra risultati</button>
+    </div>
   </div>
   <aside id="sheet">
     <header id="app-header">
@@ -571,7 +668,7 @@
       <div id="elenco-controls">
         <div class="search-pill">
           <span class="search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
-          <input id="search" type="search" placeholder="Cerca ramen, sushi, Namba..." autocomplete="off">
+          <input id="search" type="search" placeholder="Cerca ramen, donburi, uni..." autocomplete="off">
           <button type="button" id="search-clear" title="Cancella ricerca" aria-label="Cancella ricerca" hidden>×</button>
           <span class="search-sep" aria-hidden="true"></span>
           <button type="button" id="btn-more-filters" class="filter-trigger" aria-expanded="false" aria-controls="more-filters" title="Filtri avanzati" aria-label="Filtri avanzati">
@@ -588,14 +685,17 @@
           <button type="button" data-f="star" title="Mostra solo i preferiti">★ Preferiti</button>
           <button type="button" id="btn-reset-quick" class="reset-quick" hidden>× Azzera</button>
         </div>
+        <div id="active-filters" class="active-filters" hidden></div>
         <div id="more-filters" class="filter-drawer" hidden>
           <div class="filter-grid">
             <label>Giorno<select id="day-select" aria-label="Giorno per controllo chiusura"></select></label>
             <label>Pasto
-              <select id="meal-select" aria-label="Filtra per pranzo o cena">
-                <option value="">Pranzo &amp; Cena</option>
+              <select id="meal-select" aria-label="Filtra per fascia oraria">
+                <option value="">Ogni fascia</option>
+                <option value="breakfast">Colazione / Mattina (&lt; 10:00)</option>
                 <option value="lunch">Pranzo</option>
                 <option value="dinner">Cena</option>
+                <option value="late">Tarda sera (≥ 22:00)</option>
               </select>
             </label>
             <label>Spesa
@@ -620,11 +720,17 @@
               <select id="sort-select" aria-label="Ordina risultati">
                 <option value="">Predefinito</option>
                 <option value="tabelog">Tabelog ★ (più alto)</option>
+                <option value="price-asc">Prezzo (dal più economico)</option>
                 <option value="hotel">Vicino all'alloggio</option>
               </select>
             </label>
           </div>
+          <div class="dish-section" id="dish-section">
+            <div class="dish-label"><span>Piatto / Specialità</span><span id="dish-hint"></span></div>
+            <div class="dish-chips" id="dish-chips"></div>
+          </div>
           <div class="filter-drawer-row">
+            <button type="button" data-f="award" title="Solo posti premiati (Michelin, Bib Gourmand, Tabelog Hyakumeiten)">★ Premiati</button>
             <button type="button" data-f="nochain" title="Nascondi le catene">No catene</button>
             <button type="button" data-f="todo" title="Mostra solo i posti non ancora provati">Da provare</button>
             <button type="button" data-f="card" title="Nascondi i posti solo contanti">Accetta carte</button>
@@ -1224,6 +1330,30 @@ const PLACE_TAGS = {
   "Katsudon-ya Zuicho": ["donburi"],
   "Kitsuneya": ["donburi"]
 };
+
+// Specialità / piatti multi-selezionabili nei filtri (OR tra i piatti selezionati, con conteggi live per città)
+const DISH_SPECS = [
+  { id: 'ramen',       label: 'Ramen',          match: r => /ramen|tantanmen|chuka soba|tsukemen/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'soba',        label: 'Soba',           match: r => /\bsoba\b/i.test(r.nome + ' ' + r.cosa) && !/yakisoba|chuka soba|agesoba/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'udon',        label: 'Udon',           match: r => /\budon\b/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'sushi',       label: 'Sushi',          match: r => /sushi|zushi|omakase|nigiri/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'kaisendon',   label: 'Kaisendon',      match: r => /kaisen|zeitaku-don|miko-don|shirasu-don|uni-don|uni tabekurabe|kobore uni/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'tendon',      label: 'Tendon',         match: r => /\btendon\b/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'oyakodon',    label: 'Oyakodon',       match: r => /\boyakodon\b/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'katsudon',    label: 'Katsudon',       match: r => /\bkatsudon\b/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'oden',        label: 'Oden',           match: r => /\boden\b/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'takoyaki',    label: 'Takoyaki',       match: r => /takoyaki|akashiyaki/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'okonomiyaki', label: 'Okonomiyaki',    match: r => /okonomiyaki|negiyaki/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'kushikatsu',  label: 'Kushikatsu',     match: r => /kushikatsu/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'yakitori',    label: 'Yakitori',       match: r => /yakitori|kushiyaki|motsuyaki/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'gyoza',       label: 'Gyoza',          match: r => /\bgyoza\b/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'tonkatsu',    label: 'Tonkatsu',       match: r => /\btonkatsu\b/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'sukiyaki',    label: 'Sukiyaki/Shabu', match: r => /sukiyaki|shabu/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'unagi',       label: 'Unagi',          match: r => /unagi|unaju/i.test(r.nome + ' ' + r.cosa) },
+  { id: 'matcha',      label: 'Matcha/Dolci',   match: r => r.cat === 'sweet' }
+];
+const DISH_SPEC_MAP = Object.fromEntries(DISH_SPECS.map(d => [d.id, d]));
+
 const GIORNI_SHORT = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
 const GIORNI_FULL = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 
@@ -1291,20 +1421,44 @@ function tokyoNow() {
     iso: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
   };
 }
-function openHoursStatus(r, t) {
+function parseIsoDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return null;
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  const dow = new Date(year, month - 1, day).getDay();
+  return { year, month, day, dow, iso };
+}
+function tripCityForDate(iso) {
+  const leaving = HOTELS.find(h => h.to === iso);
+  const arriving = HOTELS.find(h => h.from === iso);
+  if (iso === '2026-12-04') return 'Osaka / Kobe';
+  if (leaving && arriving && leaving.citta !== arriving.citta) return leaving.citta + ' → ' + arriving.citta;
+  if (arriving) return arriving.citta;
+  const stay = HOTELS.find(h => h.from && h.to && iso >= h.from && (iso < h.to || (iso === '2026-12-30' && h.to === '2026-12-30')));
+  return stay ? stay.citta : '';
+}
+function formatDayChoiceLabel(choice, compact = false) {
+  if (choice === 'oggi') return compact ? 'Oggi' : 'Oggi';
+  const p = parseIsoDate(choice);
+  if (p) {
+    const dShort = GIORNI_SHORT[p.dow];
+    return compact ? `${p.day}/${p.month}` : `${dShort} ${p.day}/${p.month}`;
+  }
+  return GIORNI_SHORT[Number(choice)] || '';
+}
+function parseDayIntervals(r, dow) {
   const raw = (r.orari || '').trim();
-  if (!raw) return { known: false };
+  if (!raw) return { intervals: [], dalleMin: null };
   const toMin = (h, m) => Number(h) * 60 + Number(m);
-  const fmtMin = mins => `${String(Math.floor(((mins % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((mins % 60) + 60) % 60).padStart(2, '0')}`;
   let seg = raw;
   if (raw.includes('·')) {
     const segs = raw.split('·').map(s => s.trim());
-    const isWknd = t.dow === 0 || t.dow === 6;
-    const isSun = t.dow === 0;
+    const isWknd = dow === 0 || dow === 6;
+    const isSun = dow === 0;
     const picked = segs.find(s => {
       const l = s.toLowerCase();
       if (/sab[–\-]dom/.test(l)) return isWknd;
-      if (/^sab\b/.test(l)) return t.dow === 6;
+      if (/^sab\b/.test(l)) return dow === 6;
       if (/(?:lun[–\-]ven|mar,\s*gio[–\-]ven)/.test(l)) return !isWknd;
       if (/dom/.test(l) && !/mar[–\-]sab/.test(l)) return isSun;
       if (/mar[–\-]sab/.test(l)) return !isSun;
@@ -1331,17 +1485,15 @@ function openHoursStatus(r, t) {
       intervals.splice(0, 1, [s, ps], [pe, e]);
     }
   }
-  if (wkEndM && (t.dow === 0 || t.dow === 6) && intervals.length) {
+  if (wkEndM && (dow === 0 || dow === 6) && intervals.length) {
     const cap = toMin(wkEndM[1], wkEndM[2]);
     const last = intervals[intervals.length - 1];
     if (cap > last[0] && cap < last[1]) last[1] = cap;
   }
+  let dalleMin = null;
   if (!intervals.length) {
     const dalleM = clean.match(/dalle\s+(\d{1,2}):(\d{2})/i);
-    if (dalleM) {
-      const s = toMin(dalleM[1], dalleM[2]);
-      return t.mins < s ? { known: true, open: false, nextOpen: fmtMin(s) } : { known: true, open: true };
-    }
+    if (dalleM) dalleMin = toMin(dalleM[1], dalleM[2]);
     const turniM = clean.match(/turni\s+(\d{1,2}):(\d{2})\s+e\s+(\d{1,2}):(\d{2})/i);
     if (turniM) {
       intervals.push([toMin(turniM[1], turniM[2]), toMin(turniM[3], turniM[4]) + 120]);
@@ -1349,6 +1501,14 @@ function openHoursStatus(r, t) {
       const tramM = clean.match(/(\d{1,2}):(\d{2})\s*[–\-]\s*tramonto/i);
       if (tramM) intervals.push([toMin(tramM[1], tramM[2]), 17 * 60]);
     }
+  }
+  return { intervals, dalleMin };
+}
+function openHoursStatus(r, t) {
+  const { intervals, dalleMin } = parseDayIntervals(r, t.dow);
+  const fmtMin = mins => `${String(Math.floor(((mins % 1440) + 1440) % 1440 / 60)).padStart(2, '0')}:${String(((mins % 60) + 60) % 60).padStart(2, '0')}`;
+  if (!intervals.length && dalleMin !== null) {
+    return t.mins < dalleMin ? { known: true, open: false, nextOpen: fmtMin(dalleMin) } : { known: true, open: true };
   }
   if (!intervals.length) return { known: false };
   const now = t.mins;
@@ -1358,29 +1518,38 @@ function openHoursStatus(r, t) {
   return { known: true, open: false, nextOpen: nextStarts.length ? fmtMin(nextStarts[0]) : '' };
 }
 function activeDow() {
-  return dayChoice === 'oggi' ? tokyoNow().dow : Number(dayChoice);
+  if (dayChoice === 'oggi') return tokyoNow().dow;
+  const p = parseIsoDate(dayChoice);
+  return p ? p.dow : Number(dayChoice);
 }
 function mealAvailability(r, dow) {
-  const rule = MEAL_RULES[baseName(r.nome)];
-  if (rule === 'lunch') return { lunch: true, dinner: false };
-  if (rule === 'dinner') return { lunch: false, dinner: true };
-  if (rule === 'wknd-lunch') return { lunch: dow === 0 || dow === 6, dinner: true };
-  if (rule === 'sun-lunch') return { lunch: true, dinner: dow !== 0 };
-  const txt = ((r.orari || '') + ' ' + (r.prenotazione || '')).toLowerCase();
-  if (/solo pranzo/.test(txt)) return { lunch: true, dinner: false };
-  if (/solo cena/.test(txt)) return { lunch: false, dinner: true };
-  return { lunch: true, dinner: true };
+  const key = baseName(r.nome);
+  const rule = MEAL_RULES[key];
+  let lunch = true, dinner = true;
+  if (rule === 'lunch') { lunch = true; dinner = false; }
+  else if (rule === 'dinner') { lunch = false; dinner = true; }
+  else if (rule === 'wknd-lunch') { lunch = dow === 0 || dow === 6; dinner = true; }
+  else if (rule === 'sun-lunch') { lunch = true; dinner = dow !== 0; }
+  else {
+    const txt = ((r.orari || '') + ' ' + (r.prenotazione || '')).toLowerCase();
+    if (/solo pranzo/.test(txt)) { lunch = true; dinner = false; }
+    else if (/solo cena/.test(txt)) { lunch = false; dinner = true; }
+  }
+  const { intervals } = parseDayIntervals(r, dow);
+  const breakfast = intervals.some(([s]) => s < 600) || /fila mattutina/i.test(r.prenotazione || '');
+  const late = intervals.some(([, e]) => e >= 1350);
+  return { breakfast, lunch, dinner, late };
 }
-function budgetTiers(r, meal) {
+function extractPrices(r, meal) {
   const raw = r.spesa || '';
-  if (!raw || /inclusa nel soggiorno/i.test(raw)) return new Set();
-  if (/variabile/i.test(raw)) return new Set([1]);
+  if (!raw || /inclusa nel soggiorno/i.test(raw)) return [];
+  if (/variabile/i.test(raw)) return [500];
   const cleaned = raw.replace(/\([^)]*\)/g, '').replace(/Lemon sour[^·]+·\s*/i, '');
   let segs = cleaned.split('·').map(s => s.trim()).filter(Boolean);
   const hasPranzo = segs.some(s => /pranzo/i.test(s));
-  if (meal === 'lunch' && hasPranzo) {
+  if ((meal === 'lunch' || meal === 'breakfast') && hasPranzo) {
     segs = segs.filter(s => /pranzo/i.test(s));
-  } else if (meal === 'dinner' && hasPranzo) {
+  } else if ((meal === 'dinner' || meal === 'late') && hasPranzo) {
     const nonPranzo = segs.filter(s => !/pranzo/i.test(s));
     if (nonPranzo.length) segs = nonPranzo;
   }
@@ -1396,6 +1565,10 @@ function budgetTiers(r, meal) {
       if (v2 > 0) nums.push(v2);
     }
   }
+  return nums;
+}
+function budgetTiers(r, meal) {
+  const nums = extractPrices(r, meal);
   if (!nums.length) return new Set();
   const lo = Math.min(...nums), hi = Math.max(...nums);
   const tiers = new Set();
@@ -1404,29 +1577,37 @@ function budgetTiers(r, meal) {
   if (hi > 5000) tiers.add(3);
   return tiers;
 }
+function minPriceYen(r, meal) {
+  if (/inclusa nel soggiorno|variabile/i.test(r.spesa || '')) return Infinity;
+  const nums = extractPrices(r, meal);
+  return nums.length ? Math.min(...nums) : Infinity;
+}
 function orariTxt(r) {
   const days = CLOSED_DAYS[baseName(r.nome)] || [];
   const cl = days.length ? 'Chiuso ' + days.map(d => GIORNI_SHORT[d]).join(' e ') : '';
   return [r.orari, cl].filter(Boolean).join(' · ');
 }
+function dateClosureReason(key, year, month, dom, dow) {
+  const days = CLOSED_DAYS[key] || [];
+  const nth = Math.ceil(dom / 7);
+  const isToyosuSpecialOpen = (key === 'Nakaya' || key === 'Kaisendon Oedo') && year === 2026 && month === 12 && (dom === 27 || dom === 30);
+  if (days.includes(dow) && !isToyosuSpecialOpen) return GIORNI_FULL[dow];
+  if (key === 'Menya Shichisai' && dow === 2 && nth === 3) return '3° martedì del mese';
+  if (key === 'Yaekatsu' && dow === 3 && nth === 3) return '3° mercoledì del mese';
+  if (key === 'Dotonbori Imai Main Shop' && dow === 2 && nth === 4 && month !== 12) return '4° martedì del mese';
+  if (key === 'Aizuya Namba Walk' && dow === 3 && nth === 3 && month % 2 === 1) return '3° mercoledì (mesi dispari)';
+  if (key === 'Yudofu Sagano' && ((month === 12 && dom >= 30) || (month === 1 && dom === 1))) return '30/12–1/1';
+  if ((key === 'Nakaya' || key === 'Kaisendon Oedo' || key === 'UNIHOLIC') && ((month === 12 && dom >= 31) || (month === 1 && dom <= 4))) return '31/12–4/1';
+  if (key === 'Nishijin Toriiwaro' && ((month === 12 && dom >= 28) || (month === 1 && dom <= 10))) return '28/12–10/1';
+  if (key === 'Kato Gyuniku-ten × Ogawa no Uni' && month === 1 && dom === 1) return '1/1';
+  if (key === 'Kaneko Hannosuke Nihonbashi Honten' && year === 2026 && ((month === 11 && dom >= 17) || (month === 12 && dom <= 7))) return 'chiuso per lavori fino al 7/12';
+  return '';
+}
 function closedInfo(r, choice) {
   const key = baseName(r.nome);
-  const days = CLOSED_DAYS[key] || [];
   if (choice === 'oggi') {
     const t = tokyoNow();
-    const year = t.year, dow = t.dow, dom = t.day, month = t.month, nth = Math.ceil(dom / 7);
-    const isToyosuSpecialOpen = (key === 'Nakaya' || key === 'Kaisendon Oedo') && year === 2026 && month === 12 && (dom === 27 || dom === 30);
-    let reason = '';
-    if (days.includes(dow) && !isToyosuSpecialOpen) reason = GIORNI_FULL[dow];
-    else if (key === 'Menya Shichisai' && dow === 2 && nth === 3) reason = '3° martedì del mese';
-    else if (key === 'Yaekatsu' && dow === 3 && nth === 3) reason = '3° mercoledì del mese';
-    else if (key === 'Dotonbori Imai Main Shop' && dow === 2 && nth === 4 && month !== 12) reason = '4° martedì del mese';
-    else if (key === 'Aizuya Namba Walk' && dow === 3 && nth === 3 && month % 2 === 1) reason = '3° mercoledì (mesi dispari)';
-    else if (key === 'Yudofu Sagano' && ((month === 12 && dom >= 30) || (month === 1 && dom === 1))) reason = '30/12–1/1';
-    else if ((key === 'Nakaya' || key === 'Kaisendon Oedo' || key === 'UNIHOLIC') && ((month === 12 && dom >= 31) || (month === 1 && dom <= 4))) reason = '31/12–4/1';
-    else if (key === 'Nishijin Toriiwaro' && ((month === 12 && dom >= 28) || (month === 1 && dom <= 10))) reason = '28/12–10/1';
-    else if (key === 'Kato Gyuniku-ten × Ogawa no Uni' && month === 1 && dom === 1) reason = '1/1';
-    else if (key === 'Kaneko Hannosuke Nihonbashi Honten' && year === 2026 && ((month === 11 && dom >= 17) || (month === 12 && dom <= 7))) reason = 'chiuso per lavori fino al 7/12';
+    const reason = dateClosureReason(key, t.year, t.month, t.day, t.dow);
     if (reason) return { closed: true, closedAllDay: true, closedNow: false, badge: 'Chiuso oggi', detail: 'Attenzione: risulta chiuso oggi in Giappone (' + reason + ')' };
     const hrs = openHoursStatus(r, t);
     if (hrs.known && !hrs.open) {
@@ -1436,7 +1617,15 @@ function closedInfo(r, choice) {
     }
     return { closed: false, closedAllDay: false, closedNow: false, badge: '', detail: '' };
   }
+  const iso = parseIsoDate(choice);
+  if (iso) {
+    const reason = dateClosureReason(key, iso.year, iso.month, iso.day, iso.dow);
+    if (!reason) return { closed: false, closedAllDay: false, closedNow: false, badge: '', detail: '' };
+    const dayLbl = `${GIORNI_SHORT[iso.dow]} ${iso.day}/${iso.month}`;
+    return { closed: true, closedAllDay: true, closedNow: false, badge: 'Chiuso ' + dayLbl, detail: 'Attenzione: risulta chiuso ' + dayLbl + ' (' + reason + ')' };
+  }
   const dow = Number(choice);
+  const days = CLOSED_DAYS[key] || [];
   if (!days.includes(dow)) return { closed: false, closedAllDay: false, closedNow: false, badge: '', detail: '' };
   return { closed: true, closedAllDay: true, closedNow: false, badge: 'Chiuso ' + GIORNI_SHORT[dow], detail: 'Attenzione: risulta chiuso di ' + GIORNI_FULL[dow] };
 }
@@ -1756,13 +1945,26 @@ let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", cat
 let userPos = null, userMarker = null, userCircle = null, locateBtnEl = null;
 let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false, eventPinMarker = null, selectedHotel = null;
 let calYear = 2026, calMonth = 11, agendaSelectedDate = "", agendaTab = "programma", editingEvent = null;
-const filters = { near: false, walkin: false, open: false, donburi: false, uni: false, nochain: false, star: false, todo: false, card: false };
+const filters = { near: false, walkin: false, open: false, donburi: false, uni: false, award: false, nochain: false, star: false, todo: false, card: false };
+const selectedDishes = new Set();
 const savedScroll = { elenco: 0, agenda: 0, alloggi: 0 };
 const isTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const isMobileLayout = () => window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
 
+function setMapFilterSheetOpen(open) {
+  const sheet = $('map-filter-sheet'), btn = $('map-filter-btn');
+  if (!sheet || !btn) return;
+  if (open) {
+    hideMapCard();
+    if (legendPanelEl && !legendPanelEl.hidden) setLegendOpen(false);
+  }
+  sheet.hidden = !open;
+  btn.classList.toggle('open', open);
+  btn.setAttribute('aria-expanded', String(open));
+}
 function setLegendOpen(open) {
   if (!legendPanelEl || !legendBtnEl) return;
+  if (open) setMapFilterSheetOpen(false);
   legendPanelEl.hidden = !open;
   legendBtnEl.classList.toggle('active', open);
   legendBtnEl.setAttribute('aria-expanded', String(open));
@@ -1816,6 +2018,7 @@ function enterMobileMap(onReady) {
 function showMapCardPlace(i) {
   const r = RISTORANTI[i];
   if (!r) return;
+  setMapFilterSheetOpen(false);
   const card = $('map-card');
   const stay = stayMap.get(baseName(r.nome));
   const phone = extractPhone(r);
@@ -1865,6 +2068,7 @@ function showMapCardPlace(i) {
 }
 function showMapCardHotel(h) {
   if (!h) return;
+  setMapFilterSheetOpen(false);
   clearEventPin();
   const card = $('map-card');
   const sub = [h.citta, h.zona, h.note].filter(Boolean).join(' · ');
@@ -2370,6 +2574,7 @@ if (hasMap) {
 
   map.on('click', e => {
     if (legendPanelEl && !legendPanelEl.hidden) setLegendOpen(false);
+    if ($('map-filter-sheet') && !$('map-filter-sheet').hidden) setMapFilterSheetOpen(false);
     if (!$('map-card').hidden) {
       hideMapCard();
       if (isMobileLayout()) setSelectedPin(-1);
@@ -2381,28 +2586,31 @@ if (hasMap) {
 } else {
   $('map-overlay-top').hidden = true;
   $('map-filter-pill').hidden = true;
+  if ($('map-filter-sheet')) $('map-filter-sheet').hidden = true;
   $('map').innerHTML = '<div class="offline"><strong>Mappa non disponibile offline</strong><span>Elenco, ricerca, filtri, indirizzi giapponesi, card tassista, alloggi, agenda e note funzionano comunque.</span></div>';
 }
 
 function matchesCity(r, c) {
   return c === "Tutte" || (c === "Prenotati" ? !!r.pr.length : r.citta === c);
 }
-function matchesAllFilters(r) {
-  if (!matchesCity(r, current)) return false;
-  if (catFilter && r.cat !== catFilter) return false;
-  if (resFilter && reservationTier(r) !== resFilter) return false;
-  if (mealFilter && !mealAvailability(r, activeDow())[mealFilter]) return false;
-  if (priceFilter && !budgetTiers(r, mealFilter).has(Number(priceFilter))) return false;
-  if (filters.walkin && !isWalkIn(r)) return false;
-  if (filters.donburi && !hasTag(r, 'donburi')) return false;
-  if (filters.uni && !hasTag(r, 'uni')) return false;
-  if (filters.nochain && isChain(r)) return false;
-  if (filters.card && isCashOnly(r)) return false;
-  if (filters.open && closedInfo(r, dayChoice).closed) return false;
+function matchesAllFilters(r, omit = {}) {
+  if (!omit.city && !matchesCity(r, current)) return false;
+  if (!omit.cat && catFilter && r.cat !== catFilter) return false;
+  if (!omit.res && resFilter && reservationTier(r) !== resFilter) return false;
+  if (!omit.meal && mealFilter && !mealAvailability(r, activeDow())[mealFilter]) return false;
+  if (!omit.price && priceFilter && !budgetTiers(r, mealFilter).has(Number(priceFilter))) return false;
+  if (!omit.dish && selectedDishes.size && ![...selectedDishes].some(id => DISH_SPEC_MAP[id] && DISH_SPEC_MAP[id].match(r))) return false;
+  if (!omit.walkin && filters.walkin && !isWalkIn(r)) return false;
+  if (!omit.donburi && filters.donburi && !hasTag(r, 'donburi')) return false;
+  if (!omit.uni && filters.uni && !hasTag(r, 'uni')) return false;
+  if (!omit.award && filters.award && !(r.premi && r.premi.length)) return false;
+  if (!omit.nochain && filters.nochain && isChain(r)) return false;
+  if (!omit.card && filters.card && isCashOnly(r)) return false;
+  if (!omit.open && filters.open && closedInfo(r, dayChoice).closed) return false;
   const st = getState(r);
-  if (filters.star && !st.star) return false;
-  if (filters.todo && st.done) return false;
-  if (searchQuery) {
+  if (!omit.star && filters.star && !st.star) return false;
+  if (!omit.todo && filters.todo && st.done) return false;
+  if (!omit.search && searchQuery) {
     const catLbl = (CATS[r.cat] && CATS[r.cat].label) || '';
     const tagTxt = getPlaceTags(r).map(t => t === 'uni' ? 'uni riccio di mare' : t).join(' ');
     const hay = norm(r.nome + ' ' + r.cosa + ' ' + r.zona + ' ' + r.citta + ' ' + r.info + ' ' + r.orari + ' ' + r.premi.join(' ') + ' ' + catLbl + ' ' + tagTxt + ' ' + getPlaceNote(r));
@@ -3207,11 +3415,21 @@ function badgesHtml(r, opts = {}) {
   }
   if (isCashOnly(r)) out.push(`<span class="tag cash">${ICONS.cash}Contanti</span>`);
   if (getPlaceNote(r).trim()) out.push(`<span class="tag note">${ICONS.note}Nota</span>`);
-  if (hasTag(r, 'donburi')) out.push('<span class="tag donburi">Donburi</span>');
-  if (hasTag(r, 'uni')) out.push('<span class="tag uni">Uni</span>');
+  if (hasTag(r, 'donburi')) {
+    out.push(opts.clickable
+      ? '<button type="button" class="tag donburi tag-btn" data-filter-tag="donburi" title="Filtra tutti i posti con donburi">Donburi</button>'
+      : '<span class="tag donburi">Donburi</span>');
+  }
+  if (hasTag(r, 'uni')) {
+    out.push(opts.clickable
+      ? '<button type="button" class="tag uni tag-btn" data-filter-tag="uni" title="Filtra tutti i posti con riccio di mare fresco">Uni</button>'
+      : '<span class="tag uni">Uni</span>');
+  }
   (r.premi || []).forEach(p => {
     const isHyaku = /hyakumeiten/i.test(p);
-    out.push(`<span class="tag award${isHyaku ? ' hyaku' : ''}">${esc(p)}</span>`);
+    out.push(opts.clickable
+      ? `<button type="button" class="tag award${isHyaku ? ' hyaku' : ''} tag-btn" data-filter-tag="award" title="Filtra tutti i posti premiati">${esc(p)}</button>`
+      : `<span class="tag award${isHyaku ? ' hyaku' : ''}">${esc(p)}</span>`);
   });
   if (/\[CHAIN\]$/i.test(r.nome)) out.push('<span class="tag chain">Catena</span>');
   return out.join('');
@@ -3321,20 +3539,48 @@ function syncMapOverlay() {
   const openToggle = $('map-open-toggle');
   if (openToggle) {
     openToggle.classList.toggle('on', filters.open);
-    openToggle.textContent = dayChoice === 'oggi' ? 'Aperti' : ('Aperti ' + GIORNI_SHORT[Number(dayChoice)]);
+    openToggle.textContent = dayChoice === 'oggi' ? 'Aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice, true));
     openToggle.setAttribute('aria-pressed', String(filters.open));
   }
+  const extraCount =
+    (searchQuery ? 1 : 0) +
+    (dayChoice !== 'oggi' ? 1 : 0) +
+    (catFilter ? 1 : 0) +
+    (resFilter ? 1 : 0) +
+    (mealFilter ? 1 : 0) +
+    (priceFilter ? 1 : 0) +
+    selectedDishes.size +
+    (filters.walkin ? 1 : 0) +
+    (filters.donburi ? 1 : 0) +
+    (filters.uni ? 1 : 0) +
+    (filters.award ? 1 : 0) +
+    (filters.star ? 1 : 0) +
+    (filters.nochain ? 1 : 0) +
+    (filters.todo ? 1 : 0) +
+    (filters.card ? 1 : 0);
+
+  let cityTotal = 0, matched = 0;
+  RISTORANTI.forEach(r => {
+    if (matchesCity(r, current)) {
+      cityTotal++;
+      if (matchesAllFilters(r)) matched++;
+    }
+  });
+
+  const mfBtn = $('map-filter-btn'), mfBadge = $('map-filter-badge');
+  if (mfBtn && mfBadge) {
+    mfBadge.textContent = String(extraCount);
+    mfBadge.hidden = extraCount === 0;
+    mfBtn.classList.toggle('has-active', extraCount > 0);
+  }
+  const mfsCount = $('mfs-count'), mfsApply = $('mfs-apply'), mfsReset = $('mfs-reset');
+  if (mfsCount) mfsCount.textContent = `${matched}/${cityTotal}`;
+  if (mfsApply) mfsApply.textContent = `Mostra ${matched} ${matched === 1 ? 'posto' : 'posti'} sulla mappa`;
+  if (mfsReset) mfsReset.hidden = (extraCount === 0 && !filters.open);
+
   const filterPill = $('map-filter-pill');
   if (filterPill) {
-    const hasExtra = Boolean(searchQuery || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || filters.walkin || filters.donburi || filters.uni || filters.star || filters.nochain || filters.todo || filters.card);
-    if (hasMap && hasExtra) {
-      let cityTotal = 0, matched = 0;
-      RISTORANTI.forEach(r => {
-        if (matchesCity(r, current)) {
-          cityTotal++;
-          if (matchesAllFilters(r)) matched++;
-        }
-      });
+    if (hasMap && extraCount > 0) {
       filterPill.textContent = `${matched}/${cityTotal} filtrati · Azzera ×`;
       filterPill.hidden = false;
     } else {
@@ -3423,6 +3669,7 @@ function setView(v) {
     return;
   }
   activeView = v;
+  setMapFilterSheetOpen(false);
   if (v !== 'agenda') editingEvent = null;
   closeDetail(true);
   document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -3453,6 +3700,7 @@ document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').f
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!$('taxi-modal').hidden) closeTaxiCard();
+  else if ($('map-filter-sheet') && !$('map-filter-sheet').hidden) setMapFilterSheetOpen(false);
   else if (legendPanelEl && !legendPanelEl.hidden) setLegendOpen(false);
   else if (!$('map-card').hidden) { hideMapCard(); if (isMobileLayout()) setSelectedPin(-1); }
   else if (!$('detail').hidden) closeDetail();
@@ -3501,8 +3749,21 @@ function show(i) {
       ? `<a class="tlog-hero search-only" href="${tabelogUrl(r)}" target="_blank" rel="noopener">Cerca su Tabelog ↗</a>`
       : '');
   const renderMetaStrip = () => {
-    const b = badgesHtml(r);
+    const b = badgesHtml(r, { clickable: true });
     return (tabelogChip || b) ? (tabelogChip + b) : '';
+  };
+  const bindDetailTagButtons = () => {
+    $('detail').querySelectorAll('button.tag-btn[data-filter-tag]').forEach(btn => {
+      btn.onclick = () => {
+        const f = btn.dataset.filterTag;
+        filters[f] = true;
+        if (activeView === 'agenda' || activeView === 'alloggi') activeView = 'elenco';
+        document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === activeView));
+        applyFilter(false);
+        const lbl = f === 'donburi' ? 'Donburi' : (f === 'uni' ? 'Uni' : '★ Premiati');
+        showToast('Filtro attivo: ' + lbl, 1800);
+      };
+    });
   };
   const metaStripHtml = renderMetaStrip();
   const onMapBtn = hasMap ? `<button type="button" class="btn-sm indigo" id="btn-on-map">${ICONS.locate} Su mappa</button>` : '';
@@ -3558,6 +3819,7 @@ function show(i) {
       <textarea id="place-note" placeholder="Appunti personali (es. piatto consigliato, codice prenotazione, orario preferito)..."></textarea>
     </div>`;
   updateDetailStates(i);
+  bindDetailTagButtons();
   $('detail').querySelector('.back').onclick = () => closeDetail();
   $('detail').querySelector('.state-btn.star').onclick = () => toggleState(i, 'star');
   $('detail').querySelector('.state-btn.done').onclick = () => toggleState(i, 'done');
@@ -3596,6 +3858,7 @@ function show(i) {
         $('detail').querySelector('.detail-hero').after(db);
       }
       db.innerHTML = curHtml;
+      bindDetailTagButtons();
     } else if (db) {
       db.remove();
     }
@@ -3610,6 +3873,184 @@ function show(i) {
   }
 }
 
+function syncToggleButtons() {
+  document.querySelectorAll('button[data-f]').forEach(b => {
+    const f = b.dataset.f;
+    if (f in filters) {
+      b.classList.toggle('on', !!filters[f]);
+      b.setAttribute('aria-pressed', String(!!filters[f]));
+    }
+  });
+}
+
+function syncSelectControls() {
+  const pairs = [
+    ['day-select', 'map-day-select', dayChoice, dayChoice !== 'oggi'],
+    ['meal-select', 'map-meal-select', mealFilter, !!mealFilter],
+    ['price-select', 'map-price-select', priceFilter, !!priceFilter],
+    ['cat-select', 'map-cat-select', catFilter, !!catFilter],
+    ['res-select', 'map-res-select', resFilter, !!resFilter]
+  ];
+  pairs.forEach(([id1, id2, val, act]) => {
+    [id1, id2].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      if (el.value !== val) el.value = val;
+      el.classList.toggle('active', act);
+    });
+  });
+  const sortEl = $('sort-select');
+  if (sortEl) {
+    if (sortEl.value !== sortMode) sortEl.value = sortMode;
+    sortEl.classList.toggle('active', !!sortMode);
+  }
+}
+
+function syncDynamicCounts() {
+  let donN = 0, uniN = 0, allCatN = 0;
+  const catCounts = {};
+  Object.keys(CATS).forEach(k => { catCounts[k] = 0; });
+  RISTORANTI.forEach(r => {
+    if (hasTag(r, 'donburi') && matchesAllFilters(r, { donburi: true })) donN++;
+    if (hasTag(r, 'uni') && matchesAllFilters(r, { uni: true })) uniN++;
+    if (matchesAllFilters(r, { cat: true })) {
+      allCatN++;
+      if (r.cat in catCounts) catCounts[r.cat]++;
+    }
+  });
+  document.querySelectorAll('button[data-f="donburi"]').forEach(b => {
+    b.innerHTML = `Donburi <span class="pill-n">${donN}</span>`;
+    b.classList.toggle('zero', donN === 0);
+  });
+  document.querySelectorAll('button[data-f="uni"]').forEach(b => {
+    b.innerHTML = `Uni <span class="pill-n">${uniN}</span>`;
+    b.classList.toggle('zero', uniN === 0);
+  });
+  ['cat-select', 'map-cat-select'].forEach(id => {
+    const sel = $(id);
+    if (!sel) return;
+    [...sel.options].forEach(o => {
+      if (!o.value) o.textContent = `Tutte (${allCatN})`;
+      else if (CATS[o.value]) o.textContent = `${CATS[o.value].label} (${catCounts[o.value] || 0})`;
+    });
+  });
+}
+
+function renderDishChips() {
+  const items = [];
+  DISH_SPECS.forEach(spec => {
+    let cityN = 0, liveN = 0;
+    RISTORANTI.forEach(r => {
+      if (!spec.match(r)) return;
+      if (matchesCity(r, current)) cityN++;
+      if (matchesAllFilters(r, { dish: true })) liveN++;
+    });
+    if (cityN > 0 || selectedDishes.has(spec.id)) {
+      items.push({ spec, liveN });
+    }
+  });
+  const hint = selectedDishes.size
+    ? `${selectedDishes.size} selezionat${selectedDishes.size === 1 ? 'o' : 'i'}`
+    : '';
+  [['dish-section', 'dish-chips', 'dish-hint'], ['map-dish-section', 'map-dish-chips', 'map-dish-hint']].forEach(([secId, boxId, hintId]) => {
+    const sec = $(secId), box = $(boxId), hEl = $(hintId);
+    if (!sec || !box) return;
+    sec.hidden = items.length === 0;
+    if (hEl) hEl.textContent = hint;
+    box.innerHTML = '';
+    items.forEach(({ spec, liveN }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isOn = selectedDishes.has(spec.id);
+      btn.className = 'dish-chip' + (isOn ? ' on' : '') + (liveN === 0 ? ' zero' : '');
+      btn.dataset.dish = spec.id;
+      btn.setAttribute('aria-pressed', String(isOn));
+      btn.innerHTML = `${esc(spec.label)} <span class="pill-n">${liveN}</span>`;
+      btn.onclick = () => {
+        if (selectedDishes.has(spec.id)) selectedDishes.delete(spec.id);
+        else selectedDishes.add(spec.id);
+        applyFilter(false);
+      };
+      box.appendChild(btn);
+    });
+  });
+}
+
+function renderActiveFilterChips(drawerCount) {
+  const box = $('active-filters');
+  if (!box) return;
+  const mealLabels = { breakfast: 'Colazione', lunch: 'Pranzo', dinner: 'Cena', late: 'Tarda sera' };
+  const priceLabels = { '1': '≤ ¥2.000', '2': '¥2.000–5.000', '3': '> ¥5.000' };
+  const resLabels = { booked: 'Prenotato', required: 'Obbligatoria', available: 'Prenotabile', walkin: 'Solo walk-in' };
+  const sortLabels = { tabelog: 'Ord: Tabelog ★', 'price-asc': 'Ord: Più economici', hotel: 'Ord: Alloggio' };
+  const chips = [];
+  if (searchQuery) {
+    chips.push({
+      label: `“${$('search').value.trim()}”`,
+      clear: () => { $('search').value = ''; searchQuery = ''; $('search-clear').hidden = true; }
+    });
+  }
+  if (dayChoice !== 'oggi') {
+    chips.push({ label: 'Giorno: ' + formatDayChoiceLabel(dayChoice), clear: () => { dayChoice = 'oggi'; } });
+  }
+  if (mealFilter) {
+    chips.push({ label: mealLabels[mealFilter] || mealFilter, clear: () => { mealFilter = ''; } });
+  }
+  if (priceFilter) {
+    chips.push({ label: priceLabels[priceFilter] || priceFilter, clear: () => { priceFilter = ''; } });
+  }
+  if (catFilter && CATS[catFilter]) {
+    chips.push({ label: CATS[catFilter].label, clear: () => { catFilter = ''; } });
+  }
+  if (resFilter) {
+    chips.push({ label: resLabels[resFilter] || resFilter, clear: () => { resFilter = ''; } });
+  }
+  if (sortMode) {
+    chips.push({ label: sortLabels[sortMode] || sortMode, clear: () => { sortMode = ''; } });
+  }
+  selectedDishes.forEach(id => {
+    const spec = DISH_SPEC_MAP[id];
+    if (spec) chips.push({ label: spec.label, clear: () => { selectedDishes.delete(id); } });
+  });
+  if (filters.open) {
+    const openLbl = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice));
+    chips.push({ label: openLbl, clear: () => { filters.open = false; } });
+  }
+  if (filters.walkin) chips.push({ label: 'Walk-in', clear: () => { filters.walkin = false; } });
+  if (filters.donburi) chips.push({ label: 'Donburi', clear: () => { filters.donburi = false; } });
+  if (filters.uni) chips.push({ label: 'Uni', clear: () => { filters.uni = false; } });
+  if (filters.award) chips.push({ label: '★ Premiati', clear: () => { filters.award = false; } });
+  if (filters.star) chips.push({ label: '★ Preferiti', clear: () => { filters.star = false; } });
+  if (filters.nochain) chips.push({ label: 'No catene', clear: () => { filters.nochain = false; } });
+  if (filters.todo) chips.push({ label: 'Da provare', clear: () => { filters.todo = false; } });
+  if (filters.card) chips.push({ label: 'Accetta carte', clear: () => { filters.card = false; } });
+  if (filters.near) chips.push({ label: 'Vicini', clear: () => { filters.near = false; } });
+
+  const showStrip = drawerCount > 0 || !!searchQuery || chips.length >= 2;
+  box.innerHTML = '';
+  if (!showStrip) {
+    box.hidden = true;
+    return false;
+  }
+  chips.forEach(c => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'af-chip';
+    btn.title = 'Rimuovi filtro: ' + c.label;
+    btn.innerHTML = `<span>${esc(c.label)}</span><span class="af-x" aria-hidden="true">×</span>`;
+    btn.onclick = () => { c.clear(); applyFilter(false); };
+    box.appendChild(btn);
+  });
+  const clr = document.createElement('button');
+  clr.type = 'button';
+  clr.className = 'af-reset';
+  clr.textContent = 'Azzera';
+  clr.onclick = () => resetFilters();
+  box.appendChild(clr);
+  box.hidden = false;
+  return true;
+}
+
 function syncFilterUI() {
   const drawerCount =
     (dayChoice !== 'oggi' ? 1 : 0) +
@@ -3618,6 +4059,8 @@ function syncFilterUI() {
     (catFilter ? 1 : 0) +
     (resFilter ? 1 : 0) +
     (sortMode ? 1 : 0) +
+    selectedDishes.size +
+    (filters.award ? 1 : 0) +
     (filters.nochain ? 1 : 0) +
     (filters.todo ? 1 : 0) +
     (filters.card ? 1 : 0);
@@ -3631,10 +4074,15 @@ function syncFilterUI() {
   moreBtn.setAttribute('aria-expanded', String(isOpen));
   const openBtn = $('btn-open');
   if (openBtn) {
-    openBtn.textContent = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + GIORNI_SHORT[Number(dayChoice)]);
+    openBtn.textContent = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice));
   }
+  syncToggleButtons();
+  syncSelectControls();
+  syncDynamicCounts();
+  renderDishChips();
+  const stripShown = renderActiveFilterChips(drawerCount);
   const anyActive = drawerCount > 0 || filters.near || filters.open || filters.walkin || filters.donburi || filters.uni || filters.star || !!searchQuery;
-  $('btn-reset-quick').hidden = !anyActive;
+  $('btn-reset-quick').hidden = !anyActive || stripShown;
 }
 
 function resetFilters() {
@@ -3645,23 +4093,10 @@ function resetFilters() {
   mealFilter = '';
   priceFilter = '';
   sortMode = '';
+  selectedDishes.clear();
   $('search').value = '';
   $('search-clear').hidden = true;
-  $('day-select').value = 'oggi';
-  $('cat-select').value = '';
-  $('res-select').value = '';
-  $('meal-select').value = '';
-  $('price-select').value = '';
-  $('sort-select').value = '';
-  $('day-select').classList.remove('active');
-  $('cat-select').classList.remove('active');
-  $('res-select').classList.remove('active');
-  $('meal-select').classList.remove('active');
-  $('price-select').classList.remove('active');
-  $('sort-select').classList.remove('active');
   Object.keys(filters).forEach(k => { filters[k] = false; });
-  document.querySelectorAll('button[data-f]').forEach(b => b.classList.remove('on'));
-  syncFilterUI();
   applyFilter(false);
 }
 
@@ -3700,6 +4135,8 @@ function applyFilter(fitMap = false) {
       return m ? parseFloat(m[1]) : -1;
     };
     matchedIdx.sort((a, b) => (tScore(RISTORANTI[b]) - tScore(RISTORANTI[a])) || (a - b));
+  } else if (sortMode === 'price-asc') {
+    matchedIdx.sort((a, b) => (minPriceYen(RISTORANTI[a], mealFilter) - minPriceYen(RISTORANTI[b], mealFilter)) || (a - b));
   } else if (sortMode === 'hotel') {
     const hKm = r => {
       if (stayMap.has(baseName(r.nome))) return 0;
@@ -3762,7 +4199,9 @@ function applyFilter(fitMap = false) {
   $('count').textContent = shownCount === RISTORANTI.length ? String(shownCount) : `${shownCount}/${RISTORANTI.length}`;
   $('count').title = shownCount + (shownCount === 1 ? ' ristorante mostrato' : ' ristoranti mostrati');
   const unit = shownCount === 1 ? 'posto' : 'posti';
-  const openNowSuffix = (filters.open && dayChoice === 'oggi') ? ` · aperti ora (${tokyoNow().timeStr} JST)` : '';
+  const openNowSuffix = (filters.open && dayChoice === 'oggi')
+    ? ` · aperti ora (${tokyoNow().timeStr} JST)`
+    : (filters.open && dayChoice !== 'oggi' ? ` · aperti ${formatDayChoiceLabel(dayChoice)}` : '');
   $('list-meta').textContent = (shownCount === cityTotal
     ? `${shownCount} ${unit}`
     : `${shownCount} di ${cityTotal} posti`) + openNowSuffix;
@@ -3770,12 +4209,41 @@ function applyFilter(fitMap = false) {
   if (!shownCount) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.innerHTML = '<span>Nessun ristorante corrisponde ai filtri attivi.</span><button type="button" class="btn-sm primary">Azzera filtri</button>';
-    li.querySelector('button').onclick = () => {
-      const hadSubFilters = searchQuery || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || Object.values(filters).some(Boolean);
+    const allCityN = current !== 'Tutte' ? RISTORANTI.filter(r => matchesAllFilters(r, { city: true })).length : 0;
+    const withClosedN = filters.open ? RISTORANTI.filter(r => matchesAllFilters(r, { open: true })).length : 0;
+    const msg = document.createElement('span');
+    msg.textContent = current !== 'Tutte' && allCityN > 0
+      ? `Nessun posto a ${current} corrisponde ai filtri attivi.`
+      : 'Nessun ristorante corrisponde ai filtri attivi.';
+    const actsBox = document.createElement('div');
+    actsBox.className = 'empty-acts';
+    if (allCityN > 0) {
+      const btnAll = document.createElement('button');
+      btnAll.type = 'button';
+      btnAll.className = 'btn-sm primary';
+      btnAll.textContent = `Cerca in tutte le città (${allCityN})`;
+      btnAll.onclick = () => selectCity('Tutte', true);
+      actsBox.appendChild(btnAll);
+    }
+    if (withClosedN > 0) {
+      const btnOpen = document.createElement('button');
+      btnOpen.type = 'button';
+      btnOpen.className = 'btn-sm' + (!allCityN ? ' primary' : '');
+      btnOpen.textContent = `Mostra anche chiusi (${withClosedN})`;
+      btnOpen.onclick = () => { filters.open = false; applyFilter(false); };
+      actsBox.appendChild(btnOpen);
+    }
+    const btnReset = document.createElement('button');
+    btnReset.type = 'button';
+    btnReset.className = 'btn-sm' + (!allCityN && !withClosedN ? ' primary' : '');
+    btnReset.textContent = 'Azzera filtri';
+    btnReset.onclick = () => {
+      const hadSubFilters = searchQuery || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || sortMode || selectedDishes.size > 0 || Object.values(filters).some(Boolean);
       if (hadSubFilters) resetFilters();
       else selectCity('Tutte', true);
     };
+    actsBox.appendChild(btnReset);
+    li.append(msg, actsBox);
     list.appendChild(li);
   }
 
@@ -3806,11 +4274,15 @@ function applyFilter(fitMap = false) {
 
 $('map-open-toggle').onclick = () => {
   filters.open = !filters.open;
-  const openBtn = $('btn-open');
-  if (openBtn) openBtn.classList.toggle('on', filters.open);
   applyFilter(false);
 };
 $('map-filter-pill').onclick = () => resetFilters();
+if ($('map-filter-btn')) {
+  $('map-filter-btn').onclick = () => setMapFilterSheetOpen($('map-filter-sheet').hidden);
+}
+if ($('mfs-close')) $('mfs-close').onclick = () => setMapFilterSheetOpen(false);
+if ($('mfs-apply')) $('mfs-apply').onclick = () => setMapFilterSheetOpen(false);
+if ($('mfs-reset')) $('mfs-reset').onclick = () => resetFilters();
 
 // Pannello filtri avanzati & reset rapido
 $('btn-more-filters').onclick = () => {
@@ -3820,71 +4292,79 @@ $('btn-more-filters').onclick = () => {
 $('btn-reset-quick').onclick = () => resetFilters();
 $('btn-drawer-reset').onclick = () => resetFilters();
 
-// Popola selettore giorno (Oggi JST + Lun..Dom)
-(() => {
-  const sel = $('day-select');
-  const todayShort = GIORNI_SHORT[tokyoNow().dow];
-  const opts = [
-    ['oggi', 'Oggi (' + todayShort[0].toUpperCase() + todayShort.slice(1) + ' · JST)'],
-    ['1', 'Lunedì'], ['2', 'Martedì'], ['3', 'Mercoledì'],
-    ['4', 'Giovedì'], ['5', 'Venerdì'], ['6', 'Sabato'], ['0', 'Domenica']
-  ];
-  opts.forEach(([val, lbl]) => {
+// Popola selettori giorno (Oggi JST + Domani + Giorni esatti del viaggio dic 2026 + Giorni generici)
+function populateDaySelect(sel) {
+  if (!sel) return;
+  const now = tokyoNow();
+  const todayShort = GIORNI_SHORT[now.dow];
+  const tom = new Date(now.year, now.month - 1, now.day + 1);
+  const tomIso = `${tom.getFullYear()}-${String(tom.getMonth() + 1).padStart(2, '0')}-${String(tom.getDate()).padStart(2, '0')}`;
+  const tomShort = GIORNI_SHORT[tom.getDay()];
+  const addOpt = (parent, val, lbl) => {
     const o = document.createElement('option');
     o.value = val; o.textContent = lbl;
-    sel.appendChild(o);
-  });
-  sel.onchange = () => {
-    dayChoice = sel.value;
-    sel.classList.toggle('active', dayChoice !== 'oggi');
-    applyFilter(false);
+    parent.appendChild(o);
   };
-})();
+  addOpt(sel, 'oggi', 'Oggi (' + todayShort[0].toUpperCase() + todayShort.slice(1) + ' · JST)');
+  const tomInTrip = tomIso >= '2026-12-03' && tomIso <= '2026-12-30';
+  if (!tomInTrip) {
+    addOpt(sel, tomIso, `Domani (${tomShort[0].toUpperCase() + tomShort.slice(1)} ${tom.getDate()}/${tom.getMonth() + 1})`);
+  }
+  const tripGrp = document.createElement('optgroup');
+  tripGrp.label = 'Giorni del viaggio (dic 2026)';
+  for (let d = 3; d <= 30; d++) {
+    const iso = `2026-12-${String(d).padStart(2, '0')}`;
+    const dow = new Date(2026, 11, d).getDay();
+    const ds = GIORNI_SHORT[dow];
+    const city = tripCityForDate(iso);
+    const prefix = iso === tomIso ? 'Domani · ' : '';
+    addOpt(tripGrp, iso, `${prefix}${ds[0].toUpperCase() + ds.slice(1)} ${d} dic${city ? ' · ' + city : ''}`);
+  }
+  sel.appendChild(tripGrp);
+  const weekGrp = document.createElement('optgroup');
+  weekGrp.label = 'Giorno generico';
+  [['1', 'Lunedì'], ['2', 'Martedì'], ['3', 'Mercoledì'], ['4', 'Giovedì'], ['5', 'Venerdì'], ['6', 'Sabato'], ['0', 'Domenica']]
+    .forEach(([val, lbl]) => addOpt(weekGrp, val, lbl));
+  sel.appendChild(weekGrp);
+}
+['day-select', 'map-day-select'].forEach(id => {
+  const sel = $(id);
+  if (!sel) return;
+  populateDaySelect(sel);
+  sel.onchange = () => { dayChoice = sel.value; applyFilter(false); };
+});
 
-// Selettori Prenotazione, Pranzo/Cena, fascia di spesa e ordinamento
-$('res-select').onchange = () => {
-  resFilter = $('res-select').value;
-  $('res-select').classList.toggle('active', !!resFilter);
-  applyFilter(false);
-};
-$('meal-select').onchange = () => {
-  mealFilter = $('meal-select').value;
-  $('meal-select').classList.toggle('active', !!mealFilter);
-  applyFilter(false);
-};
-$('price-select').onchange = () => {
-  priceFilter = $('price-select').value;
-  $('price-select').classList.toggle('active', !!priceFilter);
-  applyFilter(false);
-};
+// Selettori Prenotazione, Pasto, Spesa, Cucina e Ordinamento (sincronizzati tra Posti e Mappa mobile)
+['res-select', 'map-res-select'].forEach(id => {
+  const sel = $(id);
+  if (sel) sel.onchange = () => { resFilter = sel.value; applyFilter(false); };
+});
+['meal-select', 'map-meal-select'].forEach(id => {
+  const sel = $(id);
+  if (sel) sel.onchange = () => { mealFilter = sel.value; applyFilter(false); };
+});
+['price-select', 'map-price-select'].forEach(id => {
+  const sel = $(id);
+  if (sel) sel.onchange = () => { priceFilter = sel.value; applyFilter(false); };
+});
 $('sort-select').onchange = () => {
   sortMode = $('sort-select').value;
-  $('sort-select').classList.toggle('active', !!sortMode);
-  if (sortMode && filters.near) {
-    filters.near = false;
-    const nb = document.querySelector('#filters button[data-f="near"]');
-    if (nb) nb.classList.remove('on');
-  }
+  if (sortMode && filters.near) filters.near = false;
   applyFilter(false);
 };
-
-// Popola selettore categoria cucina
-(() => {
-  const sel = $('cat-select');
+['cat-select', 'map-cat-select'].forEach(id => {
+  const sel = $(id);
+  if (!sel) return;
   const all = document.createElement('option');
-  all.value = ''; all.textContent = 'Tutte le cucine';
+  all.value = ''; all.textContent = 'Tutte';
   sel.appendChild(all);
   Object.entries(CATS).forEach(([k, v]) => {
     const o = document.createElement('option');
     o.value = k; o.textContent = v.label;
     sel.appendChild(o);
   });
-  sel.onchange = () => {
-    catFilter = sel.value;
-    sel.classList.toggle('active', !!catFilter);
-    applyFilter(false);
-  };
-})();
+  sel.onchange = () => { catFilter = sel.value; applyFilter(false); };
+});
 
 // Ricerca istantanea
 $('search').addEventListener('input', e => {
@@ -3900,19 +4380,17 @@ $('search-clear').onclick = () => {
   applyFilter(false);
 };
 
-// Filtri rapidi (barra principale + pannello Filtri)
+// Filtri rapidi (barra principale + pannello Filtri + foglio filtri Mappa mobile)
 document.querySelectorAll('button[data-f]').forEach(b => {
   b.onclick = () => {
     const f = b.dataset.f;
     if (f === 'near') {
       if (!filters.near && !userPos) { locateMe({ enableSort: true }); return; }
       filters.near = !filters.near;
-      b.classList.toggle('on', filters.near);
       applyFilter(false);
       return;
     }
     filters[f] = !filters[f];
-    b.classList.toggle('on', filters[f]);
     applyFilter(false);
   };
 });
