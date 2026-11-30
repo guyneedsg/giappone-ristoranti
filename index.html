@@ -47,8 +47,13 @@
     --cat-fish:#256099;
     --cat-meat:#a6293d;
     --cat-street:#c47812;
+    --cat-izakaya:#5b4682;
     --cat-washoku:#2c5e4a;
     --cat-sweet:#963d6e;
+    --tag-donburi:#8c3d1e;
+    --tag-donburi-soft:#f8e8df;
+    --tag-uni:#b45309;
+    --tag-uni-soft:#feecc8;
     --font-sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;
     --font-serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
   }
@@ -106,6 +111,8 @@
   #filters button[data-f="star"].on { background:var(--gold); border-color:var(--gold); color:#fff; }
   #filters button[data-f="open"].on { background:var(--accent); border-color:var(--accent); color:#fff; }
   #filters button[data-f="near"].on { background:var(--hotel); border-color:var(--hotel); color:#fff; }
+  #filters button[data-f="donburi"].on { background:var(--tag-donburi); border-color:var(--tag-donburi); color:#fffdf9; }
+  #filters button[data-f="uni"].on { background:var(--tag-uni); border-color:var(--tag-uni); color:#fffdf9; }
   .reset-quick { border-color:transparent !important; color:var(--vermilion) !important; background:var(--vermilion-soft) !important; font-weight:700 !important; }
 
   /* Collapsible Filter Drawer */
@@ -168,6 +175,8 @@
   .tag.chain { background:var(--surface-soft); color:var(--ink-3); font-weight:600; }
   .tag.award { background:var(--ink); color:#f6d97e; }
   .tag.award.hyaku { background:var(--surface-soft); color:var(--ink-2); }
+  .tag.donburi { background:var(--tag-donburi-soft); color:var(--tag-donburi); box-shadow:inset 0 0 0 1px rgba(140,61,30,.18); }
+  .tag.uni { background:var(--tag-uni-soft); color:var(--tag-uni); box-shadow:inset 0 0 0 1px rgba(180,83,9,.22); }
 
   /* Editorial Detail View */
   #detail { padding:0 18px 28px; background:var(--surface); }
@@ -269,13 +278,13 @@
   .leaflet-control-attribution a { color:var(--ink-2) !important; }
 
   .legend-wrap { position:relative; }
-  .map-legend { position:absolute; left:42px; top:-16px; width:320px; max-width:calc(100vw - 60px); background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 36px rgba(26,25,23,.2); padding:12px 14px; font-family:var(--font-sans); font-size:.75rem; color:var(--ink); z-index:1000; }
+  .map-legend { position:absolute; left:42px; top:-16px; width:340px; max-width:calc(100vw - 54px); background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:0 14px 36px rgba(26,25,23,.2); padding:12px 12px; font-family:var(--font-sans); font-size:.74rem; color:var(--ink); z-index:1000; }
   .legend-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; font-weight:700; font-size:.82rem; }
   .legend-sec { font-size:.64rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin:0 0 6px; }
   .legend-close { border:0; background:transparent; color:var(--ink-3); cursor:pointer; font-size:1.15rem; line-height:1; width:28px; height:28px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; }
   .legend-close:hover { background:var(--surface-soft); color:var(--ink); }
-  .legend-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
-  .legend-item { display:flex; align-items:center; gap:7px; min-width:0; color:var(--ink-2); font-weight:500; }
+  .legend-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 8px; }
+  .legend-item { display:flex; align-items:center; gap:6px; min-width:0; color:var(--ink-2); font-weight:500; }
   .legend-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .legend-pin { width:22px; height:22px; border-radius:50%; color:#fffdf9; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 1px 3px rgba(26,25,23,.22); }
   .legend-pin svg { width:13px; height:13px; }
@@ -293,6 +302,7 @@
   .pop strong { display:block; color:var(--ink); font-weight:700; margin-bottom:2px; }
   .pop small { display:block; color:var(--ink-2); margin-bottom:6px; }
   .pop .pop-warn { color:var(--warn); font-weight:700; font-size:.75rem; margin-bottom:5px; }
+  .pop .pop-tags { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px; }
   .pop .pop-addr { font-size:.76rem; color:var(--ink-2); background:var(--bg); padding:6px 8px; border-radius:8px; margin-bottom:7px; }
   .pop .pop-acts { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
   .pop a { color:var(--accent); font-weight:700; text-decoration:none; }
@@ -573,6 +583,8 @@
           <button type="button" data-f="near" title="Ordina per distanza dalla tua posizione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Vicini</button>
           <button type="button" data-f="open" id="btn-open" title="Nascondi i posti chiusi nel giorno selezionato">Solo aperti</button>
           <button type="button" data-f="walkin" title="Solo posti senza prenotazione obbligatoria">Walk-in</button>
+          <button type="button" data-f="donburi" title="Mostra solo i posti con donburi (kaisendon, tendon, oyakodon, katsudon, unaju...)">Donburi</button>
+          <button type="button" data-f="uni" title="Mostra solo i posti di riccio di mare fresco (uni)">Uni</button>
           <button type="button" data-f="star" title="Mostra solo i preferiti">★ Preferiti</button>
           <button type="button" id="btn-reset-quick" class="reset-quick" hidden>× Azzera</button>
         </div>
@@ -712,7 +724,7 @@ const EVENTI = [
 ];
 
 // R(citta, cat, nome, zona, lat, lng, prenotazione, cosa, spesa, orari, tabelog, premi, info, prenotazioni)
-// cat = 'noodles' | 'fish' | 'meat' | 'street' | 'washoku' | 'sweet'
+// cat = 'noodles' | 'fish' | 'meat' | 'street' | 'izakaya' | 'washoku' | 'sweet'
 // Esempio per aggiungere un nuovo ristorante:
 // R("Tokyo","noodles","Nome Posto","Shibuya",35.65900,139.70000,"Walk-in","Ramen shoyu","¥1.200","11:30–21:00","3.75",["Bib Gourmand"],"Solo contanti",[["2026-12-20","12:30"]]),
 const R = (citta, cat, nome, zona, lat, lng, prenotazione, cosa, spesa, orari, tabelog, premi, info, pr) =>
@@ -736,8 +748,14 @@ R("Osaka","sweet","Rikuro's Namba Main Shop [CHAIN]","Namba",34.66609,135.50148,
 R("Osaka","street","Kushikatsu Daruma Tsutenkaku [CHAIN]","Shinsekai",34.65270,135.50645,"Walk-in","Kushikatsu e doteyaki (set Janjan, Shinsekai, Tsutenkaku)","¥1.500–2.700","11:00–22:30","3.50",[],"Carte, IC e QR ok · limite 60 min nelle ore di punta"),
 R("Osaka","street","Yaekatsu","Shinsekai",34.64969,135.50604,"Walk-in · fila","Kushikatsu storici (dal 1949), doteyaki","¥1.500–3.000","10:30–21:00","3.5+",[],"Solo contanti · chiuso anche il 3° mercoledì del mese"),
 R("Osaka","street","Aizuya Namba Walk [CHAIN]","Namba",34.66745,135.50473,"Walk-in","Takoyaki originali senza salsa, Radio-yaki","¥550–1.200","11:00–22:00","",[],"Segue le chiusure di Namba Walk (3° mercoledì dei mesi dispari)"),
+R("Osaka","washoku","Chitose Honten","Namba Sennichimae",34.66403,135.50393,"Walk-in · fila veloce (18 posti, chiude a esaurimento)","Nikusui (brodo dashi caldo con fettine di manzo e uovo, nato qui dagli udon senza pasta), tamago-kake gohan (Kogyoku)","¥900–1.200","Solo pranzo 10:30–14:30 (fino a esaurimento)","3.72",["Hyakumeiten"],"Solo contanti · 5 min a piedi da 302 Kuromon · alternativa pomeridiana: Chitose Bekkan al 1F di Namba Grand Kagetsu (11:00–19:30) · tel 06-6633-6861"),
+R("Osaka","izakaya","Takoume Honten","Dotonbori",34.66882,135.50526,"Walk-in · bancone a ferro di cavallo da 24 posti (tel diretto 06-6211-6201 dalle 15:00 fino a 7 gg prima, no agenzie)","Oden (Kanto-daki) storico dal 1844, polpo brasato dolce (tako kanroni), daikon, tagli tradizionali di balena (saezuri), sake caldo","¥1.500–3.500","Solo cena 16:00–22:30 (L.O. 22:00)","3.54",[],"Carte accettate · locale di oden più antico del Giappone · limite 90 min · menu inglese · 8 min a piedi da 302 Kuromon · chiuso 31/12–1/1"),
+R("Osaka","noodles","Udon Kyutaro","Honmachi",34.68088,135.50260,"Walk-in · bancone in piedi (~10 posti, fila scorrevole)","Udon Sanuki artigianali di altissimo livello anche a colazione (ABURI, bukkake, kake, tsukimi yamakake), tempura da ¥100","¥600–1.100","7:00–10:00, 11:00–15:00 (fino a esaurimento)","3.81",["Bib Gourmand","Hyakumeiten"],"Solo contanti · edificio storico del 1922 (Dobuike Sen'i Kaikan) · 3 min da Honmachi Sta. · chiuso anche nei festivi e chiusure irregolari · tel 080-2516-2680"),
+R("Osaka","fish","Kizu Uoichi Shokudo","Mercato Kizu (Daikokucho)",34.65727,135.50014,"Walk-in · fila mattutina (12 posti, ordine preso in coda)","Kaisendon freschissimi di mercato all'ingrosso: Uni Kaisendon, Kobore Uni-don, Uni-Ikura-Toro-don, Tekka-don di hon-maguro","¥2.000–4.000 (Kobore Uni-don ~¥3.800–5.000)","Solo pranzo 6:00–11:30 (fino a esaurimento, max 13:00)","3.53",[],"Contanti o PayPay (no carte né IC) · 15 min a piedi (1 fermata) da 302 Kuromon · aperto anche domenica e festivi (i banchi del mercato invece chiudono dom/mer) · tel 06-6632-1017"),
 // ---- KOBE / KOYASAN ----
 R("Kobe","meat","Mouriya Sannomiya","Sannomiya",34.69284,135.19157,"Prenotato per 2 persone (3° piano No.1 Kishi Bldg.) · Seat only (2 × ¥0, si paga tutto al ristorante; penali 50% a 48h / 100% a 24h solo sulla reservation fee ¥0) · tel 078-321-1990","Teppanyaki di manzo di Kobe A5 e tagli selezionati alla piastra (set pranzo con zuppa, insalata, verdure grigliate, riso o pane e caffè/tè)","Pranzo Kobe Beef da ¥8.020 (A5 sirloin/ribeye/filetto ¥21.780–34.480)","11:00–22:00 (L.O. 21:00 · pranzo 11:00–15:00)","",[],"Q&A compilate: nessuna allergia · Possible per eventuale sede affiliata a 1 min · Yes per limite 1h20 · carte accettate · 1 min da Sannomiya Sta. (uscita W1)",[["2026-12-04","13:00"]]),
+R("Kobe","street","Takoyaki Tachibana","Sannomiya (San Plaza B1F)",34.69226,135.19322,"Walk-in · fila veloce (anche asporto)","Akashiyaki / Tamagoyaki (10 palline soffici all'uovo con polpo cotte su piastra di rame, da intingere nel brodo dashi caldo con mitsuba)","¥600–700","11:00–17:30 (fino a esaurimento)","",[],"Solo contanti · storico dal 1956 · 3 min a piedi da Mouriya Sannomiya · foto vietate all'interno · tel 078-391-3793"),
+R("Kobe","street","Gyoza no Mise Hyotan","Sannomiya",34.69223,135.19182,"Walk-in · 28 posti (anche asporto)","Gyoza alla piastra stile Kobe (7 pz per porzione) con caratteristica salsa al miso rosso, aceto e olio piccante","¥800–1.500","11:00–22:00","",["Hyakumeiten"],"Carte e IC accettati · storico dal 1957 · sotto i binari a 1 min da Hankyu Sannomiya West Exit e 1 min da Mouriya · chiusure irregolari · tel 078-331-1354"),
 R("Koyasan","washoku","Cena vegetariana buddista","Hojo-in (宝城院)",34.21457,135.57937,"Prenotata · inclusa nello shukubo","Shojin ryori (cucina vegetariana buddista del tempio)","Inclusa nel soggiorno","","",[],"Servita nel tempio Hojo-in",[["2026-12-06","18:00"]]),
 // ---- KYOTO ----
 R("Kyoto","washoku","Gion Sasaki","Gion",34.99964,135.77510,"Obbligatoria (tel, TABLEALL o concierge)","Kaiseki e kappo moderno al bancone","Pranzo da ¥15.000 (¥31.000 via TABLEALL) · Cena ¥40.000–50.000","","4.32",["3★ Michelin"],""),
@@ -750,13 +768,18 @@ R("Kyoto","sweet","Inoda Coffee Main Shop [CHAIN]","Sakaimachi",35.00796,135.763
 R("Kyoto","fish","Nijo Kizuki","Nijo",35.01352,135.76456,"Consigliata (ResReserve, Savor Japan, Ikyu o tel +81 75-708-2202)","Sushi Edomae e kappo creativo","Pranzo ¥1.500–2.000 · Corsi ¥3.500–8.000","","3.52",[],"Carte accettate"),
 R("Kyoto","washoku","Tousuiro Kiyamachi Main Shop","Kiyamachi",35.01061,135.77121,"Consigliata (sito ufficiale, Hotpepper)","Kaiseki di tofu (yudofu, yuba)","Pranzo da ¥3.500 · Media ¥4.000–5.000","11:30–14:30, 17:00–22:00","3.48",[],""),
 R("Kyoto","washoku","Oryori Menami","Kiyamachi",35.00915,135.77107,"Consigliata (tel, Ikyu, Yahoo! Loco)","Obanzai di Kyoto al bancone","¥6.000–8.000 (+¥550 coperto)","15:00–22:00","3.53",["Bib Gourmand"],""),
-R("Kyoto","washoku","Kohaku","Kiyamachi / Kawaramachi",35.00645,135.77022,"Consigliata (Gurunavi, AutoReserve, Tabelog)","Obanzai da izakaya, piatti di carne, sake","¥3.500–5.500","Solo cena 17:00–24:00","3.29",[],""),
+R("Kyoto","izakaya","Kohaku","Kiyamachi / Kawaramachi",35.00645,135.77022,"Consigliata (Gurunavi, AutoReserve, Tabelog)","Obanzai da izakaya, piatti di carne, sake","¥3.500–5.500","Solo cena 17:00–24:00","3.29",[],""),
 R("Kyoto","washoku","Yudofu Sagano","Sagano",35.01458,135.67419,"Walk-in per Teishoku · Sagano Gozen su Hotpepper","Yudofu (tofu caldo di Kyoto) in menu fissi","¥4.400 / ¥6.600","11:00–17:30","3.45",[],"Contanti o QR (no carte) · chiuso 30/12–1/1"),
 R("Kyoto","noodles","Okakita","Okazaki",35.01439,135.78536,"Walk-in · fila","Udon stile Kyoto (Tentoji Udon), soba fresca","¥1.000–2.000","11:00–18:00","3.69",[],"Solo contanti"),
 R("Kyoto","noodles","Honke Daiichi Asahi Honten [CHAIN]","Stazione di Kyoto",34.98599,135.76146,"Walk-in · fila e ticket da macchinetta","Ramen shoyu stile Kyoto","¥980–1.500","6:00–1:00","3.76",[],"Carte e QR accettati"),
 R("Kyoto","noodles","Takayasu","Ichijoji",35.04491,135.78532,"Walk-in · ticket da macchinetta (solo banconote da ¥1.000)","Ramen cremoso maiale e pollo, Suji Ramen","¥920–1.500","Dalle 11:30","3.70",[],"La macchinetta accetta solo banconote da ¥1.000"),
 R("Kyoto","noodles","Men-ya Gokkei Ichijoji Honten","Ichijoji",35.04726,135.78717,"Walk-in · tagliandi orari se affollato","Tori-paitan ramen (brodo di pollo densissimo)","~¥1.000","11:30–22:00 (fino a esaurimento brodo)","3.74",[],""),
 R("Kyoto","meat","Moritaya Shijo Inokuma Honten","Shijo-Inokuma",35.00446,135.75040,"Consigliata (sito, Gurunavi, AutoReserve o tel 050-5484-3718)","Sukiyaki stile Kyoto, shabu-shabu, bistecche di wagyu","Pranzo da ¥3.300 · Corsi ¥7.700–17.600 (+10% servizio)","11:30–15:30, 17:00–22:00","3.61",["Hyakumeiten"],"Carte e PayPay accettati",[["2026-12-08","12:00"]]),
+R("Kyoto","izakaya","Kyogoku Stand","Shinkyogoku",35.00470,135.76729,"Walk-in · tavoli condivisi in marmo","Taishu sakaba retrò dal 1927: oden, sashimi, agesoba, omelette, piatti yoshoku e birra o sake già da mezzogiorno","¥1.000–2.000","12:00–21:00 (L.O. 20:45)","",[],"Solo contanti · atmosfera Showa autentica · conto battuto col pallottoliere · 1 min da Kyoto-Kawaramachi Sta. e 12 min a piedi da Hotel Tavinos · tel 075-221-4156"),
+R("Kyoto","izakaya","Tatsumi","Shijo-Kawaramachi",35.00429,135.76855,"Walk-in · bancone in piedi e tavoli interni","Izakaya popolare dal 1968 con piattini su cartellini a parete (¥300–600): tempura di porro Kamo-negi, namafu dengaku, sashimi, oden, kasujiru","¥1.000–2.000","12:00–21:00 (L.O. cibo 20:50)","",[],"Solo contanti · a 100 m da Kyogoku Stand e 11 min a piedi da Hotel Tavinos · ideale anche per pranzo o aperitivo locale · tel 075-256-4821"),
+R("Kyoto","fish","Izuju","Gion (di fronte a Yasaka Shrine)",35.00395,135.77705,"Walk-in · piccoli tavoli interni o asporto","Kyo-zushi storico dal 1912: Saba-zushi pressato allo sgombro avvolto in alga kombu, Hako-zushi a scacchiera, Inari-zushi, vassoi misti","¥1.500–2.800","10:30–19:00","",[],"Carte, IC e QR accettati · proprio davanti al torii di Yasaka Shrine · perfetto anche da asporto (senza conservanti) · menu inglese · aperto nei festivi · tel 075-561-0019"),
+R("Kyoto","washoku","Nishijin Toriiwaro","Nishijin",35.03084,135.74665,"Walk-in · sala tatami al 2° piano (piatto unico servito automaticamente)","Oyakodon storico in stile Kyoto (senza cipolla, brodo dashi, uovo crudo di quaglia, pepe sansho) con zuppa bianca di pollo","¥1.100","Solo pranzo 11:30–15:00 (L.O. ~14:00)","",[],"Solo contanti · storica machiya con giardino interno · chiuso 28/12–10/1 · tel 075-441-4004"),
+R("Kyoto","washoku","Tendon Makino Kyoto Teramachi [CHAIN]","Teramachi",35.00702,135.76703,"Walk-in · ticket elettronico all'ingresso","Tendon fritti al momento pezzo per pezzo davanti al cliente (Tendon Ro con anago intero, uovo in tempura, set tai-dashi chazuke finale)","¥1.760–2.640","Lun–ven 11:00–15:30, 17:00–21:00 · Sab–dom 11:00–21:00","",[],"Carte, e-money e PayPay accettati (meglio avere contanti/PayPay di scorta) · 10 min a piedi da Hotel Tavinos · c'è anche la sede gemella Kyoto Sanjo a 5 min a nord · chiuso a Capodanno · tel 075-222-5560"),
 // ---- HAKONE ----
 R("Hakone","washoku","Ryuguden (cena kaiseki)","Lago Ashi / Motohakone",35.21181,139.00996,"Prenotata · cena del ryokan","Cena kaiseki stagionale del ryokan","Inclusa nel soggiorno","","",[],"Servita al ryokan Ryuguden",[["2026-12-12","19:00"],["2026-12-13","19:00"]]),
 R("Hakone","fish","Unagi Tei Tomoei","Odawara (Kazamatsuri)",35.24329,139.12614,"Walk-in per il tavolo · anguilla riservabile via tel +81 465-23-1011","Ao-unagi (unaju, shirayaki, kabayaki)","¥7.800–8.200","10:00–16:00","4.41",[],"Carte accettate · attesa frequente 30–90 min"),
@@ -789,11 +812,29 @@ R("Tokyo","street","Kushikatsu Tanaka Oji [CHAIN]","Oji",35.75524,139.73776,"Wal
 R("Tokyo","noodles","ICHIRAN Shibuya [CHAIN]","Shibuya",35.66108,139.70093,"Walk-in · ticket da macchinetta e cabine singole","Tonkotsu ramen stile Hakata personalizzabile","¥980–1.500","Spain-zaka 10:00–6:00","3.25",[],"Due sedi vicine a Shibuya (Shibuya-ten e Spain-zaka-ten)"),
 R("Tokyo","fish","Nihonbashi Kaisen Don Tsujihan Honten [CHAIN]","Nihonbashi",35.68073,139.77156,"Walk-in · solo fila","Zeitaku-don (sashimi, ikura, granchio, uni) in 4 varianti","Ume ¥1.350 · Take ¥1.850 · Matsu ¥2.500 · Tokujo ¥3.900","10:00–22:00","3.70",[],"Solo contanti"),
 R("Tokyo","fish","Miko Shokudo","Shinbashi",35.66261,139.75746,"Walk-in · bancone in piedi (100 porzioni al giorno)","Kaisendon (Higawari Miko-don, uni, ikura, tonno)","¥1.900–3.000","11:00–16:00 (fino a esaurimento)","3.44",[],""),
-R("Tokyo","fish","Tsukiji Unitora Nakadori","Tsukiji",35.66549,139.77061,"Walk-in","Uni Tabekurabe-don (degustazione di 5–6 varietà di ricci di mare), kaisendon","¥6.000–10.000+","","3.50",[],"Verificare l'apertura prima di andare (segnalazioni recenti contrastanti)"),
+R("Tokyo","fish","Tsukiji Unitora Nakadori","Tsukiji",35.66537,139.77027,"Walk-in · prenotabile online (Savor Japan / sito ufficiale)","Uni Tabekurabe-don (degustazione di 5–6 varietà di ricci di mare), kaisendon","¥4.000–11.000+ (Miyabi 5 tipi ¥11.000)","7:00–23:00 (L.O. 22:00)","3.50",[],"Confermato aperto tutti i giorni (ora ufficialmente Tsukiji Unitora Honten) · carte e QR (PayPay) ok (no IC) · ha anche 2 sedi a Toyosu Senkyaku Banrai (10:00–22:00) · tel 03-6264-2188"),
 R("Tokyo","fish","Sushi Kuni","Tsukiji",35.66484,139.77063,"Walk-in · fila mattutina","Kaisendon e sushi Edomae (Ganso Kobore Uni-don)","¥4.600–9.000","","3.56",[],"Solo contanti"),
 R("Tokyo","noodles","Soba Osame","Mejiro / Shimo-Ochiai",35.72249,139.70114,"Obbligatoria a pranzo · consigliata a cena (Ikyu o tel +81 3-6908-2362)","Percorsi degustazione di soba macinata a pietra (arabiki, genbiki), washoku e sake","¥5.000–10.000","11:30–14:30, 17:30–21:00","3.91",["Bib Gourmand"],""),
 R("Tokyo","noodles","Sosakumen Kobo Nakiryu","Shin-Otsuka",35.72846,139.73033,"Walk-in · registrazione su tablet in loco dalle 8:00 (slot 11:00–15:30)","Tantanmen (sesamo e olio piccante), shoyu/shio ramen, tsukemen","¥1.300–2.000","Solo pranzo 11:00–15:30","3.88",["Hyakumeiten","Ex 1★ Michelin"],"12 posti · chiuso anche nei festivi"),
-R("Tokyo","noodles","Japanese Ramen Gokan","Higashi-Ikebukuro",35.73301,139.71788,"Obbligatoria su TableCheck (+¥390/persona · apertura ogni dom alle 10:00 JST)","Shoyu e Shio ramen con brodo di pollo jidori e molluschi","¥2.000–3.000","Solo pranzo 11:30–15:00","3.95",["Bib Gourmand","Hyakumeiten"],"Solo 8 posti")
+R("Tokyo","noodles","Japanese Ramen Gokan","Higashi-Ikebukuro",35.73301,139.71788,"Obbligatoria su TableCheck (+¥390/persona · apertura ogni dom alle 10:00 JST)","Shoyu e Shio ramen con brodo di pollo jidori e molluschi","¥2.000–3.000","Solo pranzo 11:30–15:00","3.95",["Bib Gourmand","Hyakumeiten"],"Solo 8 posti"),
+R("Tokyo","izakaya","Maruken Suisan","Akabane",35.78008,139.72081,"Walk-in · bancone in piedi all'aperto (max ~20 min)","Oden artigianale di pescheria in brodo leggero (set oden + bevanda ~¥1.000) e celebre dashi-wari (+¥50, brodo caldo nel sake Marukappu)","¥1.000–1.500","Mar, gio–ven 10:30–14:30, 16:30–20:30 · Sab–dom 10:30–20:30","",[],"Solo contanti · in Akabane Ichibangai (3 min da Akabane Sta.) · perfetto d'inverno a dicembre · tel 03-3901-6676"),
+R("Tokyo","noodles","Ichiyoshi Soba","Nippori",35.73026,139.77080,"Walk-in · 10 posti in piedi (aperto 24 ore)","Tachigui soba cult (anche futo-soba spessa) con tempura enormi: Jumbo Geso-ten (tentacoli di calamaro), Benishoga-ten (zenzero rosso)","¥400–700","0:00–24:00 (24 ore)","",[],"Solo contanti · 3 min da Nippori Sta. (3 fermate Yamanote da Sugamo) · ordine al banco a voce · chiuso solo 1–4/1 e Obon · tel 03-3806-6669"),
+R("Tokyo","washoku","Sugamo Tokiwa Shokudo Honten","Sugamo (Jizo-dori)",35.73616,139.73398,"Walk-in · 87 posti (fila veloce)","Teishoku casalinghi freschissimi: ebi-fry gigante, aji-fry (sgombro fritto), sashimi dal mercato di Toyosu, miso cotta al momento (1° bis di riso gratis)","¥1.000–1.600","10:00–22:00 (L.O. 21:30)","3.54",[],"Solo contanti o PayPay (no carte) · a 2 min a piedi da Yoin HOTEL in Sugamo · aperto tutti i giorni · tel 03-3917-7617"),
+R("Tokyo","sweet","Ganso Shio Daifuku Mizuno","Sugamo (Jizo-dori)",35.73511,139.73608,"Walk-in · banco asporto e sala tè interna","Inventori dello Shio Daifuku dal 1937 (mochi pestato a pietra con azuki e punta di sale marino, ~¥160), mame-daifuku, mitarashi dango","¥160–800","9:15–18:30","",["Hyakumeiten"],"Solo contanti · a 5 min a piedi da Yoin HOTEL in Sugamo e 2 min da Tokiwa Shokudo · chiusure irregolari · tel 03-3910-4652"),
+R("Tokyo","street","Kameido Gyoza Honten","Kameido",35.69859,139.82640,"Walk-in · fila rapidissima al bancone","Un solo piatto dal 1953: gyoza croccanti e leggerissimi alla piastra (¥330/piatto da 5 pz, min 2 piatti) con senape karashi e birra","¥660–1.000","11:00–20:00 (fino a esaurimento)","3.51",["Hyakumeiten"],"Solo contanti o PayPay (no carte) · niente riso né ramen: portano un piatto nuovo appena finisci finché non dici stop · 2 min da Kameido Sta. · tel 03-3681-8854"),
+R("Tokyo","izakaya","Motsuyaki Daitoryo","Ueno Ameyoko",35.71046,139.77523,"Walk-in · bancone e tavolini sotto i binari","Storica izakaya popolare dal 1950: spiedini motsuyaki alla brace (¥200/2 pz), celebre Daitoryo Tokusei Nikomi (stufato di interiora di cavallo e tofu)","¥1.000–2.000","10:00–23:30","",[],"Solo contanti · non fumatori · se la sede storica è piena c'è la filiale (Shiten) più grande a 30 m · 3 min da Ueno Sta. · tel 03-3832-5622"),
+R("Tokyo","noodles","Sobayoshi Honten","Nihonbashi",35.68538,139.77653,"Walk-in · ticket da macchinetta (bancone in piedi)","Tachigui soba gestito da grossista di katsuobushi: brodo dashi eccezionale e ciotola di riso con fiocchi di bonito freschi a volontà (Okaka Gohan)","¥500–800","7:30–20:00","",[],"Solo contanti (no carte) · ideale per colazione o pranzo veloce nei feriali · 3 min da Mitsukoshimae Sta. · chiuso sab, dom e festivi · tel 03-3241-0884"),
+R("Tokyo","fish","Nakaya","Mercato di Toyosu (Blocco 6, 3F)",35.64415,139.78190,"Walk-in · fila al bancone","Kaisendon storico del mercato ittico: Uni-Ikura-Nakaochi-don, Uni-don, Aji-Nakaochi-don","¥2.000–4.000","Solo pranzo 5:00–14:00 (fino a esaurimento)","",[],"Solo contanti · 6 min da Shijo-mae Sta. (ottimo il 18/12 con teamLab Planets) · segue calendario Toyosu (chiuso dom, festivi e gran parte dei mer; aperture straordinarie dom 27/12 e mer 30/12; chiuso 31/12–4/1) · tel 03-6633-0211"),
+R("Tokyo","fish","Kaisendon Oedo","Mercato di Toyosu (Blocco 6, 3F)",35.64404,139.78202,"Walk-in · fila al bancone","Oltre 30 kaisendon storici (dal 1909): Nama-Uni Itadaki-don, Oedo the TOP (uni, otoro, ikura), Uni-mori 7-ten Jo-don","¥2.600–4.500+","Solo pranzo 7:00–14:30","",[],"Carte, IC e QR (PayPay ecc.) accettati · 6 min da Shijo-mae Sta. (ottimo il 18/12 con teamLab Planets) · segue calendario Toyosu (chiuso dom, festivi e gran parte dei mer; aperture straordinarie dom 27/12 e mer 30/12; chiuso 31/12–4/1) · tel 03-6633-8012"),
+R("Tokyo","fish","unico-co","Yotsuya",35.68657,139.72896,"Obbligatoria (Pocket Concierge, Ikyu o sito ufficiale · solo percorsi degustazione)","Ristorante specializzato solo in riccio di mare (12+ varietà giornaliere): degustazioni tabekurabe di uni crudi (3–12 tipi), pasta all'uni, piatti d'autore","¥10.300–33.900 (corsi +10% servizio · min 1 bevanda)","Lun–ven 11:30–14:30, 17:00–22:30 · Sab–dom 11:30–15:00, 15:00–21:30","",[],"Carte e PayPay accettati · +10% servizio · 1 bevanda obbligatoria · solo menu degustazione (per piatti alla carta c'è il locale gemello oliva-va sullo stesso piano) · chiuso a Capodanno · tel 03-3353-0255"),
+R("Tokyo","meat","Kato Gyuniku-ten × Ogawa no Uni","Yaesu (Tokyo Midtown Yaesu 3F)",35.67925,139.76926,"Consigliata (Ikyu, OZmall o sito ufficiale)","Collaborazione tra macelleria di wagyu Yamagata e grossista di uni dell'Hokkaido senza additivi: Uni-Ushi-ju (¥11.500, 10/giorno), Uni Sukiyaki-ju, Uni Ko-don, corsi teppanyaki wagyu + uni","Pranzo ¥2.800–12.500 (ciotole uni/wagyu ¥8.000–11.500) · Cena ¥24.200–36.300","11:00–15:00, 18:00–23:00 (L.O. 21:30)","",[],"Carte, IC e QR (PayPay ecc.) accettati · +10% servizio solo a cena · 5 min da Tokyo Sta. (uscita Yaesu) · chiuso solo 1/1 (orari ridotti 30/12–3/1) · tel 03-6225-2029"),
+R("Tokyo","fish","UNIHOLIC","Roppongi",35.66370,139.73153,"Consigliata (Ikyu, OZmall, Gurunavi o sito ufficiale)","Uni dining bar panoramico (11° piano): degustazione 3 uni crudi (¥3.300), donabe di uni e ikura, pasta all'uni, corso Uni-Ikura-don a pranzo nel weekend","Pranzo ¥3.850–6.600 · Cena ¥6.600–16.500","Lun–ven 17:00–23:00 · Sab–dom 11:30–14:30, 17:00–23:00","",[],"Carte e PayPay accettati · coperto ¥550 senza corso · atmosfera bar/trendy (più informale rispetto a unico-co) · chiuso 31/12–4/1 · tel 03-5860-6852"),
+R("Tokyo","washoku","Dote no Iseya","Minowa / Asakusa",35.72506,139.79706,"Walk-in · fila (28 posti, spesso tavoli condivisi)","Edomae Tendon storico (dal 1889) fritto in olio di sesamo con anago vivo sfilettato al mattino, gamberi e kakiage (Tendon I ¥2.400 · Ro ¥2.900 · Ha ¥3.400)","¥2.400–3.700","Solo pranzo 11:00–14:00 (fino a esaurimento)","",[],"Solo contanti · edificio storico del 1889 (Bene Culturale Registrato) · 5 min da Minowa Sta. · controllare il calendario su dotenoiseya.jp per eventuali chiusure a fine dicembre · tel 03-3872-4886"),
+R("Tokyo","washoku","Kaneko Hannosuke Nihonbashi Honten","Nihonbashi",35.68537,139.77526,"Walk-in · solo fila","Edomae Tendon strabordante (anago intero, gamberi, kakiage di calamaro e capasanta, uovo in tempura, nori e shishito · ¥1.600; Tokujo limitato ~¥3.600)","¥1.600–3.600","Lun–ven 11:00–22:00 · Sab–dom 10:00–21:00","",[],"Contanti o PayPay (no carte) · chiuso per lavori 17/11–7/12/2026 (riapertura prevista 8/12) · alternativa prenotabile al 2F: sede Tsukiji Honten · 2 min da Mitsukoshimae Sta. · chiusure irregolari e Capodanno · tel 03-3243-0707"),
+R("Tokyo","washoku","Toritsune Shizendo","Suehirocho / Akihabara",35.70398,139.77265,"Pranzo walk-in · Cena su prenotazione (tel 03-5818-3566)","Tokujo Oyakodon di culto con polli Hinai-jidori e Nagoya Cochin e uova cremosissime (20 ciotole/giorno a pranzo, ¥2.000; Oyakodon base ¥1.200, Katsudon ¥1.300)","¥1.200–2.500","11:30–14:00, 17:30–22:00 (L.O. 13:30 / 21:00)","",["Hyakumeiten"],"Pranzo solo contanti (a cena verificare carte) · 2 min da Suehirocho Sta. · chiuso dom, festivi e chiusure irregolari · tel 03-5818-3566"),
+R("Tokyo","washoku","Tamahide","Ningyocho",35.68497,139.78294,"Pranzo walk-in (pagamento all'ingresso per gettone in legno) · Cena su prenotazione (tel 03-3668-7651)","Oyakodon originale della casa storica che lo ha inventato nel 1760 (Toku ¥1.900 · Ganso Tokyo Shamo ¥2.800 · Shamo-zukushi ¥3.600–3.700), torisuki a cena","Pranzo ¥1.900–5.500 · Cena ¥5.000+","11:30–13:30, 17:00–20:30","3.49",[],"Riaperto a novembre 2025 dopo 3 anni di ricostruzione · carte e PayPay ok (portare contanti di scorta per il pranzo) · 1 min da Ningyocho Sta. · chiusure irregolari e Capodanno"),
+R("Tokyo","meat","Katsudon-ya Zuicho","Shibuya (Okushibu)",35.66275,139.69525,"Walk-in · fila (solo 8 posti al bancone)","Un solo piatto: Katsudon \"tojinai\" (tonkatsu croccante appoggiato sopra una frittata morbida e riso al tare dolce-sapido, ¥2.000 · doppio uovo +¥100)","¥2.000–2.100","Lun–ven 11:30–18:00 · Sab 11:30–20:00 (fino a esaurimento)","",[],"Solo contanti (se aggiungi doppio uovo +¥100 si pagano in coda) · Okushibu, 9 min da Shibuya Sta. · chiuso dom e festivi · tel non pubblico"),
+R("Tokyo","meat","Kitsuneya","Tsukiji",35.66569,139.76986,"Walk-in · bancone e tavolini in piedi su strada","Horumon-don (interiora di manzo stufate lentamente in miso Hatcho su riso, ¥900), Gyudon (¥900), uovo morbido (+¥100)","¥900–1.000","Solo pranzo 6:30–13:30 (fino a esaurimento)","",[],"Solo contanti (pagamento all'ordine) · storico dal 1947 al mercato esterno di Tsukiji, ottimo in combo mattutina con gli uni · chiuso dom, festivi e mercoledì di chiusura mercato · tel 03-3545-3902")
 ];
 
 // Indirizzi ufficiali (Osaka copiati da Lorenzo; altri verificati). Servono per aprire il punto esatto su Maps.
@@ -815,8 +856,14 @@ const IND = {
 "Kushikatsu Daruma Tsutenkaku":"〒556-0002 大阪府大阪市浪速区恵美須東１丁目６−８",
 "Yaekatsu":"〒556-0002 大阪府大阪市浪速区恵美須東３丁目４−１３",
 "Aizuya Namba Walk":"〒542-0074 大阪府大阪市中央区千日前１丁目４ なんばウォーク５－８ なんばウォーク3番街南通り",
+"Chitose Honten":"〒542-0075 大阪府大阪市中央区難波千日前8-1",
+"Takoume Honten":"〒542-0071 大阪府大阪市中央区道頓堀1-1-8",
+"Udon Kyutaro":"〒541-0056 大阪府大阪市中央区久太郎町3-1-16 丼池繊維会館 102南",
+"Kizu Uoichi Shokudo":"〒556-0012 大阪府大阪市浪速区敷津東2-2-8 大阪木津卸売市場内",
 // ---- KOBE / KOYASAN ----
 "Mouriya Sannomiya":"〒650-0012 兵庫県神戸市中央区北長狭通1-9-9 第一岸ビル 3F",
+"Takoyaki Tachibana":"〒650-0021 兵庫県神戸市中央区三宮町1-8-1 さんプラザ B1F",
+"Gyoza no Mise Hyotan":"〒650-0012 兵庫県神戸市中央区北長狭通1-31-37 三宮阪急西口商店街",
 "Cena vegetariana buddista":"〒648-0211 和歌山県伊都郡高野町高野山156 宝城院 (Hojo-in)",
 // ---- KYOTO ----
 "Gion Sasaki":"〒605-0811 京都府京都市東山区八坂通大和大路東入小松町566-27",
@@ -836,6 +883,11 @@ const IND = {
 "Takayasu":"〒606-8185 京都府京都市左京区一乗寺高槻町10",
 "Men-ya Gokkei Ichijoji Honten":"〒606-8123 京都府京都市左京区一乗寺西閉川原町29-7",
 "Moritaya Shijo Inokuma Honten":"〒604-8363 京都府京都市中京区猪熊通四条上ル錦猪熊町521 2F",
+"Kyogoku Stand":"〒604-8042 京都府京都市中京区新京極通四条上ル中之町546",
+"Tatsumi":"〒604-8041 京都府京都市中京区裏寺町通四条上ル中之町572 しのぶ会館 1F",
+"Izuju":"〒605-0073 京都府京都市東山区祇園町北側292-1",
+"Nishijin Toriiwaro":"〒602-8446 京都府京都市上京区五辻通智恵光院西入ル五辻町75",
+"Tendon Makino Kyoto Teramachi":"〒604-8047 京都府京都市中京区寺町通六角下ル中筋町481-3",
 // ---- HAKONE ----
 "Ryuguden (cena kaiseki)":"〒250-0522 神奈川県足柄下郡箱根町元箱根139",
 "Unagi Tei Tomoei":"〒250-0032 神奈川県小田原市風祭122",
@@ -872,7 +924,25 @@ const IND = {
 "Sushi Kuni":"〒104-0045 東京都中央区築地4-14-15 築四ビル 1F",
 "Soba Osame":"〒161-0033 東京都新宿区下落合3-21-5",
 "Sosakumen Kobo Nakiryu":"〒170-0005 東京都豊島区南大塚2-34-4 ＳＫＹ南大塚 1F",
-"Japanese Ramen Gokan":"〒170-0013 東京都豊島区東池袋2-57-2 コスモ東池袋 101"
+"Japanese Ramen Gokan":"〒170-0013 東京都豊島区東池袋2-57-2 コスモ東池袋 101",
+"Maruken Suisan":"〒115-0045 東京都北区赤羽1-22-8",
+"Ichiyoshi Soba":"〒116-0013 東京都荒川区西日暮里2-26-8",
+"Sugamo Tokiwa Shokudo Honten":"〒170-0002 東京都豊島区巣鴨3-14-20",
+"Ganso Shio Daifuku Mizuno":"〒170-0002 東京都豊島区巣鴨3-33-3",
+"Kameido Gyoza Honten":"〒136-0071 東京都江東区亀戸5-3-3",
+"Motsuyaki Daitoryo":"〒110-0005 東京都台東区上野6-10-14",
+"Sobayoshi Honten":"〒103-0023 東京都中央区日本橋本町1-1-7 本町山崎ビル 1F",
+"Nakaya":"〒135-0061 東京都江東区豊洲6-5-1 豊洲市場 水産仲卸売場棟（6街区）3F",
+"Kaisendon Oedo":"〒135-0061 東京都江東区豊洲6-5-1 豊洲市場 水産仲卸売場棟（6街区）3F",
+"unico-co":"〒160-0004 東京都新宿区四谷1-7-18 アクトワールドビル 3F",
+"Kato Gyuniku-ten × Ogawa no Uni":"〒104-0028 東京都中央区八重洲2-2-1 東京ミッドタウン八重洲 3F",
+"UNIHOLIC":"〒106-0032 東京都港区六本木7-14-5 大和ビル 11F",
+"Dote no Iseya":"〒111-0021 東京都台東区日本堤1-9-2",
+"Kaneko Hannosuke Nihonbashi Honten":"〒103-0022 東京都中央区日本橋室町1-11-15",
+"Toritsune Shizendo":"〒101-0021 東京都千代田区外神田5-5-2",
+"Tamahide":"〒103-0013 東京都中央区日本橋人形町1-17-10",
+"Katsudon-ya Zuicho":"〒150-0042 東京都渋谷区宇田川町41-26 パピエビル 1F",
+"Kitsuneya":"〒104-0045 東京都中央区築地4-9-12"
 };
 
 // Link diretti verificati per la prenotazione online (più piattaforme per ristorante; omessi se solo telefono o già prenotato)
@@ -895,6 +965,11 @@ const BOOK_LINKS = {
   ],
   "Japanese Ramen Gokan": [
     { label: "TableCheck", url: "https://www.tablecheck.com/en/shops/ramen-gokan/reserve" }
+  ],
+  "unico-co": [
+    { label: "Pocket Concierge", url: "https://www.pocket-concierge.jp/restaurants/244506" },
+    { label: "Ikyu", url: "https://restaurant.ikyu.com/110980" },
+    { label: "Sito ufficiale", url: "https://unicoco.tokyo/" }
   ],
   // Prenotabile / Consigliata
   "Namba Okonomiyaki Ajinoya Honten": [
@@ -954,6 +1029,26 @@ const BOOK_LINKS = {
   "Kushikatsu Tanaka Oji": [
     { label: "HotPepper", url: "https://www.hotpepper.jp/strJ001136562/" },
     { label: "Sito ufficiale", url: "https://restaurant.kushi-tanaka.com/detail/0033/" }
+  ],
+  "Tsukiji Unitora Nakadori": [
+    { label: "SAVOR JAPAN", url: "https://savorjapan.com/0004038688" },
+    { label: "Sito ufficiale", url: "https://beyondtsukiji-hd.co.jp/shop/unitora-lunch/" }
+  ],
+  "Kato Gyuniku-ten × Ogawa no Uni": [
+    { label: "Ikyu", url: "https://restaurant.ikyu.com/121483" },
+    { label: "OZmall", url: "https://www.ozmall.co.jp/restaurant/9462/" },
+    { label: "Sito ufficiale", url: "https://uniushi.com/reservation/" }
+  ],
+  "UNIHOLIC": [
+    { label: "Ikyu", url: "https://restaurant.ikyu.com/109690" },
+    { label: "OZmall", url: "https://www.ozmall.co.jp/restaurant/5516/" },
+    { label: "Gurunavi", url: "https://r.gnavi.co.jp/1ag8uv6z0000/" }
+  ],
+  "Toritsune Shizendo": [
+    { label: "Sito ufficiale", url: "https://toritunesizendou.com/" }
+  ],
+  "Tamahide": [
+    { label: "Sito ufficiale", url: "http://www.tamahide.co.jp/" }
   ]
 };
 const baseName = s => String(s || '').replace(/\s*\[CHAIN\]$/, '');
@@ -962,12 +1057,13 @@ RISTORANTI.forEach(r => { r.ind = IND[r.nome] || IND[baseName(r.nome)] || ''; })
 
 // Categorie cucina e simboli SVG ad alto contrasto (silhouette piene per lettura immediata)
 const CATS = {
-  noodles: { label: 'Ramen & Noodles',   color: 'var(--cat-noodles)', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 12.2h19c0 4.5-3.8 7.8-8.5 7.8h-2c-4.7 0-8.5-3.3-8.5-7.8Z"/><rect x="8" y="19.6" width="8" height="2" rx="1"/><path d="M5 9 19.6 3.7M7.2 10.4 20.4 6.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>' },
-  fish:    { label: 'Sushi & Pesce',     color: 'var(--cat-fish)',    icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M22 12C20.2 8.2 16.8 6 12.8 6 9.6 6 7 7.6 5.4 9.8L2 7.2v9.6l3.4-2.6C7 16.4 9.6 18 12.8 18c4 0 7.4-2.2 9.2-6Zm-5.4-1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Z"/></svg>' },
-  meat:    { label: 'Carne & Grill',     color: 'var(--cat-meat)',    icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12.5 2.2s6.3 5 6.3 11.4c0 4.2-3 7.6-6.8 7.6s-6.8-3.4-6.8-7.6c0-2.5 1.1-4.7 2.6-6.3 0 1.9 1 3 1.9 3.4-.4-2.4.7-5.9 2.8-8.5ZM12 13.2c-1.4 1.5-1.9 2.6-1.9 3.7 0 1.2.9 2.1 1.9 2.1s1.9-.9 1.9-2.1c0-1.1-.5-2.2-1.9-3.7Z"/></svg>' },
-  street:  { label: 'Street Food',       color: 'var(--cat-street)',  icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.2 20.8 20.6 3.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.8" cy="15.2" r="2.65"/><circle cx="13.2" cy="10.8" r="2.65"/><circle cx="17.6" cy="6.4" r="2.65"/></svg>' },
-  washoku: { label: 'Washoku & Kaiseki', color: 'var(--cat-washoku)', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.8" r="2.1"/><path d="M3.5 16.5a8.5 8.5 0 0 1 17 0Z"/><rect x="2" y="18.2" width="20" height="2.3" rx="1.15"/></svg>' },
-  sweet:   { label: 'Dolci & Caffè',     color: 'var(--cat-sweet)',   icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 9.2H16v6a5 5 0 0 1-5 5H8.5a5 5 0 0 1-5-5v-6Z"/><path d="M16 10.6h1.8a2.8 2.8 0 0 1 0 5.6H16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M7.8 3.6v2.8M11.8 3.6v2.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>' }
+  noodles: { label: 'Ramen & Noodles',     color: 'var(--cat-noodles)', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 12.2h19c0 4.5-3.8 7.8-8.5 7.8h-2c-4.7 0-8.5-3.3-8.5-7.8Z"/><rect x="8" y="19.6" width="8" height="2" rx="1"/><path d="M5 9 19.6 3.7M7.2 10.4 20.4 6.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>' },
+  fish:    { label: 'Sushi & Pesce',       color: 'var(--cat-fish)',    icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M22 12C20.2 8.2 16.8 6 12.8 6 9.6 6 7 7.6 5.4 9.8L2 7.2v9.6l3.4-2.6C7 16.4 9.6 18 12.8 18c4 0 7.4-2.2 9.2-6Zm-5.4-1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3Z"/></svg>' },
+  meat:    { label: 'Carne & Grill',       color: 'var(--cat-meat)',    icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12.5 2.2s6.3 5 6.3 11.4c0 4.2-3 7.6-6.8 7.6s-6.8-3.4-6.8-7.6c0-2.5 1.1-4.7 2.6-6.3 0 1.9 1 3 1.9 3.4-.4-2.4.7-5.9 2.8-8.5ZM12 13.2c-1.4 1.5-1.9 2.6-1.9 3.7 0 1.2.9 2.1 1.9 2.1s1.9-.9 1.9-2.1c0-1.1-.5-2.2-1.9-3.7Z"/></svg>' },
+  street:  { label: 'Street Food & Gyoza', color: 'var(--cat-street)',  icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.2 20.8 20.6 3.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.8" cy="15.2" r="2.65"/><circle cx="13.2" cy="10.8" r="2.65"/><circle cx="17.6" cy="6.4" r="2.65"/></svg>' },
+  izakaya: { label: 'Izakaya & Oden',      color: 'var(--cat-izakaya)', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="11" y="1.6" width="2" height="2.6" rx="1"/><rect x="7.8" y="4" width="8.4" height="2.1" rx="1"/><path d="M6.3 9.8C6.8 7.8 8.6 7 12 7s5.2.8 5.7 2.8H6.3Z"/><path d="M5.5 11h13c.2.9.2 1.8 0 2.7h-13c-.2-.9-.2-1.8 0-2.7Z"/><path d="M6.3 14.9h11.4c-.5 2-2.3 2.8-5.7 2.8s-5.2-.8-5.7-2.8Z"/><rect x="7.8" y="18.6" width="8.4" height="2.1" rx="1"/><rect x="11" y="20.4" width="2" height="2.3" rx="1"/></svg>' },
+  washoku: { label: 'Washoku & Kaiseki',   color: 'var(--cat-washoku)', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.8" r="2.1"/><path d="M3.5 16.5a8.5 8.5 0 0 1 17 0Z"/><rect x="2" y="18.2" width="20" height="2.3" rx="1.15"/></svg>' },
+  sweet:   { label: 'Dolci & Caffè',       color: 'var(--cat-sweet)',   icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 9.2H16v6a5 5 0 0 1-5 5H8.5a5 5 0 0 1-5-5v-6Z"/><path d="M16 10.6h1.8a2.8 2.8 0 0 1 0 5.6H16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M7.8 3.6v2.8M11.8 3.6v2.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>' }
 };
 // Colori pin per stato prenotazione (verde = già prenotato, rosso = obbligatoria, ambra = prenotabile/consigliata, blu = solo walk-in)
 const RES_TIERS = {
@@ -1031,14 +1127,27 @@ const MEAL_RULES = {
   "Miko Shokudo": "lunch",
   "Sosakumen Kobo Nakiryu": "lunch",
   "Japanese Ramen Gokan": "lunch",
+  "Chitose Honten": "lunch",
+  "Udon Kyutaro": "lunch",
+  "Takoyaki Tachibana": "lunch",
+  "Ganso Shio Daifuku Mizuno": "lunch",
+  "Kizu Uoichi Shokudo": "lunch",
+  "Nishijin Toriiwaro": "lunch",
+  "Nakaya": "lunch",
+  "Kaisendon Oedo": "lunch",
+  "Dote no Iseya": "lunch",
+  "Katsudon-ya Zuicho": "lunch",
+  "Kitsuneya": "lunch",
   "Torisho Ishii": "dinner",
   "Cena vegetariana buddista": "dinner",
   "Kohaku": "dinner",
+  "Takoume Honten": "dinner",
   "Ryuguden (cena kaiseki)": "dinner",
   "Kikuta": "dinner",
   "Sagoemon Dogenzaka": "dinner",
   "Fukutaro Honten": "wknd-lunch",
   "Tokiwatei – 0-second lemon sour Sendai Horumon Yakiniku Sakaba": "wknd-lunch",
+  "UNIHOLIC": "wknd-lunch",
   "Sushi Kuni": "sun-lunch"
 };
 
@@ -1049,12 +1158,20 @@ const CLOSED_DAYS = {
   "Dotonbori Imai Main Shop": [3],
   "Muteppou Osaka-ten": [1],
   "Yaekatsu": [4],
+  "Chitose Honten": [2, 5],
+  "Udon Kyutaro": [0],
+  "Kizu Uoichi Shokudo": [3],
+  "Takoyaki Tachibana": [3],
   "Soba Roujina": [1],
   "Nijo Kizuki": [0],
   "Oryori Menami": [3],
   "Okakita": [2, 3],
   "Honke Daiichi Asahi Honten": [4],
   "Men-ya Gokkei Ichijoji Honten": [1],
+  "Kyogoku Stand": [2],
+  "Tatsumi": [4],
+  "Izuju": [3, 4],
+  "Nishijin Toriiwaro": [4],
   "Unagi Tei Tomoei": [4, 5],
   "Takeyabu Hakone-ten": [3],
   "Fukuya": [2, 3],
@@ -1070,7 +1187,42 @@ const CLOSED_DAYS = {
   "Tonkatsu Hinata": [0],
   "Soba Osame": [1, 2],
   "Sosakumen Kobo Nakiryu": [0],
-  "Japanese Ramen Gokan": [1, 2]
+  "Japanese Ramen Gokan": [1, 2],
+  "Maruken Suisan": [1, 3],
+  "Kameido Gyoza Honten": [2],
+  "Sobayoshi Honten": [6, 0],
+  "Nakaya": [0, 3],
+  "Kaisendon Oedo": [0, 3],
+  "Dote no Iseya": [2, 3],
+  "Toritsune Shizendo": [0],
+  "Katsudon-ya Zuicho": [0],
+  "Kitsuneya": [0, 3]
+};
+
+// Tag specialità trasversali alle categorie ('donburi' = serve donburi/unaju, 'uni' = riccio di mare fresco)
+const PLACE_TAGS = {
+  "Dotonbori Imai Main Shop": ["donburi"],
+  "Kizu Uoichi Shokudo": ["donburi", "uni"],
+  "Nishijin Toriiwaro": ["donburi"],
+  "Tendon Makino Kyoto Teramachi": ["donburi"],
+  "Unagi Tei Tomoei": ["donburi"],
+  "Akimoto": ["donburi"],
+  "Oryori Tomiyama": ["donburi"],
+  "Nihonbashi Kaisen Don Tsujihan Honten": ["donburi", "uni"],
+  "Miko Shokudo": ["donburi", "uni"],
+  "Tsukiji Unitora Nakadori": ["donburi", "uni"],
+  "Sushi Kuni": ["donburi", "uni"],
+  "Nakaya": ["donburi", "uni"],
+  "Kaisendon Oedo": ["donburi", "uni"],
+  "unico-co": ["uni"],
+  "Kato Gyuniku-ten × Ogawa no Uni": ["donburi", "uni"],
+  "UNIHOLIC": ["donburi", "uni"],
+  "Dote no Iseya": ["donburi"],
+  "Kaneko Hannosuke Nihonbashi Honten": ["donburi"],
+  "Toritsune Shizendo": ["donburi"],
+  "Tamahide": ["donburi"],
+  "Katsudon-ya Zuicho": ["donburi"],
+  "Kitsuneya": ["donburi"]
 };
 const GIORNI_SHORT = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
 const GIORNI_FULL = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
@@ -1089,6 +1241,8 @@ HOTELS.forEach(h => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isChain = r => /\[CHAIN\]$/.test(r.nome);
+const getPlaceTags = r => PLACE_TAGS[baseName(r.nome)] || [];
+const hasTag = (r, tag) => getPlaceTags(r).includes(tag);
 const isCashOnly = r => /(solo contanti|no carte|solo banconote|(?:^|;\s*)contanti(?:\s*;|$))/i.test((r.info || '') + '; ' + (r.prenotazione || ''));
 function isWalkIn(r) {
   if (r.pr.length) return false;
@@ -1150,7 +1304,8 @@ function openHoursStatus(r, t) {
     const picked = segs.find(s => {
       const l = s.toLowerCase();
       if (/sab[–\-]dom/.test(l)) return isWknd;
-      if (/lun[–\-]ven/.test(l)) return !isWknd;
+      if (/^sab\b/.test(l)) return t.dow === 6;
+      if (/(?:lun[–\-]ven|mar,\s*gio[–\-]ven)/.test(l)) return !isWknd;
       if (/dom/.test(l) && !/mar[–\-]sab/.test(l)) return isSun;
       if (/mar[–\-]sab/.test(l)) return !isSun;
       return false;
@@ -1259,14 +1414,19 @@ function closedInfo(r, choice) {
   const days = CLOSED_DAYS[key] || [];
   if (choice === 'oggi') {
     const t = tokyoNow();
-    const dow = t.dow, dom = t.day, month = t.month, nth = Math.ceil(dom / 7);
+    const year = t.year, dow = t.dow, dom = t.day, month = t.month, nth = Math.ceil(dom / 7);
+    const isToyosuSpecialOpen = (key === 'Nakaya' || key === 'Kaisendon Oedo') && year === 2026 && month === 12 && (dom === 27 || dom === 30);
     let reason = '';
-    if (days.includes(dow)) reason = GIORNI_FULL[dow];
+    if (days.includes(dow) && !isToyosuSpecialOpen) reason = GIORNI_FULL[dow];
     else if (key === 'Menya Shichisai' && dow === 2 && nth === 3) reason = '3° martedì del mese';
     else if (key === 'Yaekatsu' && dow === 3 && nth === 3) reason = '3° mercoledì del mese';
     else if (key === 'Dotonbori Imai Main Shop' && dow === 2 && nth === 4 && month !== 12) reason = '4° martedì del mese';
     else if (key === 'Aizuya Namba Walk' && dow === 3 && nth === 3 && month % 2 === 1) reason = '3° mercoledì (mesi dispari)';
     else if (key === 'Yudofu Sagano' && ((month === 12 && dom >= 30) || (month === 1 && dom === 1))) reason = '30/12–1/1';
+    else if ((key === 'Nakaya' || key === 'Kaisendon Oedo' || key === 'UNIHOLIC') && ((month === 12 && dom >= 31) || (month === 1 && dom <= 4))) reason = '31/12–4/1';
+    else if (key === 'Nishijin Toriiwaro' && ((month === 12 && dom >= 28) || (month === 1 && dom <= 10))) reason = '28/12–10/1';
+    else if (key === 'Kato Gyuniku-ten × Ogawa no Uni' && month === 1 && dom === 1) reason = '1/1';
+    else if (key === 'Kaneko Hannosuke Nihonbashi Honten' && year === 2026 && ((month === 11 && dom >= 17) || (month === 12 && dom <= 7))) reason = 'chiuso per lavori fino al 7/12';
     if (reason) return { closed: true, closedAllDay: true, closedNow: false, badge: 'Chiuso oggi', detail: 'Attenzione: risulta chiuso oggi in Giappone (' + reason + ')' };
     const hrs = openHoursStatus(r, t);
     if (hrs.known && !hrs.open) {
@@ -1596,7 +1756,7 @@ let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", cat
 let userPos = null, userMarker = null, userCircle = null, locateBtnEl = null;
 let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false, eventPinMarker = null, selectedHotel = null;
 let calYear = 2026, calMonth = 11, agendaSelectedDate = "", agendaTab = "programma", editingEvent = null;
-const filters = { near: false, walkin: false, open: false, nochain: false, star: false, todo: false, card: false };
+const filters = { near: false, walkin: false, open: false, donburi: false, uni: false, nochain: false, star: false, todo: false, card: false };
 const savedScroll = { elenco: 0, agenda: 0, alloggi: 0 };
 const isTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const isMobileLayout = () => window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
@@ -1672,6 +1832,8 @@ function showMapCardPlace(i) {
     : (showClosedNow
       ? `<span class="tag soon">${esc(cl.badge)}</span>`
       : (r.pr.length ? '<span class="tag book-solid">Prenotato</span>' : (isCashOnly(r) ? `<span class="tag cash">${ICONS.cash}Contanti</span>` : '')));
+  const specTags = (hasTag(r, 'donburi') ? '<span class="tag donburi">Donburi</span>' : '')
+    + (hasTag(r, 'uni') ? '<span class="tag uni">Uni</span>' : '');
   card.innerHTML = `
     <div class="mc-top">
       ${catDotHtml(r)}
@@ -1681,7 +1843,7 @@ function showMapCardPlace(i) {
           <button type="button" class="mc-close" aria-label="Chiudi anteprima">×</button>
         </div>
         <div class="mc-sub">${esc(r.citta)}${r.zona && r.zona !== '—' ? ' · ' + esc(r.zona) : ''}${r.cosa ? ' · ' + esc(r.cosa) : ''}</div>
-        ${(tlog || distTag || statusTag) ? `<div class="mc-meta">${tlog}${distTag}${statusTag}</div>` : ''}
+        ${(tlog || distTag || statusTag || specTags) ? `<div class="mc-meta">${tlog}${distTag}${statusTag}${specTags}</div>` : ''}
       </div>
     </div>
     <div class="mc-acts">
@@ -1976,8 +2138,11 @@ function popupFor(r) {
   const sub = esc(r.citta) + (r.zona && r.zona !== '—' ? ' · ' + esc(r.zona) : '')
     + (r.tabelog ? ' · ★ ' + esc(r.tabelog) : '')
     + (userPos ? ' · ' + esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng))) : '');
+  const specTags = (hasTag(r, 'donburi') ? '<span class="tag donburi">Donburi</span>' : '')
+    + (hasTag(r, 'uni') ? '<span class="tag uni">Uni</span>' : '');
+  const tagsHtml = specTags ? `<div class="pop-tags">${specTags}</div>` : '';
   const warn = cl.closed ? `<div class="pop-warn">${esc(cl.badge)}</div>` : '';
-  return `<div class="pop"><strong>${esc(baseName(r.nome))}</strong><small>${sub}</small>${warn}<a href="${mapsUrl(r)}" target="_blank" rel="noopener">Apri in Google Maps ↗</a></div>`;
+  return `<div class="pop"><strong>${esc(baseName(r.nome))}</strong><small>${sub}</small>${tagsHtml}${warn}<a href="${mapsUrl(r)}" target="_blank" rel="noopener">Apri in Google Maps ↗</a></div>`;
 }
 function pinZIndex(r, isSel) {
   if (isSel) return 1200;
@@ -2229,6 +2394,8 @@ function matchesAllFilters(r) {
   if (mealFilter && !mealAvailability(r, activeDow())[mealFilter]) return false;
   if (priceFilter && !budgetTiers(r, mealFilter).has(Number(priceFilter))) return false;
   if (filters.walkin && !isWalkIn(r)) return false;
+  if (filters.donburi && !hasTag(r, 'donburi')) return false;
+  if (filters.uni && !hasTag(r, 'uni')) return false;
   if (filters.nochain && isChain(r)) return false;
   if (filters.card && isCashOnly(r)) return false;
   if (filters.open && closedInfo(r, dayChoice).closed) return false;
@@ -2237,7 +2404,8 @@ function matchesAllFilters(r) {
   if (filters.todo && st.done) return false;
   if (searchQuery) {
     const catLbl = (CATS[r.cat] && CATS[r.cat].label) || '';
-    const hay = norm(r.nome + ' ' + r.cosa + ' ' + r.zona + ' ' + r.citta + ' ' + r.info + ' ' + r.orari + ' ' + r.premi.join(' ') + ' ' + catLbl + ' ' + getPlaceNote(r));
+    const tagTxt = getPlaceTags(r).map(t => t === 'uni' ? 'uni riccio di mare' : t).join(' ');
+    const hay = norm(r.nome + ' ' + r.cosa + ' ' + r.zona + ' ' + r.citta + ' ' + r.info + ' ' + r.orari + ' ' + r.premi.join(' ') + ' ' + catLbl + ' ' + tagTxt + ' ' + getPlaceNote(r));
     if (!searchQuery.split(/\s+/).every(tok => hay.includes(tok))) return false;
   }
   return true;
@@ -3039,6 +3207,8 @@ function badgesHtml(r, opts = {}) {
   }
   if (isCashOnly(r)) out.push(`<span class="tag cash">${ICONS.cash}Contanti</span>`);
   if (getPlaceNote(r).trim()) out.push(`<span class="tag note">${ICONS.note}Nota</span>`);
+  if (hasTag(r, 'donburi')) out.push('<span class="tag donburi">Donburi</span>');
+  if (hasTag(r, 'uni')) out.push('<span class="tag uni">Uni</span>');
   (r.premi || []).forEach(p => {
     const isHyaku = /hyakumeiten/i.test(p);
     out.push(`<span class="tag award${isHyaku ? ' hyaku' : ''}">${esc(p)}</span>`);
@@ -3156,7 +3326,7 @@ function syncMapOverlay() {
   }
   const filterPill = $('map-filter-pill');
   if (filterPill) {
-    const hasExtra = Boolean(searchQuery || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || filters.walkin || filters.star || filters.nochain || filters.todo || filters.card);
+    const hasExtra = Boolean(searchQuery || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || filters.walkin || filters.donburi || filters.uni || filters.star || filters.nochain || filters.todo || filters.card);
     if (hasMap && hasExtra) {
       let cityTotal = 0, matched = 0;
       RISTORANTI.forEach(r => {
@@ -3463,7 +3633,7 @@ function syncFilterUI() {
   if (openBtn) {
     openBtn.textContent = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + GIORNI_SHORT[Number(dayChoice)]);
   }
-  const anyActive = drawerCount > 0 || filters.near || filters.open || filters.walkin || filters.star || !!searchQuery;
+  const anyActive = drawerCount > 0 || filters.near || filters.open || filters.walkin || filters.donburi || filters.uni || filters.star || !!searchQuery;
   $('btn-reset-quick').hidden = !anyActive;
 }
 
