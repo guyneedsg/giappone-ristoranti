@@ -54,6 +54,8 @@
     --tag-donburi-soft:#f8e8df;
     --tag-uni:#b45309;
     --tag-uni-soft:#feecc8;
+    --sight:#7b3e8c;
+    --sight-soft:#f4ebf7;
     --font-sans:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;
     --font-serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
   }
@@ -65,6 +67,12 @@
   #map { width:100%; height:100%; position:relative; z-index:1; background:#ebe6dc; }
   .leaflet-tile-pane { filter:saturate(.72) sepia(.11) brightness(1.03) contrast(.96); }
   #map-overlay-top, #map-filter-pill, #map-card, #map-filter-sheet { display:none; }
+  #map-layer-bar { display:inline-flex; align-items:center; gap:4px; position:absolute; top:12px; left:50%; transform:translateX(-50%); z-index:640; padding:4px; border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid var(--line); box-shadow:0 4px 16px rgba(26,25,23,.14); }
+  .mlb-btn { font:inherit; font-size:.75rem; font-weight:700; padding:5px 11px; border:0; border-radius:999px; background:transparent; color:var(--ink-3); cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; transition:background .15s, color .15s, opacity .15s; }
+  .mlb-btn svg { width:13px; height:13px; flex-shrink:0; }
+  .mlb-btn:hover { color:var(--ink); }
+  .mlb-btn.on[data-layer="food"] { background:var(--ink); color:#fffdf9; }
+  .mlb-btn.on[data-layer="sights"] { background:var(--sight); color:#fffdf9; }
   aside#sheet { order:-1; background:var(--surface); border-right:1px solid var(--line); box-shadow:4px 0 24px rgba(26,25,23,.05); display:flex; flex-direction:column; min-height:0; overflow:hidden; position:relative; z-index:4; }
 
   /* Desktop Editorial Header & Segmented Control */
@@ -78,6 +86,18 @@
   .seg-nav button { font:inherit; font-size:.79rem; font-weight:600; padding:5px 11px; border:0; border-radius:8px; background:transparent; color:var(--ink-2); cursor:pointer; white-space:nowrap; transition:background .15s, color .15s, box-shadow .15s; }
   .seg-nav button:hover { color:var(--ink); }
   .seg-nav button.on { background:var(--surface); color:var(--ink); box-shadow:0 1px 4px rgba(26,25,23,.1); }
+
+  /* Option A Mode Switch: Mangiare | Da vedere */
+  .mode-switch { display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; border-radius:12px; background:var(--surface-soft); }
+  .mode-switch button { font:inherit; font-size:.8rem; font-weight:700; padding:6px 10px; border:0; border-radius:9px; background:transparent; color:var(--ink-2); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; transition:background .15s, color .15s, box-shadow .15s; }
+  .mode-switch button svg { width:14px; height:14px; flex-shrink:0; }
+  .mode-switch button:hover { color:var(--ink); }
+  .mode-switch button.on { background:var(--surface); color:var(--ink); box-shadow:0 1px 4px rgba(26,25,23,.11); }
+  .mode-switch button.on[data-mode="food"] { color:var(--vermilion); }
+  .mode-switch button.on[data-mode="sights"] { color:var(--sight); }
+  .ms-cnt { font-size:.69rem; font-weight:800; font-variant-numeric:tabular-nums; padding:1px 6px; border-radius:999px; background:rgba(26,25,23,.06); color:var(--ink-2); line-height:1.35; }
+  .mode-switch button.on[data-mode="food"] .ms-cnt { background:var(--vermilion-soft); color:var(--vermilion); }
+  .mode-switch button.on[data-mode="sights"] .ms-cnt { background:var(--sight-soft); color:var(--sight); }
 
   /* Unified Search + Filter Pill */
   #elenco-controls { display:flex; flex-direction:column; gap:9px; margin-top:12px; }
@@ -103,20 +123,22 @@
   #chips button { font:inherit; font-size:.79rem; font-weight:600; padding:6px 12px; border:0; background:var(--surface-soft); border-radius:999px; cursor:pointer; color:var(--ink-2); white-space:nowrap; flex-shrink:0; transition:background .15s, color .15s, transform .1s; }
   #chips button:hover { background:var(--surface-hover); color:var(--ink); }
   #chips button.on { background:var(--ink); color:#fffdf9; }
-  #filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-  #filters button, .filter-drawer-row button, .mfs-toggles button { font:inherit; font-size:.76rem; font-weight:600; padding:6px 11px; border:1px solid var(--line-strong); background:var(--surface); border-radius:999px; cursor:pointer; color:var(--ink-2); white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:4px; transition:background .15s, border-color .15s, color .15s, opacity .15s; }
-  #filters button svg, .filter-drawer-row button svg, .mfs-toggles button svg { width:13px; height:13px; flex-shrink:0; }
-  #filters button:hover, .filter-drawer-row button:hover, .mfs-toggles button:hover { background:var(--surface-soft); color:var(--ink); }
-  #filters button.on, .filter-drawer-row button.on, .mfs-toggles button.on { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
-  #filters button[data-f="star"].on, .mfs-toggles button[data-f="star"].on { background:var(--gold); border-color:var(--gold); color:#fff; }
-  #filters button[data-f="open"].on, .mfs-toggles button[data-f="open"].on { background:var(--accent); border-color:var(--accent); color:#fff; }
-  #filters button[data-f="near"].on { background:var(--hotel); border-color:var(--hotel); color:#fff; }
+  #filters, #sight-filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  #filters button, #sight-filters button, .filter-drawer-row button, .mfs-toggles button { font:inherit; font-size:.76rem; font-weight:600; padding:6px 11px; border:1px solid var(--line-strong); background:var(--surface); border-radius:999px; cursor:pointer; color:var(--ink-2); white-space:nowrap; flex-shrink:0; display:inline-flex; align-items:center; gap:4px; transition:background .15s, border-color .15s, color .15s, opacity .15s; }
+  #filters button svg, #sight-filters button svg, .filter-drawer-row button svg, .mfs-toggles button svg { width:13px; height:13px; flex-shrink:0; }
+  #filters button:hover, #sight-filters button:hover, .filter-drawer-row button:hover, .mfs-toggles button:hover { background:var(--surface-soft); color:var(--ink); }
+  #filters button.on, #sight-filters button.on, .filter-drawer-row button.on, .mfs-toggles button.on { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
+  #filters button[data-f="star"].on, #sight-filters button[data-sf="star"].on, .mfs-toggles button[data-f="star"].on { background:var(--gold); border-color:var(--gold); color:#fff; }
+  #filters button[data-f="open"].on, #sight-filters button[data-sf="open"].on, .mfs-toggles button[data-f="open"].on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #filters button[data-f="near"].on, #sight-filters button[data-sf="near"].on { background:var(--hotel); border-color:var(--hotel); color:#fff; }
+  #sight-filters button[data-sf="free"].on { background:var(--accent); border-color:var(--accent); color:#fffdf9; }
+  #sight-filters button[data-scat].on { background:var(--sight); border-color:var(--sight); color:#fffdf9; }
   #filters button[data-f="donburi"].on, .mfs-toggles button[data-f="donburi"].on { background:var(--tag-donburi); border-color:var(--tag-donburi); color:#fffdf9; }
   #filters button[data-f="uni"].on, .mfs-toggles button[data-f="uni"].on { background:var(--tag-uni); border-color:var(--tag-uni); color:#fffdf9; }
   button[data-f="award"].on { background:var(--ink) !important; border-color:var(--ink) !important; color:#f6d97e !important; }
-  #filters button .pill-n, .mfs-toggles button .pill-n, .dish-chip .pill-n { font-size:.69rem; opacity:.72; font-variant-numeric:tabular-nums; font-weight:700; }
-  #filters button.on .pill-n, .mfs-toggles button.on .pill-n, .dish-chip.on .pill-n { opacity:.86; }
-  #filters button.zero:not(.on), .mfs-toggles button.zero:not(.on), .dish-chip.zero:not(.on) { opacity:.46; }
+  #filters button .pill-n, #sight-filters button .pill-n, .mfs-toggles button .pill-n, .dish-chip .pill-n { font-size:.69rem; opacity:.72; font-variant-numeric:tabular-nums; font-weight:700; }
+  #filters button.on .pill-n, #sight-filters button.on .pill-n, .mfs-toggles button.on .pill-n, .dish-chip.on .pill-n { opacity:.86; }
+  #filters button.zero:not(.on), #sight-filters button.zero:not(.on), .mfs-toggles button.zero:not(.on), .dish-chip.zero:not(.on) { opacity:.46; }
   .reset-quick { border-color:transparent !important; color:var(--vermilion) !important; background:var(--vermilion-soft) !important; font-weight:700 !important; }
 
   /* Active Filter Summary Chips */
@@ -177,6 +199,8 @@
   .cat-dot { width:30px; height:30px; border-radius:10px; color:#fffdf9; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; box-shadow:0 2px 5px rgba(26,25,23,.14); }
   .cat-dot.stay { background:var(--hotel) !important; box-shadow:0 0 0 2px var(--accent), 0 2px 5px rgba(26,25,23,.15); }
   .cat-dot.book { background:var(--book) !important; }
+  .cat-dot.sight { background:#fffdf9 !important; color:var(--sight); border:2px solid var(--sight); box-shadow:0 2px 5px rgba(123,62,140,.16); }
+  .cat-dot.sight.book { color:var(--book); border-color:var(--book); box-shadow:0 2px 5px rgba(44,94,74,.2); }
   .cat-dot svg { width:17px; height:17px; }
   .row-body { flex:1; min-width:0; }
   .row-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
@@ -199,6 +223,8 @@
   .tag { display:inline-flex; align-items:center; gap:3px; font-size:.68rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); vertical-align:middle; line-height:1.45; }
   .tag svg { width:10px; height:10px; flex-shrink:0; }
   .tag.book-solid { background:var(--book); color:#fffdf9; }
+  .tag.free { background:var(--accent-soft); color:var(--accent); box-shadow:inset 0 0 0 1px rgba(44,94,74,.2); }
+  .tag.sight-cat { background:var(--sight-soft); color:var(--sight); box-shadow:inset 0 0 0 1px rgba(123,62,140,.2); }
   .tag.cash { background:var(--gold-soft); color:var(--gold); }
   .tag.closed { background:var(--warn-soft); color:var(--warn); }
   .tag.soon { background:var(--surface-soft); color:var(--ink-2); font-weight:600; }
@@ -253,6 +279,8 @@
   .btn-sm.agenda-add:hover { background:#f7dfd7; }
   .btn-sm.indigo { background:var(--hotel-soft); border-color:transparent; color:var(--hotel) !important; }
   .btn-sm.indigo:hover { background:#dde4f1; }
+  .btn-sm.plum { background:var(--sight-soft); border-color:transparent; color:var(--sight) !important; }
+  .btn-sm.plum:hover { background:#ead9f0; }
   .btn-sm.danger { color:var(--warn); border-color:#fecaca; background:var(--surface); }
   .btn-sm.danger:hover { background:var(--warn-soft); }
 
@@ -321,12 +349,18 @@
   .pin.hotel svg { width:12px; height:12px; }
   .pin.stay { width:24px; height:24px; border-radius:7px; background:#fffdf9 !important; color:var(--book); border:2px solid var(--book); box-shadow:0 2px 6px rgba(26,25,23,.24); }
   .pin.stay svg { width:13px; height:13px; }
+  .pin.sight { width:24px; height:24px; border-radius:6px; background:#fffdf9 !important; color:var(--sight); border:2px solid var(--sight); box-shadow:0 2px 7px rgba(123,62,140,.26); transform:rotate(45deg); }
+  .pin.sight svg { width:13px; height:13px; transform:rotate(-45deg); }
+  .pin.sight.book { color:var(--book); border-color:var(--book); box-shadow:0 0 0 1.5px rgba(44,94,74,.22), 0 2px 7px rgba(26,25,23,.28); }
   .pin.star { box-shadow:0 0 0 2.5px #f59e0b, 0 3px 9px rgba(26,25,23,.38); }
   .pin.star::after { content:"★"; position:absolute; top:-7px; right:-6px; font-size:11px; line-height:1; color:#f59e0b; text-shadow:0 0 3px #fffdf9, 0 0 4px #fffdf9; }
+  .pin.sight.star::after { transform:rotate(-45deg); top:-9px; right:-4px; }
   .pin.done { opacity:.4; filter:grayscale(.5); }
   .pin.sel { transform:scale(1.28); opacity:1 !important; filter:none !important; box-shadow:0 0 0 4px rgba(198,67,43,.35), 0 5px 14px rgba(26,25,23,.42); }
   .pin.hotel.sel { background:var(--hotel) !important; color:#fffdf9; border-color:#fffdf9; box-shadow:0 0 0 4px rgba(59,91,140,.32), 0 5px 14px rgba(26,25,23,.4); }
   .pin.stay.sel { background:var(--book) !important; color:#fffdf9; border-color:#fffdf9; box-shadow:0 0 0 4px rgba(44,94,74,.32), 0 5px 14px rgba(26,25,23,.4); }
+  .pin.sight.sel { transform:rotate(45deg) scale(1.26); background:var(--sight) !important; color:#fffdf9; border-color:#fffdf9; box-shadow:0 0 0 4px rgba(123,62,140,.34), 0 5px 14px rgba(26,25,23,.42); }
+  .pin.sight.book.sel { background:var(--book) !important; box-shadow:0 0 0 4px rgba(44,94,74,.34), 0 5px 14px rgba(26,25,23,.42); }
   .gps-dot { width:16px; height:16px; border-radius:50%; background:#2563eb; border:3px solid #fffdf9; box-shadow:0 0 0 6px rgba(37,99,235,.22), 0 2px 5px rgba(0,0,0,.3); }
 
   /* Frosted Warm Leaflet Controls */
@@ -357,6 +391,8 @@
   .legend-pin { width:22px; height:22px; border-radius:50%; color:#fffdf9; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 1px 3px rgba(26,25,23,.22); }
   .legend-pin svg { width:13px; height:13px; }
   .legend-pin.hotel { border-radius:6px; background:#fffdf9; color:var(--hotel); border:1.8px solid var(--hotel); }
+  .legend-pin.sight { width:19px; height:19px; margin:1.5px; border-radius:5px; background:#fffdf9; color:var(--sight); border:1.8px solid var(--sight); transform:rotate(45deg); }
+  .legend-pin.sight svg { width:11px; height:11px; transform:rotate(-45deg); }
   .legend-pin.book { background:var(--book); }
   .legend-pin.req { background:var(--res-req); }
   .legend-pin.opt { background:var(--res-opt); }
@@ -593,13 +629,17 @@
     .leaflet-top { top:calc(56px + env(safe-area-inset-top)); }
 
     /* Floating Top City & Filter Strip over Full-Screen Mobile Map */
-    #map-overlay-top { display:flex; align-items:center; gap:6px; position:absolute; top:calc(12px + env(safe-area-inset-top)); left:10px; right:10px; z-index:650; pointer-events:none; }
+    #map-layer-bar { display:none; }
+    #map-overlay-top { display:flex; align-items:center; gap:5px; position:absolute; top:calc(12px + env(safe-area-inset-top)); left:10px; right:10px; z-index:650; pointer-events:none; }
     .map-chips-scroll { display:flex; align-items:center; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:2px 26px 2px 2px; flex:1; min-width:0; pointer-events:auto; -webkit-mask-image:linear-gradient(to right, #000 92%, transparent 100%); mask-image:linear-gradient(to right, #000 92%, transparent 100%); }
     .map-chips-scroll::-webkit-scrollbar { display:none; }
     .map-chip { font:inherit; font-size:.78rem; font-weight:700; padding:7px 12px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; white-space:nowrap; flex-shrink:0; }
     .map-chip.on { background:var(--ink); color:#fffdf9; border-color:var(--ink); }
-    .map-open-pill { pointer-events:auto; font:inherit; font-size:.76rem; font-weight:700; padding:7px 11px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink-2); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; white-space:nowrap; flex-shrink:0; }
+    .map-open-pill { pointer-events:auto; font:inherit; font-size:.75rem; font-weight:700; padding:7px 10px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink-2); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; white-space:nowrap; flex-shrink:0; }
     .map-open-pill.on { background:var(--accent); color:#fffdf9; border-color:var(--accent); }
+    .map-sight-btn { pointer-events:auto; font:inherit; width:33px; height:33px; padding:0; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink-3); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .map-sight-btn svg { width:15px; height:15px; }
+    .map-sight-btn.on { background:var(--sight); border-color:var(--sight); color:#fffdf9; }
     .map-filter-btn { pointer-events:auto; font:inherit; height:33px; padding:0 10px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; flex-shrink:0; }
     .map-filter-btn svg { width:15px; height:15px; flex-shrink:0; }
     .map-filter-btn.has-active, .map-filter-btn.open { background:var(--vermilion-soft); border-color:rgba(198,67,43,.28); color:var(--vermilion); }
@@ -611,6 +651,11 @@
     .mfs-title { font-family:var(--font-serif); font-size:1.05rem; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:7px; }
     .mfs-count { font-family:var(--font-sans); font-size:.73rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink-2); background:var(--surface-soft); padding:2px 8px; border-radius:999px; }
     .mfs-head-acts { display:flex; align-items:center; gap:6px; }
+    .mfs-layers { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .mfs-layers button { font:inherit; font-size:.8rem; font-weight:700; padding:7px 10px; border:1px solid var(--line-strong); border-radius:11px; background:var(--surface); color:var(--ink-3); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+    .mfs-layers button svg { width:14px; height:14px; }
+    .mfs-layers button.on[data-layer="food"] { background:var(--ink); border-color:var(--ink); color:#fffdf9; }
+    .mfs-layers button.on[data-layer="sights"] { background:var(--sight); border-color:var(--sight); color:#fffdf9; }
     .mfs-toggles { display:flex; flex-wrap:wrap; gap:6px; }
     .mfs-toggles button { padding:7px 11px; font-size:.79rem; }
     .mfs-apply { width:100%; justify-content:center; padding:10px 14px; font-size:.86rem; }
@@ -635,10 +680,10 @@
     #elenco-controls { margin-top:0; gap:8px; }
     #search { font-size:16px; padding:8px 2px; }
     .filter-trigger { height:36px; padding:0 11px; }
-    #chips, #filters, #active-filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:2px; padding-right:26px; -webkit-mask-image:linear-gradient(to right, #000 92%, transparent 100%); mask-image:linear-gradient(to right, #000 92%, transparent 100%); }
-    #chips::-webkit-scrollbar, #filters::-webkit-scrollbar, #active-filters::-webkit-scrollbar { display:none; }
+    #chips, #filters, #sight-filters, #active-filters { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:2px; padding-right:26px; -webkit-mask-image:linear-gradient(to right, #000 92%, transparent 100%); mask-image:linear-gradient(to right, #000 92%, transparent 100%); }
+    #chips::-webkit-scrollbar, #filters::-webkit-scrollbar, #sight-filters::-webkit-scrollbar, #active-filters::-webkit-scrollbar { display:none; }
     #chips button { padding:7px 13px; font-size:.82rem; }
-    #filters button { padding:7px 12px; font-size:.8rem; }
+    #filters button, #sight-filters button { padding:7px 12px; font-size:.8rem; }
     .filter-drawer { max-height:56dvh; overflow:auto; -webkit-overflow-scrolling:touch; }
     .filter-drawer select, #map-filter-sheet select, #place-note, .item textarea, .ev-form input, .ev-form select, .ev-form textarea, .todo-add-form input, .note-area, .fx-rate-inp { font-size:16px; }
     .filter-drawer-row button { padding:8px 12px; font-size:.82rem; }
@@ -682,9 +727,14 @@
 <div id="app">
   <div id="map-stage">
     <div id="map"></div>
+    <div id="map-layer-bar" role="group" aria-label="Livelli sulla mappa">
+      <button type="button" class="mlb-btn on" data-layer="food" aria-pressed="true" title="Mostra/nascondi ristoranti sulla mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a8 8 0 0 1-16 0Z"/><path d="M7 19h10"/><path d="M5 8l14-4"/></svg><span>Ristoranti</span></button>
+      <button type="button" class="mlb-btn on" data-layer="sights" aria-pressed="true" title="Mostra/nascondi templi e attrazioni sulla mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7q9-2 18 0"/><path d="M5 11h14"/><path d="M7 7v14M17 7v14"/><path d="M12 7v4"/></svg><span>Da vedere</span></button>
+    </div>
     <div id="map-overlay-top">
       <div class="map-chips-scroll" id="map-chips"></div>
       <button type="button" id="map-open-toggle" class="map-open-pill" title="Mostra solo aperti">Aperti</button>
+      <button type="button" id="map-sights-toggle" class="map-sight-btn on" aria-pressed="true" title="Mostra/nascondi templi e attrazioni" aria-label="Mostra/nascondi templi e attrazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7q9-2 18 0"/><path d="M5 11h14"/><path d="M7 7v14M17 7v14"/><path d="M12 7v4"/></svg></button>
       <button type="button" id="map-filter-btn" class="map-filter-btn" aria-expanded="false" aria-controls="map-filter-sheet" title="Filtri mappa" aria-label="Filtri mappa">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg><span id="map-filter-badge" class="f-badge" hidden></span>
       </button>
@@ -698,6 +748,10 @@
           <button type="button" id="mfs-reset" class="drawer-reset">Azzera</button>
           <button type="button" id="mfs-close" class="mc-close" aria-label="Chiudi filtri mappa">×</button>
         </div>
+      </div>
+      <div class="mfs-layers" role="group" aria-label="Livelli mappa">
+        <button type="button" class="on" data-layer="food" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a8 8 0 0 1-16 0Z"/><path d="M7 19h10"/><path d="M5 8l14-4"/></svg><span>Ristoranti</span></button>
+        <button type="button" class="on" data-layer="sights" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7q9-2 18 0"/><path d="M5 11h14"/><path d="M7 7v14M17 7v14"/><path d="M12 7v4"/></svg><span>Da vedere</span></button>
       </div>
       <div class="mfs-toggles">
         <button type="button" data-f="open" title="Nascondi i posti chiusi">Solo aperti</button>
@@ -758,6 +812,10 @@
         </nav>
       </div>
       <div id="elenco-controls">
+        <div id="mode-switch" class="mode-switch" role="tablist" aria-label="Tipo di posti">
+          <button type="button" role="tab" data-mode="food" class="on" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a8 8 0 0 1-16 0Z"/><path d="M7 19h10"/><path d="M5 8l14-4"/></svg><span>Mangiare</span><span class="ms-cnt" id="cnt-food"></span></button>
+          <button type="button" role="tab" data-mode="sights" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7q9-2 18 0"/><path d="M5 11h14"/><path d="M7 7v14M17 7v14"/><path d="M12 7v4"/></svg><span>Da vedere</span><span class="ms-cnt" id="cnt-sights"></span></button>
+        </div>
         <div class="search-pill">
           <span class="search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
           <input id="search" type="search" placeholder="Cerca ramen, donburi, uni..." autocomplete="off">
@@ -777,11 +835,22 @@
           <button type="button" data-f="star" title="Mostra solo i preferiti">★ Preferiti</button>
           <button type="button" id="btn-reset-quick" class="reset-quick" hidden>× Azzera</button>
         </div>
+        <div id="sight-filters" hidden>
+          <button type="button" data-sf="near" title="Ordina per distanza dalla tua posizione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Vicini</button>
+          <button type="button" data-sf="open" id="btn-s-open" title="Nascondi attrazioni chiuse nel giorno selezionato">Solo aperti</button>
+          <button type="button" data-sf="free" title="Solo templi, parchi e quartieri ad ingresso gratuito">Gratis</button>
+          <button type="button" data-scat="temple" title="Templi e santuari">Templi</button>
+          <button type="button" data-scat="museum" title="Musei, castelli e osservatori">Musei</button>
+          <button type="button" data-scat="park" title="Parchi, giardini e viste">Parchi</button>
+          <button type="button" data-scat="district" title="Quartieri storici e mercati">Quartieri</button>
+          <button type="button" data-sf="star" title="Solo preferiti">★ Preferiti</button>
+          <button type="button" id="btn-s-reset-quick" class="reset-quick" hidden>× Azzera</button>
+        </div>
         <div id="active-filters" class="active-filters" hidden></div>
         <div id="more-filters" class="filter-drawer" hidden>
           <div class="filter-grid">
             <label>Giorno<select id="day-select" aria-label="Giorno per controllo chiusura"></select></label>
-            <label>Pasto
+            <label class="food-only">Pasto
               <select id="meal-select" aria-label="Filtra per fascia oraria">
                 <option value="">Ogni fascia</option>
                 <option value="breakfast">Colazione / Mattina (&lt; 10:00)</option>
@@ -790,7 +859,7 @@
                 <option value="late">Tarda sera (≥ 22:00)</option>
               </select>
             </label>
-            <label>Spesa
+            <label class="food-only">Spesa
               <select id="price-select" aria-label="Filtra per fascia di spesa">
                 <option value="">Ogni spesa</option>
                 <option value="1">¥ · fino a ¥2.000</option>
@@ -798,8 +867,8 @@
                 <option value="3">¥¥¥ · oltre ¥5.000</option>
               </select>
             </label>
-            <label>Cucina<select id="cat-select" aria-label="Filtra per tipo di cucina"></select></label>
-            <label>Prenotazione
+            <label class="food-only">Cucina<select id="cat-select" aria-label="Filtra per tipo di cucina"></select></label>
+            <label class="food-only">Prenotazione
               <select id="res-select" aria-label="Filtra per stato prenotazione">
                 <option value="">Tutte</option>
                 <option value="booked">Prenotato</option>
@@ -808,7 +877,7 @@
                 <option value="walkin">Solo walk-in</option>
               </select>
             </label>
-            <label>Ordina
+            <label class="food-only">Ordina
               <select id="sort-select" aria-label="Ordina risultati">
                 <option value="">Predefinito</option>
                 <option value="tabelog">Tabelog ★ (più alto)</option>
@@ -817,15 +886,16 @@
               </select>
             </label>
           </div>
-          <div class="dish-section" id="dish-section">
+          <div class="dish-section food-only" id="dish-section">
             <div class="dish-label"><span>Piatto / Specialità</span><span id="dish-hint"></span></div>
             <div class="dish-chips" id="dish-chips"></div>
           </div>
           <div class="filter-drawer-row">
-            <button type="button" data-f="award" title="Solo posti premiati (Michelin, Bib Gourmand, Tabelog Hyakumeiten)">★ Premiati</button>
-            <button type="button" data-f="nochain" title="Nascondi le catene">No catene</button>
-            <button type="button" data-f="todo" title="Mostra solo i posti non ancora provati">Da provare</button>
-            <button type="button" data-f="card" title="Nascondi i posti solo contanti">Accetta carte</button>
+            <button type="button" class="food-only" data-f="award" title="Solo posti premiati (Michelin, Bib Gourmand, Tabelog Hyakumeiten)">★ Premiati</button>
+            <button type="button" class="food-only" data-f="nochain" title="Nascondi le catene">No catene</button>
+            <button type="button" class="food-only" data-f="todo" title="Mostra solo i posti non ancora provati">Da provare</button>
+            <button type="button" class="food-only" data-f="card" title="Nascondi i posti solo contanti">Accetta carte</button>
+            <button type="button" class="sight-only" data-sf="todo" title="Mostra solo attrazioni non ancora visitate" hidden>Non visti</button>
             <span class="spacer"></span>
             <button type="button" id="btn-drawer-reset" class="drawer-reset">Azzera tutto</button>
           </div>
@@ -973,8 +1043,8 @@ const EVENTI = [
   { id:"bf-ryuguden-2", title:"Colazione Ryuguden",                      type:"ristorante", date:"2026-12-14", time:"09:00", city:"Hakone · Lago Ashi / Motohakone", addr:"〒250-0522 神奈川県足柄下郡箱根町元箱根139 龍宮殿", note:"Colazione al ryokan", restaurant:"Ryuguden (cena kaiseki)" },
   { id:"stay-kamakura", title:"Check-in: Plat Hostel Keikyu Kamakura Wave", type:"alloggio", date:"2026-12-14", time:"",      sortTime:"16:00", city:"Kamakura · Yuigahama",          addr:"〒248-0014 神奈川県鎌倉市由比ガ浜2-2-39", phone:"0467-81-5005", note:"Soggiorno 14–16 dicembre (2 notti) · tel 0467-81-5005", hotel:"Plat Hostel Keikyu Kamakura Wave" },
   { id:"stay-tokyo",    title:"Check-in: Yoin HOTEL in Sugamo",          type:"alloggio",   date:"2026-12-16", time:"",      sortTime:"15:00", city:"Tokyo · Sugamo",                addr:"〒170-0002 東京都豊島区巣鴨4-26-3", note:"Soggiorno 16–30 dicembre (14 notti)", hotel:"Yoin HOTEL in Sugamo" },
-  { id:"ev-teamlab",    title:"teamLab Planets TOKYO",                   type:"museo",      date:"2026-12-18", time:"18:00", city:"Tokyo · Toyosu",                addr:"〒135-0061 東京都江東区豊洲6-1-16", lat:35.64908, lng:139.78953, note:"Shin-Toyosu Sta. (Yurikamome, 1 min a piedi) · area Water a piedi nudi (pantaloni comodi)" },
-  { id:"ev-ghibli",     title:"Ghibli Museum",                           type:"museo",      date:"2026-12-23", time:"14:00", city:"Tokyo · Mitaka",                addr:"〒181-0013 東京都三鷹市下連雀1-1-83", lat:35.69624, lng:139.57043, note:"Ingresso orario 14:00 · portare passaporto" }
+  { id:"ev-teamlab",    title:"teamLab Planets TOKYO",                   type:"museo",      date:"2026-12-18", time:"18:00", city:"Tokyo · Toyosu",                addr:"〒135-0061 東京都江東区豊洲6-1-16", lat:35.64908, lng:139.78953, note:"Shin-Toyosu Sta. (Yurikamome, 1 min a piedi) · area Water a piedi nudi (pantaloni comodi)", sight:"teamLab Planets TOKYO" },
+  { id:"ev-ghibli",     title:"Ghibli Museum",                           type:"museo",      date:"2026-12-23", time:"14:00", city:"Tokyo · Mitaka",                addr:"〒181-0013 東京都三鷹市下連雀1-1-83", lat:35.69624, lng:139.57043, note:"Ingresso orario 14:00 · portare passaporto", sight:"Ghibli Museum & Parco Inokashira" }
 ];
 
 // R(citta, cat, nome, zona, lat, lng, prenotazione, cosa, spesa, orari, tabelog, premi, info, prenotazioni)
@@ -1089,6 +1159,85 @@ R("Tokyo","washoku","Toritsune Shizendo","Suehirocho / Akihabara",35.70398,139.7
 R("Tokyo","washoku","Tamahide","Ningyocho",35.68497,139.78294,"Pranzo walk-in (pagamento all'ingresso per gettone in legno) · Cena su prenotazione (tel 03-3668-7651)","Oyakodon originale della casa storica che lo ha inventato nel 1760 (Toku ¥1.900 · Ganso Tokyo Shamo ¥2.800 · Shamo-zukushi ¥3.600–3.700), torisuki a cena","Pranzo ¥1.900–5.500 · Cena ¥5.000+","11:30–13:30, 17:00–20:30","3.49",[],"Riaperto a novembre 2025 dopo 3 anni di ricostruzione · carte e PayPay ok (portare contanti di scorta per il pranzo) · 1 min da Ningyocho Sta. · chiusure irregolari e Capodanno"),
 R("Tokyo","meat","Katsudon-ya Zuicho","Shibuya (Okushibu)",35.66275,139.69525,"Walk-in · fila (solo 8 posti al bancone)","Un solo piatto: Katsudon \"tojinai\" (tonkatsu croccante appoggiato sopra una frittata morbida e riso al tare dolce-sapido, ¥2.000 · doppio uovo +¥100)","¥2.000–2.100","Lun–ven 11:30–18:00 · Sab 11:30–20:00 (fino a esaurimento)","",[],"Solo contanti (se aggiungi doppio uovo +¥100 si pagano in coda) · Okushibu, 9 min da Shibuya Sta. · chiuso dom e festivi · tel non pubblico"),
 R("Tokyo","meat","Kitsuneya","Tsukiji",35.66569,139.76986,"Walk-in · bancone e tavolini in piedi su strada","Horumon-don (interiora di manzo stufate lentamente in miso Hatcho su riso, ¥900), Gyudon (¥900), uovo morbido (+¥100)","¥900–1.000","Solo pranzo 6:30–13:30 (fino a esaurimento)","",[],"Solo contanti (pagamento all'ordine) · storico dal 1947 al mercato esterno di Tsukiji, ottimo in combo mattutina con gli uni · chiuso dom, festivi e mercoledì di chiusura mercato · tel 03-3545-3902")
+];
+
+// Templi, santuari, musei, parchi e quartieri (verificati per dicembre 2026, solo ingresso libero/walk-in + biglietti già prenotati).
+// A(citta, cat, nome, zona, lat, lng, ind, biglietto, orari, booking, cosa, info, url, closedDays, yearEnd)
+// cat = 'temple' | 'museum' | 'park' | 'district'
+const A = (citta, cat, nome, zona, lat, lng, ind, biglietto, orari, booking, cosa, info, url, closedDays, yearEnd) =>
+  ({ citta, cat, nome, zona, lat, lng, ind: ind || '', biglietto: biglietto || '', orari: orari || '', booking: booking || '', cosa: cosa || '', info: info || '', url: url || '', closedDays: closedDays || [], yearEnd: yearEnd || [] });
+
+const ATTRAZIONI = [
+// ---- OSAKA ----
+A("Osaka","museum","Castello di Osaka (Osaka-jo)","Chuo-ku / Osakajo",34.68736,135.52584,"〒540-0002 大阪府大阪市中央区大阪城1-1","¥1.200 (parco gratis; include Toyotomi Stone Wall Museum)","9:00–18:00 (parco 24 ore)","Walk-in (biglietti in loco o e-ticket online opzionale)","Iconico mastio ricostruito del castello di Toyotomi Hideyoshi, con museo storico su 8 piani, terrazza panoramica e il nuovo Toyotomi Stone Wall Museum (aperto nel 2025). Circondato da fossati, mura megalitiche e un ampio parco.","Ultimo ingresso 17:30 (orario esteso fino alle 18:00 dal 2025; aperto regolarmente il 3–6 dic 2026, chiuso solo 28 dic–1 gen). E-ticket consigliato per evitare la fila alle casse; la sera è attivo Osaka Castle Illuminage. Metro: Tanimachi 4-chome o Morinomiya (15–20 min a piedi).","https://www.osakacastle.net/english/museum/",[],[[12, 28, 1, 1, "chiuso 28/12–1/1"]]),
+A("Osaka","temple","Tempio Shitenno-ji","Tennoji",34.65328,135.51653,"〒543-0051 大阪府大阪市天王寺区四天王寺1-11-18","Gratis (cortili esterni); ¥500 Chushin Garan; ¥300 Giardino Honbo","8:30–16:00 (orario invernale ott–mar; esterni 24 ore)","Walk-in (biglietti in loco)","Il più antico tempio buddista ufficiale del Giappone, fondato nel 593 dal principe Shotoku. Da visitare il recinto centrale (Chushin Garan) con la pagoda a cinque piani e la sala Kondo, insieme al giardino giapponese Gokuraku-jodo.","In dicembre chiusura anticipata alle 16:00 (ultimo ingresso ~15:30). Nota dic 2026: la Sala del Tesoro (Treasure Hall) è chiusa tra la mostra autunnale (fino al 29 nov) e quella di Capodanno (dal 1 gen), mentre tempio centrale e giardino sono aperti regolarmente. Metro Tanimachi: Shitennoji-mae Yuhigaoka (5 min a piedi).","https://www.shitennoji.or.jp/"),
+A("Osaka","temple","Santuario Sumiyoshi Taisha","Sumiyoshi",34.61275,135.49324,"〒558-0045 大阪府大阪市住吉区住吉2-9-89","Gratis","6:30–17:00 (orario invernale ott–mar)","Ingresso libero","Capostipite di oltre 2.300 santuari Sumiyoshi in Giappone, celebre per l'arco vermiglio del ponte Sorihashi (Taikobashi) e i quattro padiglioni principali in antico stile sumiyoshi-zukuri, dichiarati Tesoro Nazionale.","Aperto tutti i giorni il 3–6 dic 2026 senza lavori o restrizioni; ufficio amuleti e goshuin 9:00–17:00. A 3 min a piedi dalla stazione Sumiyoshitaisha (linea Nankai da Namba) o con lo storico tram Hankai (fermata Sumiyoshi Toriimae).","https://www.sumiyoshitaisha.net/en/"),
+A("Osaka","temple","Tempio Hozen-ji e Hozenji Yokocho","Namba / Dotonbori",34.66793,135.50261,"〒542-0076 大阪府大阪市中央区難波1-2-16","Gratis","0:00–24:00 (24 ore; ufficio tempio 10:00–18:00)","Ingresso libero","Piccolo tempio buddista nel cuore di Namba celebre per la statua di Mizukake Fudo avvolta dal muschio verde grazie all'acqua versata dai fedeli. Accanto corrono i vicoli lastricati di Hozenji Yokocho, ricchi di lanterne e storici izakaya.","Atmosfera particolarmente suggestiva dopo il tramonto; i locali di Hozenji Yokocho aprono perlopiù dalle 17:00 alle 22:00/23:00. A 1–2 min a piedi da Dotonbori e dalle uscite B16/B18 di Namba Walk (metro Namba/Nippombashi).","https://houzenji.jp/"),
+A("Osaka","district","Mercato Kuromon Ichiba","Nippombashi / Minami",34.66528,135.50697,"〒542-0073 大阪府大阪市中央区日本橋2-4-1","Gratis","9:00–18:00 (varia per bancarella)","Ingresso libero","Storica galleria coperta di circa 580 metri nota come 'la cucina di Osaka', con circa 150–170 banchi di pesce fresco, crostacei alla griglia, manzo wagyu, frutta pregiata e street food.","Fascia migliore tra le 9:30 e le 15:00; singoli banchi possono chiudere di domenica o mercoledì, ma a dicembre la maggior parte è aperta tutti i giorni. Centro informazioni e area sosta 9:00–18:00. Metro Nippombashi (uscita 10, 2 min a piedi).","https://kuromon.com/en/"),
+A("Osaka","district","Shinsekai e Torre Tsutenkaku","Shinsekai / Ebisuhigashi",34.65251,135.50631,"〒556-0002 大阪府大阪市浪速区恵美須東1-18-6","Quartiere gratis; Torre ¥1.500 (osservatorio + terrazza esterna)","9:00–21:45 (torre; quartiere 24 ore)","Quartiere ingresso libero; torre walk-in con fascia oraria in loco (online consigliato la sera)","Quartiere retrò dall'atmosfera Showa famoso per le insegne luminose, il vicolo Janjan Yokocho e il kushikatsu. Al centro sorge la torre Tsutenkaku (108 m) con osservatorio coperto, statua portafortuna Billiken e terrazza esterna Tenbo Paradise.","Ultimo ingresso torre 21:15 (terrazza esterna 21:35, chiudibile per maltempo). Dal 2026 biglietto unificato ¥1.500 con sistema a fasce orarie: i ticket walk-in si acquistano in loco ma le fasce serali possono esaurirsi (consigliato online se si sale la sera); Tower Slider a parte. Metro: Ebisucho (3 min) o Dobutsuen-mae (6 min).","https://www.tsutenkaku.co.jp/"),
+A("Osaka","museum","Umeda Sky Building (Kuchu Teien Observatory)","Kita-ku / Shin-Umeda",34.70529,135.49011,"〒531-6039 大阪府大阪市北区大淀中1-1-88","¥2.000 (bambini 4–12 anni ¥500)","9:30–22:30","Walk-in (biglietteria 39° piano o web ticket opzionale)","Iconico grattacielo gemello collegato da scale mobili sospese e dall'osservatorio Kuchu Teien (39°–40° piano e tetto scoperto a 173 m) con vista a 360° su Osaka e la baia. Al piano B1 si trova la galleria gastronomica retrò Takimi Koji.","Ultimo ingresso 22:00 (aperto regolarmente il 3–6 dic 2026 senza manutenzioni). Tetto scoperto freddo/ventoso a dicembre e chiudibile con pioggia forte; il lucchetto 'Heart Lock' richiede web ticket anticipato. A 7–9 min a piedi da JR Osaka / Umeda via sottopasso pedonale.","https://www.skybldg.co.jp/en/"),
+// ---- KOBE ----
+A("Kobe","temple","Santuario Ikuta (Ikuta Jinja)","Sannomiya / Chuo-ku",34.6947,135.19064,"〒650-0011 兵庫県神戸市中央区下山手通1-2-1","Gratis","7:00–17:00 (chiusura invernale al tramonto, ca. 16:30–17:00)","Ingresso libero","Antichissimo santuario shintoista con oltre 1.800 anni di storia, legato all'origine del nome di Kobe. Oltre ai padiglioni vermigli ospita il boschetto sacro Ikuta no Mori e una fila di torii di Inari, celebre per gli oracoli ad acqua (mizu-mikuji).","Aperto regolarmente venerdì 4 dic 2026; ufficio amuleti e goshuin 9:00–16:30. A 10 min a piedi dalle stazioni di Sannomiya (JR/Hankyu/Hanshin), lungo la strada che sale verso Kitano.","https://ikutajinja.or.jp/"),
+A("Kobe","district","Quartiere Kitano Ijinkan-gai","Kitano / Chuo-ku",34.7014,135.18984,"〒650-0002 兵庫県神戸市中央区北野町3-13-3","Quartiere gratis; dimore ¥500–¥1.100 (pass 2 case Kazamidori+Moegi ¥800)","9:00–17:00 (dimore storiche; strade 24 ore)","Walk-in (biglietti singoli o combinati in loco)","Pittoresco quartiere collinare con oltre 20 residenze occidentali d'epoca Meiji costruite da mercanti e diplomatici stranieri. Da non perdere la Casa della Banderuola (Kazamidori no Yakata, riaperta nel luglio 2025 dopo il restauro), Moegi no Yakata, Uroko no Ie e la vista dal santuario Kitano Tenman.","Tutte le principali dimore sono aperte venerdì 4 dic 2026 (la chiusura mensile di Kazamidori cade il 3° martedì, 15 dic), con allestimenti del Christmas Festa (24 nov–25 dic). Ultimo ingresso alle case 16:45 (Uroko 10:00–17:00). A 15 min a piedi in salita da Sannomiya o City Loop Bus (fermata Kitano Ijinkan).","https://kobe-kazamidori.com/"),
+A("Kobe","park","Kobe Nunobiki Herb Gardens & Ropeway","Shin-Kobe / Kitano",34.70436,135.19379,"〒650-0002 兵庫県神戸市中央区北野町1-4-3","¥3.300 A/R (tariffa speciale Natale 7 nov–28 dic 2026; normale ¥2.500)","9:30–21:00 (ven 4 dic apertura serale Natale; ultima salita 20:15, giardini 10:00–20:30)","Walk-in (biglietteria 4° piano stazione a valle o web ticket opzionale)","Il più grande giardino di erbe aromatiche del Giappone, accessibile con una funivia panoramica di 10 minuti sopra le cascate Nunobiki e la città di Kobe. Include 12 giardini tematici, serre in vetro e la terrazza The Veranda Kobe (rinnovata ad aprile 2026).","Venerdì 4 dic 2026 è in corso il Kobe Christmas Market (7 nov–28 dic) con apertura serale fino alle 21:00 (ultima salita 20:15, ultima discesa 21:00), mercatino tedesco, foliage illuminato e tutte le aree aperte. Nessuna chiusura manutenzione a dicembre (prevista dal 23 gen 2027), ma la funivia può fermarsi per vento forte; 5 min a piedi da Shin-Kobe.","https://www.kobeherb.com/en/"),
+A("Kobe","park","Meriken Park e Kobe Harborland","Waterfront / Hatobacho & Higashikawasakicho",34.68171,135.18847,"〒650-0042 兵庫県神戸市中央区波止場町2","Gratis (Kobe Port Tower ¥1.000–¥1.200 opzionale)","0:00–24:00 (24 ore; negozi Harborland 10:00–20:00, Port Tower 9:00–23:00)","Ingresso libero (Port Tower: ticket a fascia oraria in loco 1° piano o online)","Lungomare simbolo di Kobe che unisce Meriken Park — con la scritta 'BE KOBE', il Museo Marittimo e la rinnovata Kobe Port Tower rossa — al complesso commerciale e gastronomico di Harborland (umie e MOSAIC) affacciato sulla baia.","Il 4 dic 2026 è attiva l'illuminazione invernale KOBE UMIAKARI (7 nov–25 dic) ad Harborland. Per salire sulla Kobe Port Tower (ultimo ingresso 22:30) serve biglietto a fascia oraria, acquistabile anche il giorno stesso al 1° piano (online consigliato per il tramonto). Metro Minato-Motomachi (5 min) o JR Kobe/Motomachi (10–15 min).","https://www.kobe-port-tower.com/en/"),
+// ---- KOYASAN ----
+A("Koyasan","temple","Cimitero Okunoin","Okunoin (Koyasan est)",34.22302,135.60572,"〒648-0211 和歌山県伊都郡高野町高野山550","Gratis","0:00–24:00 (24 ore; Sala Torodo 6:00–17:00, Gokusho 8:30–16:30)","Ingresso libero","Il più vasto e sacro cimitero del Giappone: un sentiero di 2 km tra cedri centenari e oltre 200.000 tombe storiche conduce al ponte Gobyo-bashi, alla Sala delle Lanterne (Torodo) e al Mausoleo di Kobo Daishi (Kukai).","I restauri della Sala Torodo sono terminati a settembre 2025: pienamente visitabile il 6–7 dic 2026 (cripta sotterranea 6:00–16:45). Oltre il ponte Gobyo-bashi sono vietati foto, video e cibo. A dicembre fa molto freddo (possibile gelo/neve) e fa buio verso le 16:45; bus Nankai Rinkan fino a Ichinohashi-guchi o Okunoin-mae.","https://www.koyasan.or.jp/"),
+A("Koyasan","temple","Tempio Kongobu-ji","Koyasan centro",34.21411,135.58411,"〒648-0294 和歌山県伊都郡高野町高野山132","¥1.000 (oppure pass combinato Koyasan ¥2.500)","8:30–17:00","Walk-in (biglietti in loco)","Tempio principale del buddismo Shingon, celebre per le sale cerimoniali con porte scorrevoli (fusuma) dipinte dalla scuola Kano, l'antica cucina monastica e il Banryutei, il più grande giardino zen di roccia del Giappone.","Ultimo ingresso 16:30. Le restrizioni di dicembre alla sala Shin-Betsuden riguardano l'1–4 dic 2026 (prima della visita del 6–7 dic); verificare comunque eventuali riti del giorno in loco. Si visita senza scarpe: consigliate calze calde a dicembre. Fermata bus Kongobuji-mae.","https://www.koyasan.or.jp/"),
+A("Koyasan","temple","Complesso Danjo Garan","Koyasan centro-ovest",34.2133,135.57906,"〒648-0211 和歌山県伊都郡高野町高野山152","Gratis (area esterna); ¥500 Konpon Daito; ¥500 Kondo (o pass ¥2.500)","8:30–17:00 (interni padiglioni; area esterna 24 ore)","Walk-in (biglietti in loco)","Cuore spirituale fondato da Kobo Daishi nell'816, con una ventina di templi e padiglioni tra cui la monumentale pagoda vermiglia Konpon Daito (48,5 m) — che ospita un mandala tridimensionale — e la sala principale Kondo.","Ultimo ingresso agli interni 16:30 (aperto il 6–7 dic 2026; chiusure festive solo 26 dic–4 gen). A 5 min a piedi da Kongobu-ji lungo il sentiero Jabarumichi o fermata bus Kondo-mae; molto suggestivo anche illuminato di sera dall'esterno.","https://www.koyasan.or.jp/"),
+A("Koyasan","temple","Porta Daimon","Daimon (Koyasan ovest)",34.21315,135.57282,"〒648-0211 和歌山県伊都郡高野町高野山","Gratis","0:00–24:00 (24 ore)","Ingresso libero","Imponente porta vermiglia a due piani alta 25,1 metri (ricostruita nel 1705) che segna lo storico ingresso occidentale di Koyasan, custodita da due monumentali statue lignee dei guardiani Kongo Rikishi.","Aperto 24 ore senza restrizioni il 6–7 dic 2026. Ottimo punto panoramico sui monti di Wakayama, spettacolare al tramonto (ca. 16:45 a dicembre) nelle limpide giornate invernali; 10 min a piedi a ovest del Danjo Garan o fermata bus Daimon.","https://visitwakayama.jp/en/attractions/detail_571.html"),
+// ---- KYOTO ----
+A("Kyoto","temple","Fushimi Inari Taisha","Fushimi",34.96694,135.77306,"〒612-0882 京都府京都市伏見区深草藪之内町68","Gratis","0:00–24:00 (24 ore)","Ingresso libero","Celebre santuario shintoista dedicato al kami Inari, noto per le migliaia di portali torii vermigli (Senbon Torii) che si snodano lungo i sentieri boscosi del Monte Inari.","Sempre aperto e gratuito; uffici e amuleti ~8:30–17:00. Contare 30–45 min fino al belvedere Yotsutsuji o 2–3 ore per l'anello completo; ideale prima delle 8:00 o al tramonto. A 2 min dalla stazione JR Inari (5 min da Kyoto Station).","https://inari.jp/en/"),
+A("Kyoto","temple","Kiyomizu-dera","Higashiyama",34.99483,135.785,"〒605-0862 京都府京都市東山区清水1丁目294","¥500","6:00–18:00","Walk-in","Iconico tempio UNESCO affacciato su Higashiyama, celebre per la grande terrazza lignea costruita senza chiodi e per la cascata sacra Otowa-no-taki.","Tariffa ¥500 (ragazzi ¥200), solo biglietto in loco. Le illuminazioni serali autunnali terminano il 30 nov 2026; a dicembre orario regolare 6:00–18:00. Visitare alle 6:30–7:30 per evitare la folla, poi scendere verso Sannenzaka e Ninenzaka.","https://www.kiyomizudera.or.jp/en/"),
+A("Kyoto","district","Sannenzaka, Ninenzaka & Pagoda Yasaka (Hokan-ji)","Higashiyama",34.99855,135.77924,"〒605-0827 京都府京都市東山区清水八坂上町388","Gratis (interno pagoda ¥400)","0:00–24:00 (vie e vista esterna; negozi ~9:30–18:00)","Ingresso libero","Suggestive vie pedonali lastricate fiancheggiate da case tradizionali machiya, sale da tè e botteghe storiche, dominate dalla pagoda a cinque piani di Hokan-ji.","Le strade storiche e la vista esterna della pagoda (illuminata dopo il tramonto) sono sempre accessibili gratis. L'interno della Pagoda Yasaka (¥400, solo medie/adulti) apre in modo irregolare, di norma solo sab–dom 10:00–15:00 e spesso chiuso nei feriali. Collega a piedi Kiyomizu-dera a Yasaka Shrine.",""),
+A("Kyoto","district","Yasaka Shrine & Gion (Hanamikoji)","Gion",35.00367,135.7785,"〒605-0073 京都府京都市東山区祇園町北側625","Gratis","0:00–24:00 (24 ore; uffici santuario 9:00–17:00)","Ingresso libero","Storico santuario shintoista al termine di Shijo-dori, famoso per il palco centrale ornato da centinaia di lanterne, adiacente al quartiere delle geiko di Gion e alla via Hanamikoji.","Santuario suggestivo dopo il tramonto con le lanterne accese (dicembre tramonto ~16:45). A Gion restare sulla via principale Hanamikoji: i vicoli privati sono vietati ai turisti e fotografare le geiko senza permesso è proibito.","https://www.yasaka-jinja.or.jp/en/"),
+A("Kyoto","temple","Kinkaku-ji (Padiglione d'Oro)","Kita / Kinkakuji",35.0395,135.7285,"〒603-8361 京都府京都市北区金閣寺町1","¥500","9:00–17:00","Walk-in","Tempio zen UNESCO celebre per il padiglione a tre piani rivestito in foglia d'oro puro che si riflette nello stagno specchio Kyoko-chi.","Orario invariato anche in inverno (9:00–17:00); accetta contanti e pagamenti cashless. Non si entra nel padiglione (percorso panoramico nei giardini). Facile da abbinare a Ryoan-ji (~20 min a piedi o 5 min in bus).","https://www.shokoku-ji.jp/en/kinkakuji/"),
+A("Kyoto","temple","Ryoan-ji","Ukyo / Kinukake-no-michi",35.03444,135.71833,"〒616-8001 京都府京都市右京区龍安寺御陵ノ下町13","¥600","8:30–16:30","Walk-in","Tempio zen Rinzai patrimonio UNESCO, rinomato per il più famoso giardino secco karesansui del Giappone con 15 rocce su ghiaia bianca rastrellata e per il tranquillo stagno Kyoyochi.","Orario invernale (dic–feb): biglietteria 8:30–16:30 (chiusura cancelli 17:00). Liceali ¥500, elementari/medie ¥300. Perfetto subito dopo o prima di Kinkaku-ji lungo la strada panoramica Kinukake-no-michi.","http://www.ryoanji.jp/smph/eng/"),
+A("Kyoto","temple","Foresta di Bambù di Arashiyama & Tenryu-ji","Arashiyama",35.01596,135.67377,"〒616-8385 京都府京都市右京区嵯峨天龍寺芒ノ馬場町68","Foresta gratis; Tenryu-ji ¥500 (giardino) / ¥800 (+sale)","8:30–17:00 (Foresta di Bambù 24 ore)","Walk-in","Capolavoro zen UNESCO celebre per il giardino paesaggistico Sogenchi del XIV secolo, collegato direttamente tramite la Porta Nord al celebre sentiero tra gli altissimi bambù di Arashiyama.","Ultimo ingresso Tenryu-ji 16:50 (sale 16:45). Visitare la foresta di bambù prima delle 8:30, poi entrare a Tenryu-ji. Il dipinto del Drago delle Nuvole nell'Hatto (+¥500, 9:00–16:30) dal 7 dic 2026 apre solo sab, dom e festivi (quindi visitabile sab 12 dic). Vicino al Ponte Togetsukyo.","https://www.tenryuji.com/en/"),
+A("Kyoto","temple","Nanzen-ji & Acquedotto Suirokaku","Okazaki / Higashiyama Nord",35.01198,135.79439,"〒606-8435 京都府京都市左京区南禅寺福地町86","Gratis (parco e acquedotto); Hojo ¥600, Sanmon ¥600","8:40–16:30 (parco e acquedotto sempre accessibili)","Ingresso libero","Vasto complesso zen ai piedi delle colline orientali, famoso per l'imponente porta lignea Sanmon, i giardini Hojo e lo scenografico acquedotto in mattoni rossi Suirokaku (Tesoro Nazionale dal 2025).","Orario invernale (1 dic–28 feb): edifici a pagamento 8:40–16:30 (ultimo ingresso 16:10, solo contanti); chiusi solo 28–31 dic. Ottimo punto di partenza o arrivo del Sentiero del Filosofo verso Ginkaku-ji.","https://nanzenji.or.jp/"),
+A("Kyoto","temple","Ginkaku-ji & Sentiero del Filosofo","Sakyo / Higashiyama Nord",35.02688,135.7984,"〒606-8402 京都府京都市左京区銀閣寺町2","¥1.000 (Sentiero del Filosofo gratis)","9:00–16:30 (Sentiero 24 ore)","Walk-in","Raffinato tempio zen UNESCO simbolo dell'estetica wabi-sabi con il Padiglione d'Argento, il giardino di sabbia bianca scolpita e il percorso muschioso in collina, collegato al canale pedonale del Sentiero del Filosofo.","Tariffa aumentata dal 1° aprile 2026 a ¥1.000 adulti (elementari/medie ¥500; accetta contanti e cashless). Orario invernale (dic–feb): 9:00–16:30. Il Sentiero del Filosofo (~2 km) collega Ginkaku-ji alla zona di Nanzen-ji.","https://www.shokoku-ji.jp/en/ginkakuji/"),
+A("Kyoto","temple","Santuario Heian (Heian Jingu)","Okazaki",35.01667,135.78222,"〒606-8341 京都府京都市左京区岡崎西天王町97","Gratis (Giardino Shin-en ¥600)","6:00–17:00 (Giardino Shin-en 8:30–17:00)","Ingresso libero","Grandioso santuario shintoista verniciato di vermiglio costruito nel 1895 in scala ridotta sul modello dell'antico Palazzo Imperiale Heian, affiancato dal vasto giardino paesaggistico Shin-en.","Orario invernale (1 nov–14 feb): santuario 6:00–17:00, giardino Shin-en ultimo ingresso 16:30. Lavori di restauro a fasi in corso fino al 2031 (Daigoku-den completato, possibili ponteggi parziali altrove), ma santuario e giardino sono pienamente aperti. A 15 min a piedi da Nanzen-ji.","https://www.heianjingu.or.jp/"),
+A("Kyoto","temple","Sanjusangendo","Higashiyama",34.98786,135.77173,"〒605-0941 京都府京都市東山区三十三間堂廻町657","¥600","9:00–16:00","Walk-in","Straordinaria sala lignea lunga 120 metri (la più estesa del Giappone) che custodisce 1.001 statue dorate della dea Kannon dalle mille braccia e le celebri statue di Fujin e Raijin.","Orario invernale (16 nov–31 mar): 9:00–16:00, ultimo ingresso 15:30. Vietato fotografare all'interno della sala principale; si entra senza scarpe (calze calde consigliate in inverno). A 18 min a piedi da Kyoto Station o 5 min da Keihan Shichijo.","https://www.sanjusangendo.jp/"),
+A("Kyoto","museum","Castello di Nijo (Nijo-jo)","Nakagyo",35.01417,135.7475,"〒604-8301 京都府京都市中京区二条通堀川西入二条城町541","¥1.300 (castello + Palazzo Ninomaru) / ¥800 solo giardini","8:45–17:00","Walk-in","Residenza UNESCO degli shogun Tokugawa, celebre per i saloni affrescati dalla scuola Kano e i \"pavimenti dell'usignolo\" del Palazzo Ninomaru, circondati da mura, fossati e giardini monumentali.","Palazzo Ninomaru 100% walk-in (ultimo ingresso castello 16:00, Ninomaru 16:10), MA CHIUSO ogni martedì di dicembre: evitare mar 8 dic 2026! Il solo Palazzo Honmaru (+¥1.000, facoltativo) richiede prenotazione web anticipata. Divieto di foto all'interno; portare calze calde.","https://nijo-jocastle.city.kyoto.lg.jp/?lang=en",[2],[[12, 26, 12, 31, "chiuso 26/12–31/12"]]),
+A("Kyoto","temple","Byodo-in (Uji)","Uji",34.88944,135.80778,"〒611-0021 京都府宇治市宇治蓮華116","¥700 (giardino + museo) / +¥300 interno Sala della Fenice","8:45–17:30","Walk-in","Capolavoro UNESCO dell'architettura Heian del 1053 con l'iconica Sala della Fenice (raffigurata sulle monete da ¥10) riflessa nello stagno e il moderno museo sotterraneo Hoshokan.","Ultimo ingresso giardino 17:15; Museo Hoshokan 9:00–17:00 (ultimo ingresso 16:45). L'interno della Sala della Fenice (+¥300) è solo walk-in a fasce ogni 20 min (9:30–16:10), ma da ott 2026 la capienza è ridotta a 35 persone/turno: prenotare subito lo slot alla biglietteria interna appena entrati. A ~20 min in JR Nara Line da Kyoto Station; perfetto con una degustazione di matcha a Uji.","https://www.byodoin.or.jp/en/"),
+A("Kyoto","district","Mercato Nishiki","Nakagyo / Kawaramachi",35.00503,135.76614,"〒604-8054 京都府京都市中京区富小路通四条上る西大文字町609","Gratis","9:30–18:00 (varia per singolo banco)","Ingresso libero","Storica galleria coperta di cinque isolati nota come \"la cucina di Kyoto\", animata da oltre cento banchi di tsukemono, tofu, pesce, dolci al matcha, utensili e street food locale.","Nessun giorno di chiusura comune (alcuni banchi chiudono mercoledì o domenica). Vietato mangiare camminando: consumare davanti al banco dove si acquista; portare contanti per piccoli assaggi. Orario migliore tra le 10:30 e le 15:00.","https://www.kyoto-nishiki.or.jp/"),
+A("Kyoto","temple","Tofuku-ji","Higashiyama Sud",34.97705,135.77409,"〒605-0981 京都府京都市東山区本町15丁目778","¥600 Ponte Tsutenkyo / ¥600 Giardino Hojo / ¥1.000 combinato","9:00–16:00","Walk-in","Grande monastero zen Rinzai celebre per la passerella lignea coperta Tsutenkyo sospesa sulla valle di aceri e per i quattro giardini zen geometrici del padiglione Hojo disegnati da Mirei Shigemori.","Orario invernale (dal 7 dic–31 mar): 9:00–16:00, ultimo ingresso 15:30; pagamento solo in contanti. Tariffe aggiornate nov 2026: il supplemento autunnale termina il 6 dic, quindi dal 7 dic torna il combinato ¥1.000. A 1 fermata JR/Keihan da Kyoto Station o Fushimi Inari.","https://tofukuji.jp/"),
+// ---- HAKONE ----
+A("Hakone","temple","Santuario di Hakone & Heiwa no Torii","Moto-Hakone",35.20475,139.02536,"〒250-0522 神奈川県足柄下郡箱根町元箱根80-1","Gratis (Sala del Tesoro ¥500)","0:00–24:00 (uffici 8:15–17:00; Sala del Tesoro 9:00–16:30)","Ingresso libero","Antico santuario immerso tra cedri secolari sulle rive del Lago Ashi, celebre per l'iconico portale rosso Heiwa no Torii che si erge direttamente sulle acque del lago.","Arrivare prima delle 9:00 per evitare lunghe code fotografiche al torii sull'acqua e godere del cielo terso invernale verso il Monte Fuji. A 10 min a piedi dal molo Motohakone-ko (tra le 10:00 e le 16:00 i bus saltano la fermata Hakone Jinja-iriguchi).","https://hakonejinja.or.jp/"),
+A("Hakone","park","Owakudani","Sengokuhara / Owakudani",35.24186,139.02081,"〒250-0631 神奈川県足柄下郡箱根町仙石原1251","Gratis (uova nere ¥500/4 pz; accesso in funivia/bus)","9:00–16:00","Ingresso libero","Spettacolare valle vulcanica attiva con fumarole solforose, belvedere sul Monte Fuji e la celebre specialità locale delle uova nere (kuro-tamago) cotte nelle sorgenti geotermiche.","Orario invernale (dic–gen): area 9:00–16:00, funivia fino alle 16:15. ATTENZIONE 7–24 dic 2026: funivia Sounzan↔Owakudani sospesa (bus sostitutivi ogni ~15 min inclusi nel Freepass), tratta Togendai↔Owakudani regolare. Gas solforosi (allerta livello 1): sconsigliato a chi soffre di asma o patologie cardiache/respiratorie; verificare stato live su Hakone Navi. Il solo sentiero guidato fumarole (¥800, solo giapponese) richiede prenotazione online.","https://owakudani.com/"),
+A("Hakone","museum","Hakone Open-Air Museum (Chokoku no Mori)","Ninotaira / Gora",35.24472,139.05151,"〒250-0493 神奈川県足柄下郡箱根町二ノ平1121","¥2.000 (¥1.800 online; -¥100 con Freepass)","9:00–17:00","Walk-in","Primo museo di scultura all'aperto del Giappone immerso tra le montagne di Hakone, con oltre cento opere monumentali (Moore, Rodin, Miró), la torre vetrata Symphonic Sculpture e il Padiglione Picasso.","Aperto tutti i giorni, ultimo ingresso 16:30. A 2 min a piedi dalla stazione Chokoku-no-Mori (ferrovia Hakone Tozan). Evento inverno 2026: installazione luminosa \"atmos\" (28 nov 2026–11 gen 2027, visibile ~16:00–17:00 inclusa nel biglietto). Presente pediluvio termale onsen gratuito.","https://www.hakone-oam.or.jp/en/"),
+A("Hakone","museum","Pola Museum of Art","Sengokuhara",35.25669,139.02123,"〒250-0631 神奈川県足柄下郡箱根町仙石原小塚山1285","¥2.200","9:00–17:00","Walk-in","Elegante museo in vetro e acciaio incastonato nella foresta di faggi di Sengokuhara, celebre per la collezione impressionista (Monet, Renoir, Cézanne, Van Gogh), l'arte contemporanea e il sentiero naturalistico.","Verificato aperto tutti i giorni dal 12 al 14 dic 2026 (unica chiusura mensile mar 1 dic). Ultimo ingresso 16:30; Nature Trail 9:00–16:30. Mostra speciale in corso fino ad apr 2027 dedicata a Monet e artisti contemporanei. Raggiungibile con navetta gratuita da Gora Station o bus Tozan.","https://www.polamuseum.or.jp/en/"),
+A("Hakone","park","Crociera Lago Ashi & Hakone Ropeway (Togendai / Motohakone)","Lago Ashi / Togendai–Motohakone",35.23786,138.99458,"〒250-0522 神奈川県足柄下郡箱根町元箱根164","Crociera ¥1.700 (¥3.000 A/R); Funivia ¥2.000 (¥3.000 A/R); inclusi nel Freepass","Funivia 9:00–16:15; Crociera 9:30–16:40 (orario invernale)","Walk-in","Traversata panoramica del Lago Ashi sui velieri pirata tra Motohakone e Togendai (~25–35 min) collegata alla cabinovia Hakone Ropeway sopra la caldera fino a Owakudani, con vista sul Monte Fuji.","Tariffe riviste da ott 2025 (conviene l'Hakone Freepass). ATTENZIONE 7–24 dic 2026: funivia attiva solo su Togendai–Ubako–Owakudani (9:00–16:15), bus sostitutivi tra Owakudani e Sounzan. In inverno (1 dic–19 mar) l'ultimo battello Motohakone→Togendai parte intorno alle 15:45 (arrivo al limite per l'ultima cabinovia delle 16:15!). Possibili sospensioni per vento forte: verificare live su Hakone Navi.","https://www.hakonenavi.jp/international/en/"),
+// ---- KAMAKURA ----
+A("Kamakura","temple","Kotoku-in (Grande Buddha di Kamakura)","Hase",35.31685,139.5357,"〒248-0016 神奈川県鎌倉市長谷4-2-28","¥300 (+¥50 interno statua)","8:00–17:00","Walk-in","Tempio buddhista della scuola Jodo famoso per il monumentale Daibutsu in bronzo del XIII secolo, alto oltre 11 metri e rimasto all'aperto dopo che uno tsunami nel 1498 distrusse il padiglione che lo custodiva.","Orario invernale (ott–mar): 8:00–17:00, ultimo ingresso 16:45; interno della statua 8:00–16:30 (ultimo ingresso 16:20). A 7 min a piedi dalla stazione Hase (treno Enoden) e a 5 min a piedi da Hase-dera.","https://www.kotoku-in.jp/en/"),
+A("Kamakura","temple","Hase-dera","Hase",35.31246,139.53299,"〒248-0016 神奈川県鎌倉市長谷3-11-2","¥400","8:00–17:00","Walk-in","Tempio collinare celebre per la gigantesca statua lignea dorata di Kannon a undici volti (9,18 m), la grotta sacra Benten-kutsu, centinaia di statuette Jizo e la terrazza panoramica sulla baia di Sagami.","Orario lug–mar: 8:00–17:00, ultimo ingresso 16:30 (le illuminazioni autunnali terminano il 6 dic 2026). Nessuna prenotazione necessaria a dicembre. A 5 min a piedi dalla stazione Hase (Enoden), ideale in coppia con Kotoku-in.","https://www.hasedera.jp/en/"),
+A("Kamakura","temple","Tsurugaoka Hachimangu","Yukinoshita / Centro",35.32608,139.55642,"〒248-8588 神奈川県鎌倉市雪ノ下2-1-31","Gratis (Museo del Tesoro ¥200)","6:00–20:00","Ingresso libero","Il principale santuario shintoista di Kamakura, fondato dal clan Minamoto e posto al culmine del viale cerimoniale Wakamiya-oji, con laghetti, palco Maiden e scalinata verso il santuario superiore Hongu.","Aperto tutti i giorni 6:00–20:00. A 10 min a piedi dalla stazione JR/Enoden Kamakura percorrendo la vivace via commerciale Komachi-dori (negozi e street food) o il viale alberato Wakamiya-oji.","https://www.hachimangu.or.jp/en/"),
+A("Kamakura","temple","Hokoku-ji (Tempio del Bambù)","Jomyoji",35.31997,139.56928,"〒248-0003 神奈川県鎌倉市浄明寺2-7-4","¥400 (+¥600 matcha con dolcetto)","9:00–16:00","Walk-in","Raccolto tempio zen Rinzai famoso per il rigoglioso boschetto di circa 2.000 bambù moso, le tombe rupestri yagura e la sala da tè Kyukoan affacciata direttamente tra i fusti verdi.","Ultimo ordine matcha alle 15:30 (chiuso solo 29 dic–3 gen). Verificato: la chiusura per restauro della sala da tè inizia il 18 gen 2027, quindi dal 14 al 16 dic 2026 sia il bosco di bambù sia il matcha sono regolarmente aperti. Raggiungibile in ~12 min di bus Keikyu da Kamakura Station (fermata Jomyoji).","https://houkokuji.or.jp/en/",[],[[12, 29, 1, 3, "chiuso 29/12–3/1"]]),
+A("Kamakura","temple","Kencho-ji","Kita-Kamakura / Yamanouchi",35.33179,139.55535,"〒247-8525 神奈川県鎌倉市山ノ内8","¥500","8:30–16:30","Walk-in","Il più antico monastero zen del Giappone (1253) e primo dei Cinque Grandi Templi di Kamakura, con monumentale porta Sanmon, giardino zen Hojo e il santuario collinare Hansobo circondato da statue di tengu.","Solo contanti (ragazzi ¥200); vietati i treppiedi. L'evento serale autunnale termina il 6 dic 2026. Dalla terrazza di Hansobo si scorge il Monte Fuji nelle limpide mattine di dicembre. A 15 min a piedi sia da JR Kita-Kamakura sia da Tsurugaoka Hachimangu.","https://www.kenchoji.com/"),
+A("Kamakura","temple","Engaku-ji","Kita-Kamakura / Yamanouchi",35.3377,139.5475,"〒247-0062 神奈川県鎌倉市山ノ内409","¥500","8:30–16:00","Walk-in","Secondo grande tempio zen di Kamakura immerso in una valle boscosa, rinomato per la maestosa porta Sanmon, lo Shariden (Tesoro Nazionale) e la grande campana Ogane del 1301 sulla collina.","Orario invernale (dic–feb): biglietteria 8:30–16:00, uscita dal complesso entro le 16:30 (chiude 30 min prima rispetto a mar–nov). Solo contanti, vietati i treppiedi. A 1 min a piedi dalla stazione JR Kita-Kamakura: perfetto prima di scendere a piedi verso Kencho-ji.","https://www.engakuji.or.jp/en/"),
+A("Kamakura","park","Isola di Enoshima & Santuario Enoshima","Enoshima / Fujisawa",35.30036,139.47961,"〒251-0036 神奈川県藤沢市江の島2-3-8","Gratis (isola e santuario); Sea Candle ¥800, Escar ¥500, Grotte Iwaya ¥500 (combo +Notte ¥1.550)","0:00–24:00 (uffici santuario 8:30–17:00; Sea Candle 9:00–20:00; Grotte Iwaya ~9:00–16:00)","Ingresso libero","Pittoresca isola collegata alla terraferma da un ponte pedonale, con i tre santuari dedicati alla dea Benzaiten, le scale mobili Escar, il faro panoramico Sea Candle (vista Fuji) e le grotte marine Iwaya.","Evento inverno 2026–2027: illuminazione \"Shonan Jewel\" attiva ogni sera dal 1° dic 2026 al 28 feb 2027 (lun–mer 14–16 dic: luci 17:00–20:00, ultimo ingresso 19:30; Samuel Cocking Garden gratis fino alle 17:00, ¥500 dopo le 17:00). Hoanden ¥200 (8:30–16:30). Portare contanti per piccoli stand e ingressi; a ~23 min da Kamakura con il trenino panoramico Enoden.","https://enoshimajinja.or.jp/"),
+// ---- TOKYO ----
+A("Tokyo","temple","Senso-ji (浅草寺)","Asakusa",35.71472,139.79675,"〒111-0032 東京都台東区浅草2-3-1","Gratis","Sala principale 6:30–17:00 (dic.); area esterna 24h; Nakamise ~9:30–18:00","Ingresso libero","Il tempio buddhista più antico di Tokyo (645 d.C.), annunciato dalla monumentale porta Kaminarimon con la lanterna rossa gigante e dalla storica via Nakamise-dori. Da vedere la sala principale Kannon-do, la pagoda a cinque piani e l’adiacente santuario shintoista Asakusa-jinja.","Sempre aperto anche a fine anno; dal 17 al 19/12/2026 ospita la fiera tradizionale Hagoita-ichi (9:00–19:30, 19/12 fino alle 19:00). Meglio all’alba o dopo le 18:00 con le illuminazioni; 5 min a piedi da Asakusa Station (Ginza/Asakusa Line).","https://www.senso-ji.jp/english/"),
+A("Tokyo","temple","Meiji Jingu (明治神宮)","Harajuku / Shibuya",35.67611,139.69917,"〒151-8557 東京都渋谷区代々木神園町1-1","Gratis (Giardino Gyoen ¥500, Museo ¥500)","6:40–16:00 (dicembre, dall’alba al tramonto)","Ingresso libero","Il grande santuario shintoista dedicato all’imperatore Meiji, immerso in una foresta sacra di 70 ettari con oltre 100.000 alberi nel cuore di Tokyo. Attraversando gli imponenti torii in cipresso si raggiungono i celebri barili di sakè votivi e il cortile principale.","In dicembre chiude alle 16:00 (giardino interno e museo ~9:00–16:00); aperto tutti i giorni e tutta la notte il 31/12. A 1 min da JR Harajuku Station o Meiji-jingumae (Chiyoda/Fukutoshin Line), adiacente a Takeshita-dori e Omotesando.","https://www.meijijingu.or.jp/en/"),
+A("Tokyo","district","Shibuya Crossing & Statua di Hachiko","Shibuya",35.65944,139.70056,"〒150-0043 東京都渋谷区道玄坂2-2-1","Gratis","24h (negozi e centri commerciali ~10:00–21:00)","Ingresso libero","L’incrocio pedonale più celebre e affollato al mondo, incorniciato da maxischermi al neon, proprio accanto alla storica statua in bronzo del fedele cane Hachiko. Da esplorare anche le vie circostanti come Center-gai e Miyashita Park.","Accesso immediato dall’uscita Hachiko di Shibuya Station (JR Yamanote, Ginza, Hanzomon, Fukutoshin). Massima atmosfera al tramonto e la sera; vista gratuita dall’alto dal corridoio di Shibuya Mark City o dai piani alti dei centri vicini.",""),
+A("Tokyo","park","Shinjuku Gyoen (新宿御苑)","Shinjuku",35.68518,139.71005,"〒160-0014 東京都新宿区内藤町11","¥500 (studenti/over 65 ¥250)","9:00–16:30 (ultimo ingresso 16:00, ott.–mar.)","Walk-in","Ex tenuta imperiale di 58 ettari che unisce un giardino tradizionale giapponese con laghetti e padiglione di Taiwan, un parco all’inglese e un giardino alla francese. In inverno ospita anche una serra tropicale riscaldata (9:30–16:00, ultimo ingresso 15:30).","Chiuso ogni lunedì (21/12 e 28/12) e dal 29/12 al 3/1: ultima visita possibile domenica 27/12/2026. Ingresso diretto con carta IC ai cancelli (Shinjuku, Okido o Sendagaya); 5 min da Shinjuku-gyoemmae (Marunouchi Line). Alcol vietato.","https://policies.env.go.jp/national-garden/shinjukugyoen/english/guide/information/",[1],[[12, 29, 1, 3, "chiuso 29/12–3/1"]]),
+A("Tokyo","district","Omoide Yokocho & Golden Gai","Shinjuku",35.6936,139.69895,"〒160-0023 東京都新宿区西新宿1-2 (Golden Gai: 〒160-0021 歌舞伎町1-1-6)","Gratis (coperto bar Golden Gai ¥500–¥1.500)","Vicoli 24h; locali Omoide Yokocho ~11:30–23:30, bar Golden Gai ~19:00–tardi","Ingresso libero","Due labirinti d’epoca Showa a pochi minuti tra loro: Omoide Yokocho con decine di microscopiche taverne di yakitori lungo i binari e Golden Gai con oltre 280 minuscoli bar tematici su sei stretti vicoli a Kabukicho.","Omoide Yokocho è a 3 min dall’uscita Ovest di Shinjuku, Golden Gai a 8 min verso est. Portare contanti; a Golden Gai verificare all’ingresso eventuale coperto e accoglienza turisti (evitare foto nei vicoli senza permesso). Alcuni bar chiudono dal 30–31/12.","https://en.shinjuku-omoide.com/"),
+A("Tokyo","park","Giardini Orientali del Palazzo Imperiale (皇居東御苑)","Chiyoda / Tokyo Station",35.6875,139.7575,"〒100-8111 東京都千代田区千代田1-1","Gratis","9:00–16:00 (ultimo ingresso 15:30, nov.–feb.)","Ingresso libero","I giardini pubblici dell’antico Castello di Edo, con le ciclopiche mura in pietra del mastio Tenshudai, i corpi di guardia storici e il raffinato giardino Ninomaru con stagno di carpe koi.","Chiuso ogni lunedì e venerdì (18, 21, 25/12) e dal 28/12 al 3/1: ultima visita possibile domenica 27/12/2026. Controllo borse obbligatorio agli ingressi (Ote-mon, Hirakawa-mon, Kitahanebashi-mon); 5 min da Otemachi Station o 10 min da Tokyo Station.","https://www.kunaicho.go.jp/en/visit/event/higashigyoen/",[1, 5],[[12, 28, 1, 3, "chiuso 28/12–3/1"]]),
+A("Tokyo","park","Giardino Rikugien (六義園)","Komagome / Sugamo",35.73296,139.74652,"〒113-0021 東京都文京区本駒込6-16-3","¥300 (over 65 ¥150)","9:00–17:00 (ultimo ingresso 16:30)","Walk-in","Uno dei giardini paesaggistici più celebri dell’epoca Edo (1702), ispirato alla poesia waka con sentieri ad anello attorno a un grande stagno, collinette, ponti in pietra e la casa da tè Fukiage-chaya dove sorseggiare matcha.","Aperto ogni giorno fino al 28/12, chiuso dal 29/12 all’1/1 (le illuminazioni autunnali terminano il 6/12). A 7 min da Komagome Station (JR Yamanote / Namboku Line) e 10–12 min a piedi da Sugamo, ideale in abbinamento a Jizo-dori.","https://www.tokyo-park.or.jp/teien/en/rikugien/",[],[[12, 29, 1, 1, "chiuso 29/12–1/1"]]),
+A("Tokyo","temple","Sugamo Jizo-dori & Tempio Koganji (とげぬき地蔵)","Sugamo",35.7357,139.73565,"〒170-0002 東京都豊島区巣鴨3-35-2","Gratis","Sala principale Koganji 6:00–17:00 (24/12 fino alle 20:00); negozi ~10:00–18:00","Ingresso libero","La vivace via commerciale retrò lunga 780 m soprannominata l’«Harajuku delle nonne», tra botteghe di shio-daifuku e dolci tradizionali fino al tempio zen Koganji, noto per la statua guaritrice Arai Kannon da lavare con acqua.","Tempio aperto 365 giorni; giovedì 24/12/2026 si tiene il mercato festivo Ennichi (giorni 4, 14, 24) con bancarelle e sala aperta fino alle 20:00. A 5 min da JR Sugamo Station (Yamanote / Mita Line); dal 29–30/12 alcuni negozi chiudono per Capodanno.","https://www.gotokyo.org/en/spot/46/index.html"),
+A("Tokyo","district","Yanaka Ginza (谷中銀座商店街)","Yanaka",35.72768,139.76704,"〒110-0001 東京都台東区谷中3-13-1","Gratis","Strada 24h; negozi ~10:00–18:00 (orari variabili)","Ingresso libero","Intima via commerciale di 170 m nella vecchia Tokyo (shitamachi) sopravvissuta ai bombardamenti, introdotta dalla celebre scalinata del tramonto Yuyake Dandan. Ricca di botteghe a tema gatti, artigianato e street food come menchi-katsu e dolci.","Molte botteghe chiudono il lunedì o il martedì e diverse attività familiari chiudono dal 29–31/12: meglio visitarla tra il 16 e il 28/12 (da mercoledì a domenica). A 5 min da JR Nippori (uscita Ovest) o Sendagi (Chiyoda Line), vicino al Santuario Nezu.",""),
+A("Tokyo","temple","Santuario Nezu (根津神社)","Nezu / Bunkyo",35.72028,139.76083,"〒113-0031 東京都文京区根津1-28-9","Gratis","6:00–17:00 (ufficio santuario ~9:00–16:30)","Ingresso libero","Uno dei santuari shintoisti più antichi e intatti di Tokyo, con padiglioni laccati del 1706 (Proprietà Culturali Importanti), stagni di carpe e il suggestivo tunnel di torii vermigli che sale verso l’Otome Inari.","Aperto tutti i giorni tutto l’anno (il giardino delle azalee è chiuso in inverno). Splendido al mattino presto (7:00–9:00) senza folla; a 5 min da Nezu Station (Chiyoda Line) o Todaimae (Namboku Line) e 10 min a piedi da Yanaka Ginza.","https://www.gotokyo.org/en/spot/70/index.html"),
+A("Tokyo","museum","Parco di Ueno & Tokyo National Museum","Ueno",35.71889,139.77639,"〒110-8712 東京都台東区上野公園13-9","Parco Gratis · Museo ¥1.000 (univ. ¥500, under 18 gratis)","Parco 5:00–23:00 · Museo 9:30–17:00 (ven.–sab. fino alle 20:00, ult. ingr. -30 min)","Walk-in","Il più antico e grande museo del Giappone (armature samurai, katana, ukiyo-e, kimono e statue buddhiste) all’interno del vasto Parco di Ueno, tra lo stagno Shinobazu, il santuario Toshogu e il mercato Ameyoko.","ATTENZIONE DIC. 2026: Museo chiuso i lunedì, dal 22 al 25/12 aperti SOLO Horyu-ji e Kuroda (Honkan chiuso!), poi chiusura totale 26–31/12 (riapre 1/1 12:00–20:00). Visitare entro dom. 20/12 (fino al 20/12 mostra Hiroshige; Toyokan chiuso tutto dic.). Valigie vietate e controlli sicurezza; 10 min da JR Ueno Park Exit.","https://www.tnm.jp/?lang=en",[1],[[12, 26, 12, 31, "Museo chiuso 26/12–31/12"]]),
+A("Tokyo","temple","Tsukiji Hongwan-ji (築地本願寺)","Tsukiji",35.66647,139.77231,"〒104-8435 東京都中央区築地3-15-1","Gratis","6:00–16:00 (caffetteria Tsumugi 8:00–18:00)","Ingresso libero","Straordinario tempio buddhista Jodo Shinshu del 1934 (Proprietà Culturale Importante) dall’architettura unica in stile indiano-asiatico in pietra. L’interno sorprende con vetrate a fiore di loto, altare dorato e un grande organo a canne tedesco.","Aperto tutti i giorni dell’anno (cerimonia mattutina alle 7:00). Collegato direttamente a Tsukiji Station (Hibiya Line, uscita 1), a 3 min dal Tsukiji Outer Market e 10 min a piedi dai Giardini Hamarikyu.","https://www.gotokyo.org/en/spot/12/index.html"),
+A("Tokyo","park","Giardini Hamarikyu (浜離宮恩賜庭園)","Shiodome / Tsukiji",35.65981,139.76292,"〒104-0046 東京都中央区浜離宮庭園1-1","¥300 (over 65 ¥150)","9:00–17:00 (ultimo ingresso 16:30)","Walk-in","Antica residenza costiera degli shogun Tokugawa incorniciata dai grattacieli di Shiodome, famosa per l’unico stagno di acqua marina a marea di Tokyo (Shioiri-no-ike), il pino di 300 anni e la casa da tè Nakajima-no-ochaya sull’isolotto.","Aperto ogni giorno fino al 28/12, chiuso dal 29/12 all’1/1. Bonus dic. 2026: fino al 24/12 evento serale «teamLab: Hama-rikyu Gardens» (18:00–21:15, biglietto online separato ¥2.500). A 7 min da Shiodome/Tsukijishijo (Oedo Line) o 10 min da Shimbashi.","https://www.tokyo-park.or.jp/teien/en/hama-rikyu/",[],[[12, 29, 1, 1, "chiuso 29/12–1/1"]]),
+A("Tokyo","temple","Tokyo Tower & Tempio Zojo-ji (増上寺)","Shiba Park / Minato",35.65861,139.74556,"〒105-0011 東京都港区芝公園4-2-8 (Zojo-ji: 4-7-35)","Zojo-ji Gratis · Tokyo Tower Main Deck ¥1.500 (Top Deck ¥3.300 web / ¥3.500 cassa)","Tokyo Tower 9:00–23:00 (ult. ingr. 22:30) · Zojo-ji 9:00–17:00","Walk-in","Lo storico tempio della dinastia Tokugawa (con la sala principale e le statuette Jizo) incorniciato alle spalle dall’iconica Tokyo Tower rossa e bianca alta 333 m, con osservatori a 150 m e 250 m.","Aperti tutti i giorni anche a fine anno (Nota 2026: la porta rossa Sangedatsumon di Zojo-ji è in restauro con impalcature). Fino al 25/12 mercatino di Natale a Shiba Park. Accesso: Akabanebashi (Oedo Line, 5 min) o Onarimon/Shibakoen (Mita Line).","https://en.tokyotower.co.jp/fee/"),
+A("Tokyo","museum","Osservatorio Tokyo Metropolitan Government Bldg (東京都庁)","Nishi-Shinjuku",35.68972,139.69222,"〒163-8001 東京都新宿区西新宿2-8-1","Gratis","Torre Sud 9:30–22:00 (ult. ingr. 21:30) · Torre Nord 9:30–17:30 (ult. ingr. 17:00)","Walk-in","I due osservatori gratuiti al 45° piano (202 m) delle torri gemelle di Kenzo Tange, con vista a 360° su Tokyo e — nelle mattine limpide di dicembre — sul Monte Fuji. Ogni sera proiezione gratuita «TOKYO Night & Light» sulla facciata est (17:30–21:30).","Walk-in senza prenotazione (coda ~20–30 min la sera). Torre Nord chiusa 2°/4° lunedì (28/12); Torre Sud chiusa 1°/3° martedì (sempre aperta 16–28/12!). Entrambe chiuse 29–31/12 e 2–3/1 (aperte l’1/1). Uscita A4 Tochomae (Oedo Line) o 10 min da Shinjuku Ovest.","https://www.zaimu.metro.tokyo.lg.jp/tochousha/goannai/tenbou",[],[[12, 29, 12, 31, "chiuso 29/12–31/12"]]),
+A("Tokyo","museum","Roppongi Hills · Tokyo City View & Mori Art Museum","Roppongi",35.66056,139.72917,"〒106-6150 東京都港区六本木6-10-1 六本木ヒルズ森タワー 52–53F","City View ¥2.200 web / ¥2.400 cassa · Mori Art ¥2.600–¥3.000","City View 10:00–22:00 · Mori Art 10:00–22:00 (mar. 10:00–17:00; ult. ingr. -30 min)","Walk-in","Osservatorio panoramico vetrato a 250 m (52F) con vista ravvicinata sulla Tokyo Tower (in dic. 2026 mostra 80° anniversario «Le Petit Prince») e museo d’arte contemporanea al 53F con «Mariko Mori: All That Shines».","Aperti tutti i giorni anche tra Natale e Capodanno (tariffa festiva Mori Art il 30–31/12; biglietto combo sospeso 18/12–3/1, acquistare separatamente online per risparmiare). Illuminazioni Keyakizaka fino al 25/12. Accesso diretto da Roppongi Station (Hibiya Line, uscita 1C).","https://art-view.roppongihills.com/en/info/"),
+A("Tokyo","temple","Gotokuji · Tempio dei Maneki-neko (豪徳寺)","Setagaya",35.64878,139.64742,"〒154-0021 東京都世田谷区豪徳寺2-24-7","Gratis","Recinto 6:00–17:00 · Ufficio tempio (acquisto maneki-neko) 8:00–15:00","Ingresso libero","Tranquillo tempio zen Soto celebre come luogo d’origine del gatto portafortuna Maneki-neko, con migliaia di statuette bianche allineate attorno alla sala Shofukuden e una graziosa pagoda a tre piani.","ATTENZIONE: l’ufficio dove si acquistano i maneki-neko e i goshuin chiude alle 15:00 (arrivare entro le 14:30). Aperto tutti i giorni; 5 min da Miyanosaka Station (Tokyu Setagaya Line) o 12–15 min a piedi da Gotokuji Station (Odakyu Line, 15 min da Shinjuku).","https://gotokuji.jp/en/"),
+A("Tokyo","district","Akihabara & Santuario Kanda Myojin (神田明神)","Akihabara / Chiyoda",35.69833,139.77306,"〒101-0021 東京都千代田区外神田1–4 (Kanda Myojin: 2-16-2)","Gratis","Quartiere e Kanda Myojin 24h; negozi Akihabara ~10:00–20:00 (ufficio santuario 9:00–16:00)","Ingresso libero","La capitale mondiale di anime, manga, retro-gaming ed elettronica lungo Chuo-dori (Radio Kaikan, Mandarake, sale giochi), a 7 min a piedi dallo storico santuario rosso lacca Kanda Myojin (730 d.C.), famoso per gli amuleti tech.","Kanda Myojin sempre aperto anche a fine anno; i grandi store di Akihabara restano aperti fino al 30–31/12 (possibile chiusura anticipata il 31/12). La domenica pomeriggio Chuo-dori diventa isola pedonale (13:00–17:00 in inverno). Accesso diretto da Akihabara Station (JR/Hibiya/Tsukuba Express).","https://www.gotokyo.org/en/spot/17/index.html"),
+A("Tokyo","district","Shimokitazawa (下北沢)","Setagaya",35.66139,139.6675,"〒155-0031 東京都世田谷区北沢2-24-2","Gratis","Quartiere 24h; negozi vintage e caffè ~12:00–20:00","Ingresso libero","Il quartiere bohémien e indie di Tokyo, un intreccio pedonale di negozi vintage, vinili, caffetterie specialty, teatri off e locali di soup curry, affiancato dai nuovi spazi creativi Reload e Bonus Track.","Molte boutique aprono verso mezzogiorno (meglio dal primo pomeriggio in poi); diverse botteghe indipendenti chiudono tra il 30/12 e il 2/1. A 4 min da Shibuya (Keio Inokashira Line) o 8 min da Shinjuku (Odakyu Line); facile da abbinare a Gotokuji.","https://www.gotokyo.org/en/destinations/western-tokyo/shimokitazawa/index.html"),
+A("Tokyo","museum","teamLab Planets TOKYO","Toyosu",35.64908,139.78952,"〒135-0061 東京都江東区豊洲6-1-16","Già prenotato (adulti da ¥3.800, tariffa dinamica)","8:00–22:00 (ult. ingr. 21:00; 31/12–2/1 8:00–20:30)","Prenotato · 18/12/2026 18:00","Museo immersivo di arte digitale rinnovato ed espanso nel 2025: include la celebre Water Area a piedi nudi nell’acqua fino al ginocchio, i giardini sospesi di orchidee vive e la nuova Forest Area interattiva.","Arrivare puntuali alle 18:00 (lo slot è l’orario di ingresso in coda; visita ~2h). Indossare pantaloni arrotolabili oltre il ginocchio ed evitare gonne per i pavimenti a specchio (shorts gratuiti in loco); armadietti piccoli (no valigie). A 1–3 min da Shin-Toyosu (Yurikamome) o 10 min da Toyosu (Yurakucho Line).","https://www.teamlab.art/e/planets/"),
+A("Tokyo","museum","Ghibli Museum & Parco Inokashira","Mitaka / Kichijoji",35.69623,139.57043,"〒181-0013 東京都三鷹市下連雀1-1-83","Già prenotato (adulti ¥1.000; Parco Inokashira Gratis)","Museo 10:00–18:00 · Parco Inokashira 24h","Prenotato · 23/12/2026 14:00","Il museo fiabesco ideato da Hayao Miyazaki nel verde del Parco Inokashira, con lo studio d’animazione ricostruito, la terrazza col robot di Laputa, il cinema Saturn Theater (corto dic. 2026: «Treasure Hunting») e il parco col laghetto.","Ingresso consentito entro 1h dallo slot delle 14:00 (foto vietate all’interno; portare passaporto dell’intestatario). Chiuso i martedì e dal 27/12 al 2/1. Da JR Shinjuku ~20 min sulla Chuo Line fino a Mitaka (poi 15 min a piedi o bus navetta ¥230) oppure passeggiata nel parco da Kichijoji.","https://www.ghibli-museum.jp/en/",[2],[[12, 27, 1, 2, "Museo chiuso 27/12–2/1"]])
 ];
 
 // Indirizzi ufficiali (Osaka copiati da Lorenzo; altri verificati). Servono per aprire il punto esatto su Maps.
@@ -1318,6 +1467,12 @@ const CATS = {
   izakaya: { label: 'Izakaya & Oden',      color: 'var(--cat-izakaya)', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="11" y="1.6" width="2" height="2.6" rx="1"/><rect x="7.8" y="4" width="8.4" height="2.1" rx="1"/><path d="M6.3 9.8C6.8 7.8 8.6 7 12 7s5.2.8 5.7 2.8H6.3Z"/><path d="M5.5 11h13c.2.9.2 1.8 0 2.7h-13c-.2-.9-.2-1.8 0-2.7Z"/><path d="M6.3 14.9h11.4c-.5 2-2.3 2.8-5.7 2.8s-5.2-.8-5.7-2.8Z"/><rect x="7.8" y="18.6" width="8.4" height="2.1" rx="1"/><rect x="11" y="20.4" width="2" height="2.3" rx="1"/></svg>' },
   washoku: { label: 'Washoku & Kaiseki',   color: 'var(--cat-washoku)', icon: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.8" r="2.1"/><path d="M3.5 16.5a8.5 8.5 0 0 1 17 0Z"/><rect x="2" y="18.2" width="20" height="2.3" rx="1.15"/></svg>' },
   sweet:   { label: 'Dolci & Caffè',       color: 'var(--cat-sweet)',   icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 9.2H16v6a5 5 0 0 1-5 5H8.5a5 5 0 0 1-5-5v-6Z"/><path d="M16 10.6h1.8a2.8 2.8 0 0 1 0 5.6H16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M7.8 3.6v2.8M11.8 3.6v2.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>' }
+};
+const SIGHT_CATS = {
+  temple:   { label: 'Templi & Santuari',   short: 'Tempio',    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7q9-2 18 0"/><path d="M5 11h14"/><path d="M7 7v14M17 7v14"/><path d="M12 7v4"/></svg>' },
+  museum:   { label: 'Musei & Cultura',     short: 'Museo',     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5H3Z"/><path d="M5 9v10M10 9v10M14 9v10M19 9v10"/><path d="M3 19h18"/></svg>' },
+  park:     { label: 'Parchi & Viste',      short: 'Parco',     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 19 6-11 4 7 3-5 5 9H3Z"/><circle cx="17.5" cy="6.5" r="2"/></svg>' },
+  district: { label: 'Quartieri & Mercati', short: 'Quartiere', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M12 3v2"/><rect x="6" y="5" width="12" height="14" rx="5"/><path d="M6.5 10h11M6.5 14h11"/><path d="M9 21h6"/><path d="M12 19v2"/></svg>' }
 };
 // Colori pin per stato prenotazione (verde = già prenotato, rosso = obbligatoria, ambra = prenotabile/consigliata, blu = solo walk-in)
 const RES_TIERS = {
@@ -1828,6 +1983,7 @@ function copyText(txt, okMsg = 'Copiato') {
 
 // Stato persistente: preferiti (★), provati (✓), note locali, eventi, checklist e appunti Agenda
 const STATE_KEY = 'ristoranti-state-v1';
+const SIGHT_STATE_KEY = 'ristoranti-sights-v1';
 const EVENTS_KEY = 'agenda-events-v1';
 const OVERRIDES_KEY = 'agenda-overrides-v1';
 const TODOS_KEY = 'agenda-todos-v1';
@@ -1836,6 +1992,7 @@ const LAST_CITY_KEY = 'lastCity-v1';
 const FX_KEY = 'fx-jpy-eur-v1';
 const DEFAULT_FX_RATE = 174.5;
 const PLACE_NOTE_PREFIX = 'note-place:';
+const SIGHT_NOTE_PREFIX = 'note-sight:';
 
 let fxRate = DEFAULT_FX_RATE;
 try {
@@ -1848,10 +2005,9 @@ function saveFxRate(val) {
   try { localStorage.setItem(FX_KEY, String(fxRate)); } catch (e) {}
   return true;
 }
-function eurEstimateInfo(r) {
-  const raw = (r && r.spesa) || '';
+function eurEstimateForText(raw) {
   if (!raw || /inclusa nel soggiorno|variabile/i.test(raw)) return null;
-  const nums = extractPrices(r);
+  const nums = extractPrices({ spesa: raw });
   if (!nums.length) return null;
   const lo = Math.min(...nums), hi = Math.max(...nums);
   const useDec = (hi / fxRate) < 10;
@@ -1862,10 +2018,21 @@ function eurEstimateInfo(r) {
   const text = lo === hi ? `≈ €${fmt(lo)}` : `≈ €${fmt(lo)}–${fmt(hi)}`;
   return { lo, hi, text };
 }
+function eurEstimateInfo(r) {
+  return eurEstimateForText((r && r.spesa) || '');
+}
+function eurEstimateForSight(s) {
+  if (!s || !s.biglietto || /^già prenotato/i.test(s.biglietto)) return null;
+  return eurEstimateForText(s.biglietto);
+}
 
 let userState = {};
 try { userState = JSON.parse(localStorage.getItem(STATE_KEY) || '{}') || {}; } catch (e) { userState = {}; }
 function getState(r) { return userState[baseName(r.nome)] || {}; }
+
+let sightState = {};
+try { sightState = JSON.parse(localStorage.getItem(SIGHT_STATE_KEY) || '{}') || {}; } catch (e) { sightState = {}; }
+function getSightState(s) { return s ? (sightState[s.nome] || {}) : {}; }
 
 let customEvents = [];
 try {
@@ -1911,6 +2078,102 @@ function effectiveBookings(r) {
   return out;
 }
 function isBooked(r) { return effectiveBookings(r).length > 0; }
+
+function sightBookings(s) {
+  if (!s) return [];
+  const out = [];
+  EVENTI.forEach((ev, idx) => {
+    if (ev && ev.sight === s.nome) {
+      const id = ev.id || ('st-' + idx);
+      const ov = eventOverrides[id];
+      out.push({
+        date: ov ? (ov.date || '') : (ev.date || ''),
+        time: ov ? (ov.time || '') : (ev.time || ''),
+        source: 'static',
+        id
+      });
+    }
+  });
+  customEvents.forEach(ev => {
+    if (ev && ev.sight === s.nome) {
+      out.push({
+        date: ev.date || '',
+        time: ev.time || '',
+        source: 'custom',
+        id: ev.id
+      });
+    }
+  });
+  out.sort((a, b) =>
+    ((a.date || '9999-99-99') + ' ' + (a.time || '99:99'))
+      .localeCompare((b.date || '9999-99-99') + ' ' + (b.time || '99:99'))
+  );
+  return out;
+}
+function isSightBooked(s) { return sightBookings(s).length > 0; }
+function isSightFree(s) {
+  return /^(gratis|quartiere gratis|foresta gratis|parco gratis|zojo-ji gratis|isola)/i.test((s && s.biglietto) || '');
+}
+function sightMapsUrl(s) {
+  const qName = String(s.nome || '').replace(/\s*\([^)]*\)/g, '').trim();
+  const q = s.ind ? (qName + ' ' + s.ind) : (qName + ' ' + s.citta + ' Japan');
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+function sightOrariTxt(s) {
+  const days = (s && s.closedDays) || [];
+  const cl = days.length ? 'Chiuso ' + days.map(d => GIORNI_SHORT[d]).join(' e ') : '';
+  return [s.orari, cl].filter(Boolean).join(' · ');
+}
+function sightDateClosureReason(s, month, dom, dow) {
+  if (!s) return '';
+  const ye = s.yearEnd || [];
+  for (const [sm, sd, em, ed, lbl] of ye) {
+    const inRange = sm <= em
+      ? ((month > sm || (month === sm && dom >= sd)) && (month < em || (month === em && dom <= ed)))
+      : ((month > sm || (month === sm && dom >= sd)) || (month < em || (month === em && dom <= ed)));
+    if (inRange) return lbl || `${sd}/${sm}–${ed}/${em}`;
+  }
+  const days = s.closedDays || [];
+  if (days.includes(dow)) {
+    if (s.nome === 'Castello di Nijo (Nijo-jo)' && dow === 2) return 'Palazzo Ninomaru chiuso di martedì a dicembre';
+    return GIORNI_FULL[dow];
+  }
+  return '';
+}
+function sightOpenHoursStatus(s, t) {
+  const raw = (s && s.orari) || '';
+  if (/^(?:0:00\s*[–\-]\s*24:00|24\s*h\b|(?:quartiere|vicoli|strada)\b[^·;]*24\s*h)/i.test(raw)) {
+    return { known: true, open: true };
+  }
+  return openHoursStatus(s, t);
+}
+function sightClosedInfo(s, choice) {
+  if (!s) return { closed: false, closedAllDay: false, closedNow: false, badge: '', detail: '' };
+  if (choice === 'oggi') {
+    const t = tokyoNow();
+    const reason = sightDateClosureReason(s, t.month, t.day, t.dow);
+    if (reason) return { closed: true, closedAllDay: true, closedNow: false, badge: 'Chiuso oggi', detail: 'Attenzione: risulta chiuso oggi in Giappone (' + reason + ')' };
+    const hrs = sightOpenHoursStatus(s, t);
+    if (hrs.known && !hrs.open) {
+      const badge = hrs.nextOpen ? ('Apre ' + hrs.nextOpen) : 'Chiuso ora';
+      const extra = hrs.nextOpen ? ('apre alle ' + hrs.nextOpen) : (s.orari || 'fuori orario');
+      return { closed: true, closedAllDay: false, closedNow: true, badge, detail: 'Chiuso ora in Giappone (ore ' + t.timeStr + ' · ' + extra + ')' };
+    }
+    return { closed: false, closedAllDay: false, closedNow: false, badge: '', detail: '' };
+  }
+  const iso = parseIsoDate(choice);
+  if (iso) {
+    const reason = sightDateClosureReason(s, iso.month, iso.day, iso.dow);
+    if (!reason) return { closed: false, closedAllDay: false, closedNow: false, badge: '', detail: '' };
+    const dayLbl = `${GIORNI_SHORT[iso.dow]} ${iso.day}/${iso.month}`;
+    return { closed: true, closedAllDay: true, closedNow: false, badge: 'Chiuso ' + dayLbl, detail: 'Attenzione: risulta chiuso ' + dayLbl + ' (' + reason + ')' };
+  }
+  const dow = Number(choice);
+  const days = s.closedDays || [];
+  if (!days.includes(dow)) return { closed: false, closedAllDay: false, closedNow: false, badge: '', detail: '' };
+  const reason = (s.nome === 'Castello di Nijo (Nijo-jo)' && dow === 2) ? 'Palazzo Ninomaru chiuso di martedì a dicembre' : ('di ' + GIORNI_FULL[dow]);
+  return { closed: true, closedAllDay: true, closedNow: false, badge: 'Chiuso ' + GIORNI_SHORT[dow], detail: 'Attenzione: risulta chiuso ' + reason };
+}
 
 let agendaTodos = {};
 try {
@@ -1976,6 +2239,15 @@ function setPlaceNote(r, v) {
   } catch (e) {}
 }
 
+const sightNoteKey = s => SIGHT_NOTE_PREFIX + s.nome;
+function getSightNote(s) { try { return localStorage.getItem(sightNoteKey(s)) || ''; } catch (e) { return ''; } }
+function setSightNote(s, v) {
+  try {
+    if (v) localStorage.setItem(sightNoteKey(s), v);
+    else localStorage.removeItem(sightNoteKey(s));
+  } catch (e) {}
+}
+
 const noteKey = (r, d) => 'note:' + baseName(r.nome) + '|' + (d || '');
 function getNote(r, d) { try { return localStorage.getItem(noteKey(r, d)) || ''; } catch (e) { return ''; } }
 function setNote(r, d, v) {
@@ -2003,21 +2275,24 @@ function decodeSyncPayload(str) {
 function buildSyncUrl() {
   const payload = { v: 1 };
   if (Object.keys(userState).length) payload.st = userState;
+  if (Object.keys(sightState).length) payload.ss = sightState;
   if (customEvents.length) payload.ev = customEvents;
   if (Object.keys(eventOverrides).length) payload.ov = eventOverrides;
   if (Object.keys(agendaTodos).length) payload.td = agendaTodos;
   if (Object.keys(agendaDayNotes).length) payload.dn = agendaDayNotes;
-  const rn = {}, an = {};
+  const rn = {}, sn = {}, an = {};
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       const val = localStorage.getItem(k);
       if (!val || !val.trim()) continue;
       if (k.startsWith(PLACE_NOTE_PREFIX)) rn[k.slice(PLACE_NOTE_PREFIX.length)] = val;
+      else if (k.startsWith(SIGHT_NOTE_PREFIX)) sn[k.slice(SIGHT_NOTE_PREFIX.length)] = val;
       else if (k.startsWith('note:')) an[k.slice(5)] = val;
     }
   } catch (e) {}
   if (Object.keys(rn).length) payload.rn = rn;
+  if (Object.keys(sn).length) payload.sn = sn;
   if (Object.keys(an).length) payload.an = an;
   return location.href.split('#')[0] + '#sync=' + encodeSyncPayload(payload);
 }
@@ -2039,6 +2314,16 @@ function checkSyncHash() {
     });
     try { localStorage.setItem(STATE_KEY, JSON.stringify(userState)); } catch (e) {}
   }
+  if (data.ss && typeof data.ss === 'object') {
+    Object.entries(data.ss).forEach(([k, v]) => {
+      if (!v || typeof v !== 'object') return;
+      const merged = { ...(sightState[k] || {}) };
+      if (v.star) merged.star = true;
+      if (v.done) merged.done = true;
+      if (merged.star || merged.done) { sightState[k] = merged; stCount++; }
+    });
+    try { localStorage.setItem(SIGHT_STATE_KEY, JSON.stringify(sightState)); } catch (e) {}
+  }
   if (Array.isArray(data.ev)) {
     data.ev.forEach(ev => {
       if (!ev || typeof ev !== 'object' || !ev.title) return;
@@ -2051,7 +2336,8 @@ function checkSyncHash() {
         city: String(ev.city || ''),
         addr: String(ev.addr || ''),
         note: String(ev.note || ''),
-        restaurant: String(ev.restaurant || '')
+        restaurant: String(ev.restaurant || ''),
+        sight: String(ev.sight || '')
       };
       const idx = customEvents.findIndex(x => x.id === clean.id || (x.title === clean.title && x.date === clean.date && x.time === clean.time));
       if (idx >= 0) customEvents[idx] = clean;
@@ -2108,6 +2394,13 @@ function checkSyncHash() {
       }
     });
   }
+  if (data.sn && typeof data.sn === 'object') {
+    Object.entries(data.sn).forEach(([k, v]) => {
+      if (typeof v === 'string' && v.trim()) {
+        try { localStorage.setItem(SIGHT_NOTE_PREFIX + k, v); noteCount++; } catch (e) {}
+      }
+    });
+  }
   if (data.an && typeof data.an === 'object') {
     Object.entries(data.an).forEach(([k, v]) => {
       if (typeof v === 'string' && v.trim()) {
@@ -2153,13 +2446,15 @@ function detectInitialCity() {
   return 'Tutte';
 }
 
-let current = detectInitialCity(), activeView = "elenco", selected = -1, tempMarker = -1, initialized = false, dirtyList = false;
-let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", catFilter = "", resFilter = "", sortMode = "";
+let current = detectInitialCity(), activeView = "elenco", listMode = "food", selected = -1, tempMarker = -1, selectedSight = -1, tempSightMarker = -1, initialized = false, dirtyList = false;
+let searchQuery = "", dayChoice = "oggi", mealFilter = "", priceFilter = "", catFilter = "", resFilter = "", sortMode = "", sightCatFilter = "";
+let showFoodOnMap = true, showSightsOnMap = true;
 let userPos = null, userMarker = null, userCircle = null, locateBtnEl = null;
 let legendPanelEl = null, legendBtnEl = null, pendingMapFit = false, eventPinMarker = null, anchorPinMarker = null, selectedHotel = null;
-let nearAnchor = null, lastMatchedIdx = [], lastPickedIdx = -1;
+let nearAnchor = null, lastMatchedIdx = [], lastMatchedSightIdx = [], lastPickedIdx = -1, lastPickedSightIdx = -1;
 let calYear = 2026, calMonth = 11, agendaSelectedDate = "", agendaTab = "programma", editingEvent = null;
 const filters = { near: false, walkin: false, open: false, donburi: false, uni: false, award: false, nochain: false, star: false, todo: false, card: false };
+const sightFilters = { near: false, open: false, free: false, star: false, todo: false };
 const selectedDishes = new Set();
 const pickHistory = new Set();
 const savedScroll = { elenco: 0, agenda: 0, alloggi: 0 };
@@ -2214,6 +2509,13 @@ function eventCoords(e) {
       return { name: cleanTitle || baseName(r.nome), lat: r.lat, lng: r.lng, city: r.citta, color: et.color, icon: et.icon };
     }
   }
+  if (e.sight) {
+    const s = ATTRAZIONI.find(x => x.nome === e.sight);
+    if (s) {
+      const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+      return { name: cleanTitle || s.nome, lat: s.lat, lng: s.lng, city: s.citta, color: 'var(--sight)', icon: sc.icon };
+    }
+  }
   if (e.hotel) {
     const h = HOTELS.find(x => x.nome === e.hotel);
     if (h) {
@@ -2225,6 +2527,8 @@ function eventCoords(e) {
 function focusNearbyEvent(anchor) {
   if (!anchor || !anchor.lat || !anchor.lng) return;
   nearAnchor = anchor;
+  listMode = 'food';
+  showFoodOnMap = true;
   filters.near = false;
   sortMode = '';
   if (searchQuery) {
@@ -2237,6 +2541,7 @@ function focusNearbyEvent(anchor) {
   editingEvent = null;
   setMapFilterSheetOpen(false);
   hideMapCard();
+  syncModeUI();
   document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'elenco'));
   applyFilter(false);
   if (hasMap && map && !isMobileLayout()) {
@@ -2258,6 +2563,26 @@ function nearbyPlaces(idx, maxKm = 0.85, limit = 4) {
     if (i === idx) return;
     if (stayMap.has(baseName(r.nome))) return;
     const km = distKm(base.lat, base.lng, r.lat, r.lng);
+    if (km <= maxKm) res.push({ i, r, km });
+  });
+  res.sort((a, b) => a.km - b.km);
+  return res.slice(0, limit);
+}
+function nearbySightsForCoord(lat, lng, maxKm = 1.2, limit = 4, skipIdx = -1) {
+  const res = [];
+  ATTRAZIONI.forEach((s, si) => {
+    if (si === skipIdx) return;
+    const km = distKm(lat, lng, s.lat, s.lng);
+    if (km <= maxKm) res.push({ si, s, km });
+  });
+  res.sort((a, b) => a.km - b.km);
+  return res.slice(0, limit);
+}
+function nearbyRestaurantsForCoord(lat, lng, maxKm = 1.2, limit = 4) {
+  const res = [];
+  RISTORANTI.forEach((r, i) => {
+    if (stayMap.has(baseName(r.nome))) return;
+    const km = distKm(lat, lng, r.lat, r.lng);
     if (km <= maxKm) res.push({ i, r, km });
   });
   res.sort((a, b) => a.km - b.km);
@@ -2446,9 +2771,62 @@ function showMapCardEvent(ev, meta, evMapsUrl) {
   }
   card.hidden = false;
 }
+function showMapCardSight(si) {
+  const s = ATTRAZIONI[si];
+  if (!s) return;
+  setMapFilterSheetOpen(false);
+  const card = $('map-card');
+  const cl = sightClosedInfo(s, dayChoice);
+  const hDist = (!userPos && !nearAnchor) ? hotelDistInfo(s) : null;
+  const distTag = userPos
+    ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, s.lat, s.lng)))}</span>`
+    : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} · ${esc(hDist.shortName)}</span>` : '');
+  const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+  const tNow = tokyoNow();
+  const showClosedNow = cl.closedNow && (tNow.hour >= 8 && tNow.hour < 22);
+  const statusTag = cl.closedAllDay
+    ? `<span class="tag closed">${esc(cl.badge)}</span>`
+    : (showClosedNow
+      ? `<span class="tag soon">${esc(cl.badge)}</span>`
+      : (isSightBooked(s) ? '<span class="tag book-solid">Prenotato</span>' : (isSightFree(s) ? '<span class="tag free">Gratis</span>' : '')));
+  const catTag = `<span class="tag sight-cat">${esc(sc.short)}</span>`;
+  card.innerHTML = `
+    <div class="mc-top">
+      ${sightDotHtml(s)}
+      <div class="mc-body">
+        <div class="mc-head">
+          <div class="mc-title">${esc(s.nome)}</div>
+          <button type="button" class="mc-close" aria-label="Chiudi anteprima">×</button>
+        </div>
+        <div class="mc-sub">${esc(s.citta)}${s.zona ? ' · ' + esc(s.zona) : ''}${s.biglietto ? ' · ' + esc(s.biglietto) : ''}</div>
+        <div class="mc-meta">${catTag}${statusTag}${distTag}</div>
+      </div>
+    </div>
+    <div class="mc-acts">
+      <button type="button" class="btn-sm primary mc-open">Scheda</button>
+      <button type="button" class="btn-sm plum mc-nearby">${ICONS.locate} Vicini</button>
+      <a class="btn-sm maps" href="${sightMapsUrl(s)}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>
+      ${s.ind ? `<button type="button" class="btn-sm mc-ico-btn mc-taxi" title="Mostra al tassista" aria-label="Mostra al tassista">${ICONS.taxi}</button>` : ''}
+    </div>`;
+  card.querySelector('.mc-close').onclick = () => { hideMapCard(); setSelectedSightPin(-1); };
+  card.querySelector('.mc-open').onclick = () => showSight(si);
+  card.querySelector('.mc-nearby').onclick = () => focusNearbyEvent({
+    name: s.nome, lat: s.lat, lng: s.lng, city: s.citta, color: 'var(--sight)', icon: sc.icon
+  });
+  if (s.ind) {
+    card.querySelector('.mc-taxi').onclick = () => openTaxiCard({
+      title: s.nome,
+      sub: s.citta + (s.zona ? ' · ' + s.zona : ''),
+      addr: s.ind,
+      phone: ''
+    });
+  }
+  card.hidden = false;
+}
 function focusPlaceOnMap(i) {
   const r = RISTORANTI[i];
   if (!r || !hasMap || !markers[i]) return;
+  if (!showFoodOnMap) { showFoodOnMap = true; syncMapLayerControls(); }
   if (isMobileLayout()) {
     enterMobileMap(() => {
       setSelectedPin(i);
@@ -2461,11 +2839,28 @@ function focusPlaceOnMap(i) {
     markers[i].openPopup();
   }
 }
+function focusSightOnMap(si) {
+  const s = ATTRAZIONI[si];
+  if (!s || !hasMap || !sightMarkers[si]) return;
+  if (!showSightsOnMap) { showSightsOnMap = true; syncMapLayerControls(); }
+  if (isMobileLayout()) {
+    enterMobileMap(() => {
+      setSelectedSightPin(si);
+      map.setView([s.lat, s.lng], 16, { animate: false });
+      showMapCardSight(si);
+    });
+  } else {
+    setSelectedSightPin(si);
+    map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 16), { duration: .6 });
+    sightMarkers[si].openPopup();
+  }
+}
 function focusCoordOnMap(ev, meta, evMapsUrl) {
   if (!hasMap || !ev.lat || !ev.lng) return;
   const et = EVENT_TYPES[ev.type] || EVENT_TYPES.altro;
   const dropPin = () => {
     setSelectedPin(-1);
+    setSelectedSightPin(-1);
     clearEventPin();
     eventPinMarker = L.marker([ev.lat, ev.lng], {
       icon: L.divIcon({
@@ -2542,9 +2937,14 @@ function syncFxFromEur(eurVal) {
 }
 function refreshDetailEurEstimate() {
   const btn = $('btn-eur-est');
-  if (!btn || $('detail').hidden || selected < 0 || !RISTORANTI[selected]) return;
-  const info = eurEstimateInfo(RISTORANTI[selected]);
-  if (info) btn.textContent = info.text + ' · converti';
+  if (!btn || $('detail').hidden) return;
+  if (selected >= 0 && RISTORANTI[selected]) {
+    const info = eurEstimateInfo(RISTORANTI[selected]);
+    if (info) btn.textContent = info.text + ' · converti';
+  } else if (selectedSight >= 0 && ATTRAZIONI[selectedSight]) {
+    const info = eurEstimateForSight(ATTRAZIONI[selectedSight]);
+    if (info) btn.textContent = info.text + ' · converti';
+  }
 }
 function openFxModal(prefillYen) {
   const yen = (typeof prefillYen === 'number' && prefillYen > 0) ? Math.round(prefillYen) : 2000;
@@ -2582,8 +2982,37 @@ $('fx-rate-reset').onclick = () => {
   showToast('Cambio ripristinato a ¥' + String(DEFAULT_FX_RATE).replace('.', ','), 1600);
 };
 
-// Modale "Scegli tu" (estrazione casuale tra i posti attualmente filtrati)
+// Modale "Scegli tu" (estrazione casuale tra i posti o attrazioni attualmente filtrati)
+let pickMode = 'food';
 function renderPickWinner(idx) {
+  if (pickMode === 'sights') {
+    const s = ATTRAZIONI[idx];
+    if (!s) return;
+    lastPickedSightIdx = idx;
+    const total = lastMatchedSightIdx.length;
+    $('pick-eyebrow').textContent = `Scelto tra ${total} ${total === 1 ? 'attrazione filtrata' : 'attrazioni filtrate'}`;
+    const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+    const subParts = [s.citta, s.zona || '', sc.label].filter(Boolean);
+    const hDist = !userPos ? hotelDistInfo(s) : null;
+    const distTag = userPos
+      ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, s.lat, s.lng)))}</span>`
+      : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} · ${esc(hDist.shortName)}</span>` : '');
+    const badges = sightBadgesHtml(s);
+    const eur = eurEstimateForSight(s);
+    $('pick-winner').innerHTML = `
+      <div class="pick-top">
+        ${sightDotHtml(s)}
+        <div style="flex:1;min-width:0">
+          <div class="pick-name">${esc(s.nome)}</div>
+          <div class="pick-sub"><span>${esc(subParts.join(' · '))}</span>${distTag}</div>
+        </div>
+      </div>
+      ${badges ? `<div class="pick-tags">${badges}</div>` : ''}
+      ${s.cosa ? `<div class="pick-cosa">${esc(s.cosa)}</div>` : ''}
+      ${s.biglietto ? `<div class="pick-spesa">${esc(s.biglietto)}${eur ? ' · ' + esc(eur.text) : ''}</div>` : ''}`;
+    $('pick-reroll').disabled = total < 2;
+    return;
+  }
   const r = RISTORANTI[idx];
   if (!r) return;
   lastPickedIdx = idx;
@@ -2614,19 +3043,23 @@ function renderPickWinner(idx) {
   $('pick-reroll').disabled = total < 2;
 }
 function rollPicker() {
-  if (!lastMatchedIdx.length) return;
-  let pool = lastMatchedIdx.filter(i => !pickHistory.has(i));
+  const src = pickMode === 'sights' ? lastMatchedSightIdx : lastMatchedIdx;
+  const lastIdx = pickMode === 'sights' ? lastPickedSightIdx : lastPickedIdx;
+  if (!src.length) return;
+  let pool = src.filter(i => !pickHistory.has(i));
   if (!pool.length) {
     pickHistory.clear();
-    pool = lastMatchedIdx.length > 1 ? lastMatchedIdx.filter(i => i !== lastPickedIdx) : lastMatchedIdx.slice();
+    pool = src.length > 1 ? src.filter(i => i !== lastIdx) : src.slice();
   }
   const chosen = pool[Math.floor(Math.random() * pool.length)];
   pickHistory.add(chosen);
   renderPickWinner(chosen);
 }
 function openPickerModal() {
-  if (lastMatchedIdx.length < 2) {
-    showToast('Servono almeno 2 posti nell\'elenco per estrarre', 1800);
+  pickMode = listMode;
+  const src = pickMode === 'sights' ? lastMatchedSightIdx : lastMatchedIdx;
+  if (src.length < 2) {
+    showToast(pickMode === 'sights' ? 'Servono almeno 2 attrazioni nell\'elenco per estrarre' : 'Servono almeno 2 posti nell\'elenco per estrarre', 1800);
     return;
   }
   pickHistory.clear();
@@ -2639,9 +3072,13 @@ $('pick-close').onclick = closePickerModal;
 $('pick-modal').addEventListener('click', e => { if (e.target === $('pick-modal')) closePickerModal(); });
 $('pick-reroll').onclick = rollPicker;
 $('pick-open').onclick = () => {
-  const idx = lastPickedIdx;
+  const mode = pickMode;
+  const idx = mode === 'sights' ? lastPickedSightIdx : lastPickedIdx;
   closePickerModal();
-  if (idx >= 0) show(idx);
+  if (idx >= 0) {
+    if (mode === 'sights') showSight(idx);
+    else show(idx);
+  }
 };
 
 // Alloggi: determinazione tappa attiva (per città filtrata o data JST del viaggio)
@@ -2737,7 +3174,7 @@ function renderHotelsView() {
 }
 
 const hasMap = typeof window.L !== 'undefined';
-let map = null, markers = [], hotelMarkers = [];
+let map = null, markers = [], sightMarkers = [], hotelMarkers = [];
 const POPUP_OPTS = { closeButton: true, autoPan: true, autoPanPaddingTopLeft: [48, 14], autoPanPaddingBottomRight: [14, 42] };
 
 function catDotHtml(r) {
@@ -2748,6 +3185,13 @@ function catDotHtml(r) {
   const cls = 'cat-dot' + (isStay ? ' stay' : (tierKey === 'booked' ? ' book' : ''));
   const title = isStay ? 'Alloggio · Prenotato' : `${c.label} · ${tier.label}`;
   return `<span class="${cls}" style="background:${tier.color}" title="${esc(title)}">${isStay ? ICONS.hotel : c.icon}</span>`;
+}
+function sightDotHtml(s) {
+  const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+  const booked = isSightBooked(s);
+  const cls = 'cat-dot sight' + (booked ? ' book' : '');
+  const title = booked ? `${sc.label} · Prenotato` : sc.label;
+  return `<span class="${cls}" title="${esc(title)}">${sc.icon}</span>`;
 }
 function pinIconFor(r, isSel) {
   const st = getState(r);
@@ -2771,6 +3215,21 @@ function pinIconFor(r, isSel) {
     iconAnchor: anchor
   });
 }
+function sightPinIconFor(s, isSel) {
+  const st = getSightState(s);
+  const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+  const cls = ['pin', 'sight'];
+  if (isSightBooked(s)) cls.push('book');
+  if (st.star) cls.push('star');
+  if (st.done) cls.push('done');
+  if (isSel) cls.push('sel');
+  return L.divIcon({
+    className: '',
+    html: `<div class="${cls.join(' ')}">${sc.icon}</div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12]
+  });
+}
 function tooltipFor(r) {
   const cl = closedInfo(r, dayChoice);
   const parts = [];
@@ -2780,6 +3239,16 @@ function tooltipFor(r) {
   if (cl.closed) parts.push(cl.badge.toLowerCase());
   if (userPos) parts.push(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)));
   return baseName(r.nome) + (parts.length ? ' (' + parts.join(' · ') + ')' : '');
+}
+function sightTooltipFor(s) {
+  const cl = sightClosedInfo(s, dayChoice);
+  const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+  const parts = [sc.short.toLowerCase()];
+  if (isSightBooked(s)) parts.push('prenotato');
+  else if (isSightFree(s)) parts.push('gratis');
+  if (cl.closed) parts.push(cl.badge.toLowerCase());
+  if (userPos) parts.push(fmtDist(distKm(userPos.lat, userPos.lng, s.lat, s.lng)));
+  return s.nome + ' (' + parts.join(' · ') + ')';
 }
 function popupFor(r) {
   const cl = closedInfo(r, dayChoice);
@@ -2792,6 +3261,18 @@ function popupFor(r) {
   const warn = cl.closed ? `<div class="pop-warn">${esc(cl.badge)}</div>` : '';
   return `<div class="pop"><strong>${esc(baseName(r.nome))}</strong><small>${sub}</small>${tagsHtml}${warn}<a href="${mapsUrl(r)}" target="_blank" rel="noopener">Apri in Google Maps ↗</a></div>`;
 }
+function sightPopupFor(s) {
+  const cl = sightClosedInfo(s, dayChoice);
+  const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+  const sub = esc(s.citta) + (s.zona ? ' · ' + esc(s.zona) : '') + ' · ' + esc(sc.short)
+    + (userPos ? ' · ' + esc(fmtDist(distKm(userPos.lat, userPos.lng, s.lat, s.lng))) : '');
+  const tags = [];
+  if (isSightBooked(s)) tags.push('<span class="tag book-solid">Prenotato</span>');
+  else if (isSightFree(s)) tags.push('<span class="tag free">Gratis</span>');
+  const tagsHtml = tags.length ? `<div class="pop-tags">${tags.join('')}</div>` : '';
+  const warn = cl.closed ? `<div class="pop-warn">${esc(cl.badge)}</div>` : '';
+  return `<div class="pop"><strong>${esc(s.nome)}</strong><small>${sub}</small>${tagsHtml}${warn}<a href="${sightMapsUrl(s)}" target="_blank" rel="noopener">Apri in Google Maps ↗</a></div>`;
+}
 function pinZIndex(r, isSel) {
   if (isSel) return 1200;
   if (stayMap.has(baseName(r.nome))) return -500;
@@ -2801,6 +3282,12 @@ function pinZIndex(r, isSel) {
   if (tierKey === 'required') return 100;
   return 0;
 }
+function sightPinZIndex(s, isSel) {
+  if (isSel) return 1200;
+  if (isSightBooked(s)) return 260;
+  if (getSightState(s).star) return 160;
+  return listMode === 'sights' ? 80 : -150;
+}
 function refreshMarker(i) {
   if (!hasMap || !markers[i]) return;
   const r = RISTORANTI[i], isSel = selected === i;
@@ -2808,6 +3295,14 @@ function refreshMarker(i) {
   if (markers[i].getTooltip()) markers[i].setTooltipContent(tooltipFor(r));
   markers[i].setPopupContent(popupFor(r));
   markers[i].setZIndexOffset(pinZIndex(r, isSel));
+}
+function refreshSightMarker(si) {
+  if (!hasMap || !sightMarkers[si]) return;
+  const s = ATTRAZIONI[si], isSel = selectedSight === si;
+  sightMarkers[si].setIcon(sightPinIconFor(s, isSel));
+  if (sightMarkers[si].getTooltip()) sightMarkers[si].setTooltipContent(sightTooltipFor(s));
+  sightMarkers[si].setPopupContent(sightPopupFor(s));
+  sightMarkers[si].setZIndexOffset(sightPinZIndex(s, isSel));
 }
 
 function locateMe({ enableSort = false } = {}) {
@@ -2820,7 +3315,10 @@ function locateMe({ enableSort = false } = {}) {
   navigator.geolocation.getCurrentPosition(pos => {
     if (locateBtnEl) { locateBtnEl.classList.remove('loading'); locateBtnEl.classList.add('active'); }
     userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 0 };
-    const nearest = Math.min(...RISTORANTI.map(r => distKm(userPos.lat, userPos.lng, r.lat, r.lng)));
+    const nearest = Math.min(
+      ...RISTORANTI.map(r => distKm(userPos.lat, userPos.lng, r.lat, r.lng)),
+      ...ATTRAZIONI.map(s => distKm(userPos.lat, userPos.lng, s.lat, s.lng))
+    );
     if (hasMap) {
       if (userMarker) userMarker.setLatLng([userPos.lat, userPos.lng]);
       else userMarker = L.marker([userPos.lat, userPos.lng], {
@@ -2833,12 +3331,19 @@ function locateMe({ enableSort = false } = {}) {
       if (isMapVisible()) map.flyTo([userPos.lat, userPos.lng], nearest < 50 ? 15 : 13, { duration: .6 });
     }
     if (enableSort) {
-      filters.near = true;
-      const nb = document.querySelector('#filters button[data-f="near"]');
-      if (nb) nb.classList.add('on');
+      if (listMode === 'sights') {
+        sightFilters.near = true;
+        const nb = document.querySelector('#sight-filters button[data-sf="near"]');
+        if (nb) nb.classList.add('on');
+      } else {
+        filters.near = true;
+        const nb = document.querySelector('#filters button[data-f="near"]');
+        if (nb) nb.classList.add('on');
+      }
     }
     applyFilter(false);
     if (!$('detail').hidden && selected >= 0) show(selected);
+    else if (!$('detail').hidden && selectedSight >= 0) showSight(selectedSight);
     showToast(nearest < 50 ? 'Posizione trovata · più vicino a ' + fmtDist(nearest) : 'Posizione trovata (distanza dal Giappone: ' + fmtDist(nearest) + ')', 2400);
   }, err => {
     if (locateBtnEl) locateBtnEl.classList.remove('loading');
@@ -2933,9 +3438,10 @@ if (hasMap) {
         <div class="legend-grid">${catItems}</div>
         <div class="legend-sep"></div>
         <div class="legend-grid">
+          <div class="legend-item"><span class="legend-pin sight">${SIGHT_CATS.temple.icon}</span><span>Da vedere</span></div>
           <div class="legend-item"><span class="legend-pin hotel">${ICONS.hotel}</span><span>Alloggio</span></div>
           <div class="legend-item"><span class="legend-pin star">${ICONS.starOn}</span><span>Preferito</span></div>
-          <div class="legend-item"><span class="legend-pin done">${ICONS.check}</span><span>Provato</span></div>
+          <div class="legend-item"><span class="legend-pin done">${ICONS.check}</span><span>Provato / Visto</span></div>
         </div>`;
 
       L.DomEvent.disableClickPropagation(wrap);
@@ -2970,6 +3476,24 @@ if (hasMap) {
     return m;
   });
 
+  sightMarkers = ATTRAZIONI.map((s, si) => {
+    const m = L.marker([s.lat, s.lng], {
+      icon: sightPinIconFor(s, false),
+      zIndexOffset: sightPinZIndex(s, false)
+    }).bindPopup(sightPopupFor(s), { ...POPUP_OPTS, offset: [0, -10] });
+    if (!isTouch) m.bindTooltip(sightTooltipFor(s));
+    m.on('click', () => {
+      if (isMobileLayout()) {
+        m.closePopup();
+        setSelectedSightPin(si);
+        showMapCardSight(si);
+      } else {
+        showSight(si);
+      }
+    });
+    return m;
+  });
+
   hotelMarkers = standaloneHotels.map(h => {
     const sub = esc(h.citta) + (h.zona ? ' · ' + esc(h.zona) : '') + (h.note ? ' · ' + esc(h.note) : '');
     const popHtml = `<div class="pop">
@@ -2994,6 +3518,7 @@ if (hasMap) {
       if (isMobileLayout()) {
         m.closePopup();
         setSelectedPin(-1);
+        setSelectedSightPin(-1);
         setSelectedHotel(entry);
         showMapCardHotel(h);
       }
@@ -3001,6 +3526,7 @@ if (hasMap) {
     m.on('popupopen', e => {
       if (!isMobileLayout()) {
         if (selected >= 0) setSelectedPin(-1);
+        if (selectedSight >= 0) setSelectedSightPin(-1);
         setSelectedHotel(entry);
       }
       const root = e.popup.getElement();
@@ -3021,13 +3547,14 @@ if (hasMap) {
     if ($('map-filter-sheet') && !$('map-filter-sheet').hidden) setMapFilterSheetOpen(false);
     if (!$('map-card').hidden) {
       hideMapCard();
-      if (isMobileLayout()) setSelectedPin(-1);
+      if (isMobileLayout()) { setSelectedPin(-1); setSelectedSightPin(-1); }
     }
     if (!e.originalEvent || !e.originalEvent.shiftKey) return;
     const txt = e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5);
     copyText(txt, 'Coordinate copiate: ' + txt);
   });
 } else {
+  if ($('map-layer-bar')) $('map-layer-bar').hidden = true;
   $('map-overlay-top').hidden = true;
   $('map-filter-pill').hidden = true;
   if ($('map-filter-sheet')) $('map-filter-sheet').hidden = true;
@@ -3036,6 +3563,9 @@ if (hasMap) {
 
 function matchesCity(r, c) {
   return c === "Tutte" || (c === "Prenotati" ? isBooked(r) : r.citta === c);
+}
+function matchesSightCity(s, c) {
+  return c === "Tutte" || (c === "Prenotati" ? isSightBooked(s) : s.citta === c);
 }
 function matchesAllFilters(r, omit = {}) {
   if (!omit.city && !matchesCity(r, current)) return false;
@@ -3063,14 +3593,38 @@ function matchesAllFilters(r, omit = {}) {
   }
   return true;
 }
-function setSelectedPin(idx) {
+function matchesSightFilters(s, omit = {}) {
+  if (!omit.city && !matchesSightCity(s, current)) return false;
+  if (!omit.cat && sightCatFilter && s.cat !== sightCatFilter) return false;
+  if (!omit.free && sightFilters.free && !isSightFree(s)) return false;
+  if (!omit.open && sightFilters.open && sightClosedInfo(s, dayChoice).closed) return false;
+  const st = getSightState(s);
+  if (!omit.star && sightFilters.star && !st.star) return false;
+  if (!omit.todo && sightFilters.todo && st.done) return false;
+  if (!omit.search && searchQuery) {
+    const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+    const freeTxt = isSightFree(s) ? 'gratis gratuito libero' : '';
+    const hay = norm(s.nome + ' ' + s.zona + ' ' + s.citta + ' ' + s.cosa + ' ' + s.info + ' ' + s.biglietto + ' ' + s.orari + ' ' + sc.label + ' ' + sc.short + ' ' + freeTxt + ' ' + getSightNote(s));
+    if (!searchQuery.split(/\s+/).every(tok => hay.includes(tok))) return false;
+  }
+  return true;
+}
+function matchesSightOnMap(s) {
+  if (!showSightsOnMap) return false;
+  if (listMode === 'sights') return matchesSightFilters(s);
+  if (!matchesSightCity(s, current)) return false;
+  if (filters.open && sightClosedInfo(s, dayChoice).closed) return false;
+  return true;
+}
+function setSelectedPin(idx, skipSightClear = false) {
+  if (idx >= 0 && !skipSightClear && selectedSight >= 0) setSelectedSightPin(-1, true);
   clearEventPin();
   setSelectedHotel(null);
   if (!hasMap) { selected = idx; return; }
   const prev = selected;
   if (prev >= 0 && markers[prev]) {
     markers[prev].closePopup();
-    if (tempMarker === prev && !matchesAllFilters(RISTORANTI[prev])) {
+    if (tempMarker === prev && !(showFoodOnMap && matchesAllFilters(RISTORANTI[prev]))) {
       markers[prev].remove();
     }
   }
@@ -3085,6 +3639,29 @@ function setSelectedPin(idx) {
     refreshMarker(idx);
   }
 }
+function setSelectedSightPin(si, skipFoodClear = false) {
+  if (si >= 0 && !skipFoodClear && selected >= 0) setSelectedPin(-1, true);
+  clearEventPin();
+  setSelectedHotel(null);
+  if (!hasMap) { selectedSight = si; return; }
+  const prev = selectedSight;
+  if (prev >= 0 && sightMarkers[prev]) {
+    sightMarkers[prev].closePopup();
+    if (tempSightMarker === prev && !matchesSightOnMap(ATTRAZIONI[prev])) {
+      sightMarkers[prev].remove();
+    }
+  }
+  tempSightMarker = -1;
+  selectedSight = si;
+  if (prev >= 0 && sightMarkers[prev]) refreshSightMarker(prev);
+  if (si >= 0 && sightMarkers[si]) {
+    if (!map.hasLayer(sightMarkers[si])) {
+      sightMarkers[si].addTo(map);
+      tempSightMarker = si;
+    }
+    refreshSightMarker(si);
+  }
+}
 
 function fmtDate(str) {
   const [y, m, d] = str.split('-').map(Number);
@@ -3095,12 +3672,24 @@ function quandoTxt(r) {
     (date ? fmtDate(date) : 'Data da definire') + (time ? ', ' + time : '')
   ).join(' · ');
 }
+function sightQuandoTxt(s) {
+  return sightBookings(s).map(({ date, time }) =>
+    (date ? fmtDate(date) : 'Data da definire') + (time ? ', ' + time : '')
+  ).join(' · ');
+}
 function syncBookingsToMapAndList() {
   if (hasMap && markers.length) {
     RISTORANTI.forEach((r, i) => {
       refreshMarker(i);
-      if (matchesAllFilters(r)) markers[i].addTo(map);
+      if (showFoodOnMap && matchesAllFilters(r)) markers[i].addTo(map);
       else if (selected !== i) markers[i].remove();
+    });
+  }
+  if (hasMap && sightMarkers.length) {
+    ATTRAZIONI.forEach((s, si) => {
+      refreshSightMarker(si);
+      if (matchesSightOnMap(s)) sightMarkers[si].addTo(map);
+      else if (selectedSight !== si) sightMarkers[si].remove();
     });
   }
   syncFilterUI();
@@ -3159,6 +3748,7 @@ function allAgendaItems() {
       phone: ev.phone || '',
       note: (ov && ov.note !== undefined) ? ov.note : (ev.note || ''),
       restaurant: ev.restaurant || '',
+      sight: ev.sight || '',
       hotel: ev.hotel || '',
       lat: ev.lat || 0,
       lng: ev.lng || 0
@@ -3179,6 +3769,7 @@ function allAgendaItems() {
       phone: ev.phone || '',
       note: ev.note || '',
       restaurant: ev.restaurant || '',
+      sight: ev.sight || '',
       hotel: '',
       lat: 0,
       lng: 0
@@ -3204,7 +3795,8 @@ function openAgendaEditor(prefill = {}) {
     city: prefill.city || '',
     addr: prefill.addr || '',
     note: prefill.note || '',
-    restaurant: prefill.restaurant || ''
+    restaurant: prefill.restaurant || '',
+    sight: prefill.sight || ''
   };
   if (/^\d{4}-\d{2}-\d{2}$/.test(editingEvent.date)) {
     const [y, m] = editingEvent.date.split('-').map(Number);
@@ -3602,14 +4194,20 @@ function renderAgenda() {
           saveEventOverrides();
         } else {
           let linkedRest = editingEvent.restaurant || '';
+          let linkedSight = editingEvent.sight || '';
           if (!linkedRest && payload.type === 'ristorante') {
             const mRest = RISTORANTI.find(r => baseName(r.nome).toLowerCase() === title.toLowerCase());
             if (mRest) linkedRest = baseName(mRest.nome);
           }
+          if (!linkedSight && !linkedRest && (payload.type === 'attrazione' || payload.type === 'museo')) {
+            const mSight = ATTRAZIONI.find(s => s.nome.toLowerCase() === title.toLowerCase());
+            if (mSight) linkedSight = mSight.nome;
+          }
           const saved = {
             id: editingEvent.id || ('ev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6)),
             ...payload,
-            restaurant: linkedRest
+            restaurant: linkedRest,
+            sight: linkedSight
           };
           const idx = customEvents.findIndex(x => x.id === saved.id);
           if (idx >= 0) customEvents[idx] = saved;
@@ -3703,20 +4301,21 @@ function renderAgenda() {
           const et = EVENT_TYPES[e.type] || EVENT_TYPES.altro;
           const meta = [e.time, e.city].filter(Boolean).join(' · ');
           const rIdx = e.restaurant ? RISTORANTI.findIndex(r => baseName(r.nome) === e.restaurant) : -1;
+          const sIdx = e.sight ? ATTRAZIONI.findIndex(s => s.nome === e.sight) : -1;
           const hotelObj = e.hotel ? HOTELS.find(x => x.nome === e.hotel) : null;
           const hMatch = e.hotel ? hotelMarkers.find(x => x.h.nome === e.hotel) : null;
           const evPhone = e.phone || (hotelObj && hotelObj.phone) || '';
-          const canFocusMap = rIdx >= 0 || (hasMap && (hMatch || (e.lat && e.lng)));
-          const mapBtnLabel = rIdx >= 0 ? 'Scheda' : 'Mappa';
+          const canFocusMap = rIdx >= 0 || sIdx >= 0 || (hasMap && (hMatch || (e.lat && e.lng)));
+          const mapBtnLabel = (rIdx >= 0 || sIdx >= 0) ? 'Scheda' : 'Mappa';
           const evMapsUrl = e.addr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.title.replace(/^Check-in:\s*/i, '') + ' ' + e.addr) : '';
           const legacyNote = e.kind === 'static' ? getStaticNote(e.id) : '';
-          const isBookedRest = e.kind === 'custom' && rIdx >= 0;
-          const tagHtml = isBookedRest
+          const isBookedLinked = e.kind === 'custom' && (rIdx >= 0 || sIdx >= 0);
+          const tagHtml = isBookedLinked
             ? '<span class="tag book-solid">prenotato</span>'
             : `<span class="tag" style="background:${et.color};color:#fffdf9">${esc(et.label)}</span>`;
           el.innerHTML = `
             <div class="item-top">
-              <span class="ev-dot" style="background:${isBookedRest ? 'var(--book)' : et.color}">${et.icon}</span>
+              <span class="ev-dot" style="background:${isBookedLinked ? 'var(--book)' : et.color}">${et.icon}</span>
               <div class="item-main">
                 <div class="item-head"><div class="t">${esc(e.title)}</div>${tagHtml}</div>
                 ${meta ? `<div class="m">${esc(meta)}</div>` : ''}
@@ -3736,6 +4335,7 @@ function renderAgenda() {
           if (canFocusMap) {
             el.querySelector('.go-map').onclick = () => {
               if (rIdx >= 0) { show(rIdx); return; }
+              if (sIdx >= 0) { showSight(sIdx); return; }
               if (hMatch) { focusHotelOnMap(hMatch.h); return; }
               if (e.lat && e.lng) focusCoordOnMap(e, meta, evMapsUrl);
             };
@@ -3840,15 +4440,28 @@ function renderAgenda() {
   bStars.type = 'button';
   bStars.innerHTML = ICONS.starOn + ' Copia preferiti';
   bStars.onclick = () => {
-    const starred = RISTORANTI.filter(r => getState(r).star);
-    if (!starred.length) { showToast('Nessun preferito salvato', 1800); return; }
-    const txt = starred.map(r => {
-      const st = getState(r);
-      const rLbl = (st.done && st.rate && RATINGS[st.rate]) ? ` [${RATINGS[st.rate].full}]` : '';
-      const pNote = getPlaceNote(r).trim();
-      return `★ ${r.nome}${rLbl} (${r.citta}${r.zona ? ' · ' + r.zona : ''})\n${r.cosa}${r.ind ? '\n' + r.ind : ''}${pNote ? '\nNote: ' + pNote : ''}`;
-    }).join('\n\n');
-    copyText(txt, `${starred.length} preferiti copiati`);
+    const starredFood = RISTORANTI.filter(r => getState(r).star);
+    const starredSights = ATTRAZIONI.filter(s => getSightState(s).star);
+    const total = starredFood.length + starredSights.length;
+    if (!total) { showToast('Nessun preferito salvato', 1800); return; }
+    const blocks = [];
+    if (starredFood.length) {
+      const fTxt = starredFood.map(r => {
+        const st = getState(r);
+        const rLbl = (st.done && st.rate && RATINGS[st.rate]) ? ` [${RATINGS[st.rate].full}]` : '';
+        const pNote = getPlaceNote(r).trim();
+        return `★ ${r.nome}${rLbl} (${r.citta}${r.zona ? ' · ' + r.zona : ''})\n${r.cosa}${r.ind ? '\n' + r.ind : ''}${pNote ? '\nNote: ' + pNote : ''}`;
+      }).join('\n\n');
+      blocks.push(starredSights.length ? '--- MANGIARE ---\n\n' + fTxt : fTxt);
+    }
+    if (starredSights.length) {
+      const sTxt = starredSights.map(s => {
+        const sNote = getSightNote(s).trim();
+        return `★ ${s.nome} (${s.citta}${s.zona ? ' · ' + s.zona : ''})\n${s.cosa}${s.ind ? '\n' + s.ind : ''}${sNote ? '\nNote: ' + sNote : ''}`;
+      }).join('\n\n');
+      blocks.push(starredFood.length ? '--- DA VEDERE ---\n\n' + sTxt : sTxt);
+    }
+    copyText(blocks.join('\n\n'), `${total} preferiti copiati`);
   };
 
   tools.append(bSync, bNotes, bStars);
@@ -4037,7 +4650,24 @@ function fitVisibleMarkers(animate) {
   }
 }
 
+function syncMapLayerControls() {
+  document.querySelectorAll('button[data-layer="food"]').forEach(b => {
+    b.classList.toggle('on', showFoodOnMap);
+    b.setAttribute('aria-pressed', String(showFoodOnMap));
+  });
+  document.querySelectorAll('button[data-layer="sights"]').forEach(b => {
+    b.classList.toggle('on', showSightsOnMap);
+    b.setAttribute('aria-pressed', String(showSightsOnMap));
+  });
+  const mSt = $('map-sights-toggle');
+  if (mSt) {
+    mSt.classList.toggle('on', showSightsOnMap);
+    mSt.setAttribute('aria-pressed', String(showSightsOnMap));
+  }
+}
+
 function syncMapOverlay() {
+  syncMapLayerControls();
   const chipsBox = $('map-chips');
   if (chipsBox) {
     chipsBox.querySelectorAll('.map-chip').forEach(b => b.classList.toggle('on', b.textContent === current));
@@ -4046,11 +4676,12 @@ function syncMapOverlay() {
       if (act) try { act.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
     }
   }
+  const openOn = listMode === 'sights' ? sightFilters.open : filters.open;
   const openToggle = $('map-open-toggle');
   if (openToggle) {
-    openToggle.classList.toggle('on', filters.open);
+    openToggle.classList.toggle('on', openOn);
     openToggle.textContent = dayChoice === 'oggi' ? 'Aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice, true));
-    openToggle.setAttribute('aria-pressed', String(filters.open));
+    openToggle.setAttribute('aria-pressed', String(openOn));
   }
   const extraCount =
     (searchQuery ? 1 : 0) +
@@ -4154,7 +4785,8 @@ function syncPanelVisibility() {
 }
 
 function closeDetail(skipRestore) {
-  setSelectedPin(-1);
+  setSelectedPin(-1, true);
+  setSelectedSightPin(-1, true);
   hideMapCard();
   document.querySelectorAll('#list li.row.on').forEach(b => b.classList.remove('on'));
   $('detail').hidden = true;
@@ -4219,7 +4851,7 @@ document.addEventListener('keydown', e => {
   else if (!$('pick-modal').hidden) closePickerModal();
   else if ($('map-filter-sheet') && !$('map-filter-sheet').hidden) setMapFilterSheetOpen(false);
   else if (legendPanelEl && !legendPanelEl.hidden) setLegendOpen(false);
-  else if (!$('map-card').hidden) { hideMapCard(); if (isMobileLayout()) setSelectedPin(-1); }
+  else if (!$('map-card').hidden) { hideMapCard(); if (isMobileLayout()) { setSelectedPin(-1, true); setSelectedSightPin(-1, true); } }
   else if (!$('detail').hidden) closeDetail();
 });
 window.addEventListener('resize', () => {
@@ -4236,6 +4868,332 @@ window.addEventListener('resize', () => {
     }
   }
 });
+
+function sightBadgesHtml(s, opts = {}) {
+  const out = [];
+  if (opts.includeHotelDist && !userPos && current !== 'Tutte' && current !== 'Prenotati') {
+    const hd = hotelDistInfo(s);
+    if (hd) out.push(`<span class="dist-hotel">${esc(fmtDist(hd.km))} · ${esc(hd.shortName)}</span>`);
+  }
+  if (isSightBooked(s)) out.push('<span class="tag book-solid">Prenotato</span>');
+  const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+  out.push(`<span class="tag sight-cat">${esc(sc.short)}</span>`);
+  if (isSightFree(s)) out.push('<span class="tag free">Gratis</span>');
+  const cl = sightClosedInfo(s, dayChoice);
+  if (cl.closedAllDay) out.push(`<span class="tag closed">${esc(cl.badge)}</span>`);
+  else if (cl.closedNow) {
+    const hr = tokyoNow().hour;
+    if (hr >= 8 && hr < 22) out.push(`<span class="tag soon">${esc(cl.badge)}</span>`);
+  }
+  if (getSightNote(s).trim()) out.push(`<span class="tag note">${ICONS.note}Nota</span>`);
+  return out.join('');
+}
+
+function syncSightListRow(si) {
+  const row = $('list').querySelector(`li.row[data-si="${si}"]`);
+  if (!row) return;
+  const s = ATTRAZIONI[si], st = getSightState(s);
+  row.classList.toggle('done', !!st.done);
+  const starBtn = row.querySelector('.icon-btn.star');
+  if (starBtn) {
+    starBtn.classList.toggle('on', !!st.star);
+    starBtn.innerHTML = st.star ? ICONS.starOn : ICONS.starOff;
+    starBtn.setAttribute('aria-pressed', String(!!st.star));
+  }
+  const body = row.querySelector('.row-body');
+  if (body) {
+    const badges = sightBadgesHtml(s, { includeHotelDist: true });
+    let bEl = body.querySelector('.row-badges');
+    if (badges) {
+      if (!bEl) { bEl = document.createElement('div'); bEl.className = 'row-badges'; body.appendChild(bEl); }
+      bEl.innerHTML = badges;
+    } else if (bEl) {
+      bEl.remove();
+    }
+  }
+}
+
+function updateSightDetailStates(si) {
+  const st = getSightState(ATTRAZIONI[si]);
+  const sb = $('detail').querySelector('.state-btn.star');
+  const db = $('detail').querySelector('.state-btn.done');
+  if (sb) {
+    sb.classList.toggle('on', !!st.star);
+    sb.innerHTML = (st.star ? ICONS.starOn : ICONS.starOff) + ' Preferito';
+    sb.setAttribute('aria-pressed', String(!!st.star));
+  }
+  if (db) {
+    db.classList.toggle('on', !!st.done);
+    db.innerHTML = (st.done ? ICONS.check : ICONS.circle) + ' Visitato';
+    db.setAttribute('aria-pressed', String(!!st.done));
+  }
+}
+
+function toggleSightState(si, field) {
+  const s = ATTRAZIONI[si];
+  if (!s) return;
+  const k = s.nome;
+  const cur = { ...(sightState[k] || {}) };
+  cur[field] = !cur[field];
+  if (!cur.star) delete cur.star;
+  if (!cur.done) delete cur.done;
+  if (cur.star || cur.done) sightState[k] = cur;
+  else delete sightState[k];
+  try { localStorage.setItem(SIGHT_STATE_KEY, JSON.stringify(sightState)); } catch (e) {}
+  refreshSightMarker(si);
+  const affectsFilter = listMode === 'sights' && ((field === 'star' && sightFilters.star) || (field === 'done' && sightFilters.todo));
+  if (!$('detail').hidden && selectedSight === si) {
+    updateSightDetailStates(si);
+    if (refreshOpenDetailMeta) refreshOpenDetailMeta();
+    syncSightListRow(si);
+    if (affectsFilter) dirtyList = true;
+  } else if (affectsFilter) {
+    applyFilter(false);
+  } else {
+    syncSightListRow(si);
+  }
+  showToast(
+    field === 'star'
+      ? (cur.star ? 'Aggiunto ai preferiti ★' : 'Rimosso dai preferiti')
+      : (cur.done ? 'Segnato come visitato ✓' : 'Segnato come da vedere'),
+    1400
+  );
+}
+
+function renderNearbySightsSection(items, headingText) {
+  if (!items.length) return '';
+  return `
+    <div class="nearby-box">
+      <div class="nearby-head">
+        <span class="nearby-head-left" style="color:var(--sight)">${SIGHT_CATS.temple.icon}<span style="color:var(--ink-3)">${headingText}</span></span>
+        <span class="nearby-cnt">${items.length}</span>
+      </div>
+      <div class="nearby-list">
+        ${items.map(nb => {
+          const ns = nb.s;
+          const sc = SIGHT_CATS[ns.cat] || SIGHT_CATS.temple;
+          const nSub = [ns.zona || sc.short, ns.biglietto || ns.cosa].filter(Boolean).join(' · ');
+          const nCl = sightClosedInfo(ns, dayChoice);
+          const nTags = [];
+          if (isSightBooked(ns)) nTags.push('<span class="tag book-solid">Prenotato</span>');
+          if (isSightFree(ns)) nTags.push('<span class="tag free">Gratis</span>');
+          if (nCl.closedAllDay) nTags.push(`<span class="tag closed">${esc(nCl.badge)}</span>`);
+          return `<button type="button" class="nearby-row" data-nearby-si="${nb.si}">
+            ${sightDotHtml(ns)}
+            <div class="nearby-body">
+              <div class="nearby-title">${esc(ns.nome)}</div>
+              ${nSub ? `<div class="nearby-sub">${esc(nSub)}</div>` : ''}
+              ${nTags.length ? `<div class="nearby-tags">${nTags.join('')}</div>` : ''}
+            </div>
+            <div class="nearby-right">
+              <span class="nearby-dist">${esc(fmtDist(nb.km))}</span>
+              <span class="nearby-arrow" aria-hidden="true">›</span>
+            </div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function renderNearbyFoodSection(items, headingText) {
+  if (!items.length) return '';
+  return `
+    <div class="nearby-box">
+      <div class="nearby-head">
+        <span class="nearby-head-left">${ICONS.maps}<span>${headingText}</span></span>
+        <span class="nearby-cnt">${items.length}</span>
+      </div>
+      <div class="nearby-list">
+        ${items.map(nb => {
+          const nr = nb.r;
+          const nCat = (CATS[nr.cat] && CATS[nr.cat].label) || '';
+          const nSub = [(nr.zona && nr.zona !== '—') ? nr.zona : nCat, nr.cosa].filter(Boolean).join(' · ');
+          const nCl = closedInfo(nr, dayChoice);
+          const nTags = [];
+          if (isBooked(nr)) nTags.push('<span class="tag book-solid">Prenotato</span>');
+          if (nCl.closedAllDay) nTags.push(`<span class="tag closed">${esc(nCl.badge)}</span>`);
+          if (hasTag(nr, 'donburi')) nTags.push('<span class="tag donburi">Donburi</span>');
+          if (hasTag(nr, 'uni')) nTags.push('<span class="tag uni">Uni</span>');
+          return `<button type="button" class="nearby-row" data-nearby-i="${nb.i}">
+            ${catDotHtml(nr)}
+            <div class="nearby-body">
+              <div class="nearby-title">${esc(baseName(nr.nome))}</div>
+              ${nSub ? `<div class="nearby-sub">${esc(nSub)}</div>` : ''}
+              ${nTags.length ? `<div class="nearby-tags">${nTags.join('')}</div>` : ''}
+            </div>
+            <div class="nearby-right">
+              <span class="nearby-dist">${esc(fmtDist(nb.km))}</span>
+              <span class="nearby-arrow" aria-hidden="true">›</span>
+            </div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function showSight(si) {
+  const s = ATTRAZIONI[si];
+  if (!s) return;
+  if ($('detail').hidden) {
+    if (activeView === 'elenco') savedScroll.elenco = $('list').scrollTop;
+    else if (activeView === 'agenda') savedScroll.agenda = $('agenda').scrollTop;
+    else if (activeView === 'alloggi') savedScroll.alloggi = $('hotels-view').scrollTop;
+  }
+  hideMapCard();
+  setSelectedSightPin(si);
+  const sc = SIGHT_CATS[s.cat] || SIGHT_CATS.temple;
+  const maps = sightMapsUrl(s);
+  const cl = sightClosedInfo(s, dayChoice);
+  const hours = sightOrariTxt(s);
+  const hDist = !userPos ? hotelDistInfo(s) : null;
+  const distHtml = userPos
+    ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, s.lat, s.lng)))}</span>`
+    : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} da ${esc(hDist.fullName)}</span>` : '');
+  document.querySelectorAll('#list li.row').forEach(el => el.classList.toggle('on', el.dataset.si !== undefined && +el.dataset.si === si));
+  const backLabel = activeView === 'agenda' ? '← Agenda' : (activeView === 'alloggi' ? '← Alloggi' : (activeView === 'mappa' ? '← Mappa' : '← Posti'));
+  const subTxt = [s.citta, s.zona || '', sc.label].filter(Boolean).join(' · ');
+
+  refreshOpenDetailMeta = () => {
+    const curHtml = sightBadgesHtml(s);
+    let db = $('detail').querySelector('.detail-meta-strip');
+    if (curHtml) {
+      if (!db) {
+        db = document.createElement('div');
+        db.className = 'detail-meta-strip';
+        const hero = $('detail').querySelector('.detail-hero');
+        if (hero) hero.after(db);
+      }
+      db.innerHTML = curHtml;
+    } else if (db) {
+      db.remove();
+    }
+  };
+  const metaStripHtml = sightBadgesHtml(s);
+  const onMapBtn = hasMap ? `<button type="button" class="btn-sm indigo" id="btn-on-map">${ICONS.locate} Su mappa</button>` : '';
+  const nearbyFoodBtn = `<button type="button" class="btn-sm plum" id="btn-sight-nearby">${ICONS.maps} Posti vicini</button>`;
+  const addAgendaBtn = `<button type="button" class="btn-sm agenda-add" id="btn-add-agenda">${ICONS.calendar} + Agenda</button>`;
+  const actionStrip = s.ind
+    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${nearbyFoodBtn}${addAgendaBtn}</div>`
+    : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${nearbyFoodBtn}${addAgendaBtn}</div>`;
+
+  const eurEst = eurEstimateForSight(s);
+  const eurBtnHtml = eurEst
+    ? `<div><button type="button" class="eur-est" id="btn-eur-est" title="Apri convertitore offline ¥ ⇄ €">${esc(eurEst.text)} · converti</button></div>`
+    : '';
+
+  let ticketOrariRow = '';
+  if (s.biglietto && hours) {
+    ticketOrariRow = `<div class="info-row"><div class="info-split"><div><div class="info-lbl">Biglietto</div><div class="info-val">${esc(s.biglietto)}</div>${eurBtnHtml}</div><div><div class="info-lbl">Orari</div><div class="info-val">${esc(hours)}</div></div></div></div>`;
+  } else if (s.biglietto) {
+    ticketOrariRow = `<div class="info-row"><div class="info-lbl">Biglietto</div><div class="info-val">${esc(s.biglietto)}</div>${eurBtnHtml}</div>`;
+  } else if (hours) {
+    ticketOrariRow = `<div class="info-row"><div class="info-lbl">Orari</div><div class="info-val">${esc(hours)}</div></div>`;
+  }
+
+  const booked = isSightBooked(s);
+  const sBookings = sightBookings(s);
+  const siteLinkHtml = s.url
+    ? `<div class="book-links"><a class="book-link" href="${esc(s.url)}" target="_blank" rel="noopener">Sito ufficiale ↗</a></div>`
+    : '';
+
+  let nearFood = nearbyRestaurantsForCoord(s.lat, s.lng, 1.2, 4);
+  let nearFoodHeading = 'Ristoranti qui vicino (&lt; 1,2 km)';
+  if (!nearFood.length) {
+    nearFood = nearbyRestaurantsForCoord(s.lat, s.lng, 3.5, 3);
+    nearFoodHeading = 'Ristoranti in zona (&lt; 3,5 km)';
+  }
+  const nearSights = nearbySightsForCoord(s.lat, s.lng, 1.2, 3, si);
+
+  $('detail').innerHTML = `
+    <div class="detail-bar">
+      <button type="button" class="back">${backLabel}</button>
+      <div class="detail-states">
+        <button type="button" class="state-btn star"></button>
+        <button type="button" class="state-btn done"></button>
+      </div>
+    </div>
+    <div class="detail-hero">
+      ${sightDotHtml(s)}
+      <div>
+        <h2>${esc(s.nome)}</h2>
+        <div class="sub"><span>${esc(subTxt)}</span>${distHtml}</div>
+      </div>
+    </div>
+    ${metaStripHtml ? '<div class="detail-meta-strip">' + metaStripHtml + '</div>' : ''}
+    ${cl.closed ? `<div class="closed-alert${cl.closedNow ? ' now' : ''}">${ICONS.alert}<span>${esc(cl.detail)}</span></div>` : ''}
+    ${booked ? `<div class="booked-banner">${ICONS.calendar}<span>Prenotato${sightQuandoTxt(s) ? ' · ' + esc(sightQuandoTxt(s)) : ''}</span></div>` : ''}
+    ${actionStrip}
+    <div class="info-sheet">
+      <div class="info-row"><div class="info-lbl">Cosa vedere</div><div class="info-val lead">${esc(s.cosa)}</div></div>
+      ${ticketOrariRow}
+      <div class="info-row"><div class="info-lbl">Accesso</div><div class="info-val">${esc(s.booking || 'Walk-in')}</div>${siteLinkHtml}</div>
+      ${s.ind ? `<div class="info-row"><div class="info-lbl">Indirizzo · tocca per copiare</div><button type="button" class="addr-copy-btn" id="btn-copy-addr" title="Copia indirizzo giapponese"><span>${esc(s.ind)}</span><span class="copy-ico" aria-hidden="true">${ICONS.copy}</span></button></div>` : ''}
+      ${s.info ? `<div class="info-row"><div class="info-lbl">Note pratiche</div><div class="info-val">${esc(s.info)}</div></div>` : ''}
+    </div>
+    ${renderNearbyFoodSection(nearFood, nearFoodHeading)}
+    ${renderNearbySightsSection(nearSights, 'Da vedere qui vicino (&lt; 1,2 km)')}
+    <div class="place-note-box">
+      <div class="place-note-head">${ICONS.note}<span>Le tue note</span></div>
+      <textarea id="place-note" placeholder="Appunti personali (es. orario migliore, fermata metro, biglietti)..."></textarea>
+    </div>`;
+  updateSightDetailStates(si);
+  $('detail').querySelector('.back').onclick = () => closeDetail();
+  $('detail').querySelector('.state-btn.star').onclick = () => toggleSightState(si, 'star');
+  $('detail').querySelector('.state-btn.done').onclick = () => toggleSightState(si, 'done');
+  const eurBtn = $('btn-eur-est');
+  if (eurBtn && eurEst) eurBtn.onclick = () => openFxModal(eurEst.lo);
+  $('detail').querySelectorAll('.nearby-row[data-nearby-i]').forEach(btn => {
+    btn.onclick = () => show(Number(btn.dataset.nearbyI));
+  });
+  $('detail').querySelectorAll('.nearby-row[data-nearby-si]').forEach(btn => {
+    btn.onclick = () => showSight(Number(btn.dataset.nearbySi));
+  });
+  const mapBtn = $('btn-on-map');
+  if (mapBtn) mapBtn.onclick = () => focusSightOnMap(si);
+  $('btn-sight-nearby').onclick = () => focusNearbyEvent({
+    name: s.nome,
+    lat: s.lat,
+    lng: s.lng,
+    city: s.citta,
+    color: 'var(--sight)',
+    icon: sc.icon
+  });
+  if (s.ind) {
+    $('btn-copy-addr').onclick = () => copyText(s.ind, 'Indirizzo copiato');
+    $('btn-taxi').onclick = () => openTaxiCard({
+      title: s.nome,
+      sub: s.citta + (s.zona ? ' · ' + s.zona : ''),
+      addr: s.ind,
+      phone: ''
+    });
+  }
+  const firstBk = sBookings[0];
+  $('btn-add-agenda').onclick = () => openAgendaEditor({
+    title: s.nome,
+    type: s.cat === 'museum' ? 'museo' : 'attrazione',
+    date: agendaSelectedDate || (firstBk && firstBk.date) || '2026-12-15',
+    time: (firstBk && firstBk.time) || '',
+    city: s.citta + (s.zona ? ' · ' + s.zona : ''),
+    addr: s.ind || '',
+    note: getSightNote(s).trim(),
+    sight: s.nome
+  });
+  const pNote = $('place-note');
+  pNote.value = getSightNote(s);
+  pNote.addEventListener('input', () => {
+    setSightNote(s, pNote.value);
+    syncSightListRow(si);
+    if (refreshOpenDetailMeta) refreshOpenDetailMeta();
+  });
+  $('detail').hidden = false;
+  syncPanelVisibility();
+  $('detail').scrollTop = 0;
+  if (hasMap && sightMarkers[si] && !isMobileLayout()) {
+    map.invalidateSize();
+    map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 16), { duration: .6 });
+    sightMarkers[si].openPopup();
+  }
+}
 
 function show(i) {
   const r = RISTORANTI[i];
@@ -4258,7 +5216,7 @@ function show(i) {
     : (userPos
       ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>`
       : (hDist ? `<span class="dist-hotel">${esc(fmtDist(hDist.km))} da ${esc(hDist.fullName)}</span>` : ''));
-  document.querySelectorAll('#list li.row').forEach(el => el.classList.toggle('on', +el.dataset.i === i));
+  document.querySelectorAll('#list li.row').forEach(el => el.classList.toggle('on', el.dataset.i !== undefined && +el.dataset.i === i));
   const backLabel = activeView === 'agenda' ? '← Agenda' : (activeView === 'alloggi' ? '← Alloggi' : (activeView === 'mappa' ? '← Mappa' : '← Posti'));
   const subTxt = [r.citta, (r.zona && r.zona !== '—') ? r.zona : '', catLbl].filter(Boolean).join(' · ');
   const showTabelogLink = !r.tabelog && !stay && r.nome !== 'Komachi-dori Street';
@@ -4275,8 +5233,11 @@ function show(i) {
     $('detail').querySelectorAll('button.tag-btn[data-filter-tag]').forEach(btn => {
       btn.onclick = () => {
         const f = btn.dataset.filterTag;
+        listMode = 'food';
+        showFoodOnMap = true;
         filters[f] = true;
         if (activeView === 'agenda' || activeView === 'alloggi') activeView = 'elenco';
+        syncModeUI();
         document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === activeView));
         applyFilter(false);
         const lbl = f === 'donburi' ? 'Donburi' : (f === 'uni' ? 'Uni' : '★ Premiati');
@@ -4330,38 +5291,9 @@ function show(i) {
     : '';
 
   const nearby = nearbyPlaces(i, 0.85, 4);
-  const nearbyHtml = nearby.length ? `
-    <div class="nearby-box">
-      <div class="nearby-head">
-        <span class="nearby-head-left">${ICONS.maps}<span>Qui vicino (&lt; 850 m)</span></span>
-        <span class="nearby-cnt">${nearby.length}</span>
-      </div>
-      <div class="nearby-list">
-        ${nearby.map(nb => {
-          const nr = nb.r;
-          const nCat = (CATS[nr.cat] && CATS[nr.cat].label) || '';
-          const nSub = [(nr.zona && nr.zona !== '—') ? nr.zona : nCat, nr.cosa].filter(Boolean).join(' · ');
-          const nCl = closedInfo(nr, dayChoice);
-          const nTags = [];
-          if (isBooked(nr)) nTags.push('<span class="tag book-solid">Prenotato</span>');
-          if (nCl.closedAllDay) nTags.push(`<span class="tag closed">${esc(nCl.badge)}</span>`);
-          if (hasTag(nr, 'donburi')) nTags.push('<span class="tag donburi">Donburi</span>');
-          if (hasTag(nr, 'uni')) nTags.push('<span class="tag uni">Uni</span>');
-          return `<button type="button" class="nearby-row" data-nearby-i="${nb.i}">
-            ${catDotHtml(nr)}
-            <div class="nearby-body">
-              <div class="nearby-title">${esc(baseName(nr.nome))}</div>
-              ${nSub ? `<div class="nearby-sub">${esc(nSub)}</div>` : ''}
-              ${nTags.length ? `<div class="nearby-tags">${nTags.join('')}</div>` : ''}
-            </div>
-            <div class="nearby-right">
-              <span class="nearby-dist">${esc(fmtDist(nb.km))}</span>
-              <span class="nearby-arrow" aria-hidden="true">›</span>
-            </div>
-          </button>`;
-        }).join('')}
-      </div>
-    </div>` : '';
+  const nearbyHtml = renderNearbyFoodSection(nearby, 'Qui vicino (&lt; 850 m)');
+  const nearbySights = nearbySightsForCoord(r.lat, r.lng, 1.2, 4);
+  const nearbySightsHtml = renderNearbySightsSection(nearbySights, 'Da vedere qui vicino (&lt; 1,2 km)');
 
   $('detail').innerHTML = `
     <div class="detail-bar">
@@ -4398,6 +5330,7 @@ function show(i) {
       ${r.info ? `<div class="info-row"><div class="info-lbl">Note</div><div class="info-val">${esc(r.info)}</div></div>` : ''}
     </div>
     ${nearbyHtml}
+    ${nearbySightsHtml}
     <div class="place-note-box">
       <div class="place-note-head">${ICONS.note}<span>Le tue note</span></div>
       <textarea id="place-note" placeholder="Appunti personali (es. piatto consigliato, codice prenotazione, orario preferito)..."></textarea>
@@ -4414,6 +5347,9 @@ function show(i) {
   if (eurBtn && eurEst) eurBtn.onclick = () => openFxModal(eurEst.lo);
   $('detail').querySelectorAll('.nearby-row[data-nearby-i]').forEach(btn => {
     btn.onclick = () => show(Number(btn.dataset.nearbyI));
+  });
+  $('detail').querySelectorAll('.nearby-row[data-nearby-si]').forEach(btn => {
+    btn.onclick = () => showSight(Number(btn.dataset.nearbySi));
   });
   const mapBtn = $('btn-on-map');
   if (mapBtn) mapBtn.onclick = () => focusPlaceOnMap(i);
@@ -4453,6 +5389,39 @@ function show(i) {
   }
 }
 
+function syncModeUI() {
+  document.querySelectorAll('#mode-switch button[data-mode]').forEach(b => {
+    const on = b.dataset.mode === listMode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  $('filters').hidden = listMode !== 'food';
+  $('sight-filters').hidden = listMode !== 'sights';
+  document.querySelectorAll('#more-filters .food-only').forEach(el => {
+    el.hidden = listMode !== 'food';
+  });
+  document.querySelectorAll('#more-filters .sight-only').forEach(el => {
+    el.hidden = listMode !== 'sights';
+  });
+  const daySel = $('day-select');
+  if (daySel && daySel.parentElement) {
+    daySel.parentElement.classList.toggle('filter-full', listMode === 'sights');
+  }
+  $('search').placeholder = listMode === 'sights'
+    ? 'Cerca templi, musei, parchi...'
+    : 'Cerca ramen, donburi, uni...';
+  syncMapLayerControls();
+}
+
+function setListMode(mode) {
+  if ((mode !== 'food' && mode !== 'sights') || listMode === mode) return;
+  listMode = mode;
+  if (mode === 'food' && !showFoodOnMap) showFoodOnMap = true;
+  if (mode === 'sights' && !showSightsOnMap) showSightsOnMap = true;
+  syncModeUI();
+  applyFilter(false);
+}
+
 function syncToggleButtons() {
   document.querySelectorAll('button[data-f]').forEach(b => {
     const f = b.dataset.f;
@@ -4460,6 +5429,18 @@ function syncToggleButtons() {
       b.classList.toggle('on', !!filters[f]);
       b.setAttribute('aria-pressed', String(!!filters[f]));
     }
+  });
+  document.querySelectorAll('button[data-sf]').forEach(b => {
+    const f = b.dataset.sf;
+    if (f in sightFilters) {
+      b.classList.toggle('on', !!sightFilters[f]);
+      b.setAttribute('aria-pressed', String(!!sightFilters[f]));
+    }
+  });
+  document.querySelectorAll('#sight-filters button[data-scat]').forEach(b => {
+    const on = sightCatFilter === b.dataset.scat;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
   });
 }
 
@@ -4514,6 +5495,27 @@ function syncDynamicCounts() {
       else if (CATS[o.value]) o.textContent = `${CATS[o.value].label} (${catCounts[o.value] || 0})`;
     });
   });
+
+  // Conteggi live per i filtri rapidi di "Da vedere"
+  let freeN = 0;
+  const sCatCounts = { temple: 0, museum: 0, park: 0, district: 0 };
+  ATTRAZIONI.forEach(s => {
+    if (isSightFree(s) && matchesSightFilters(s, { free: true })) freeN++;
+    if (matchesSightFilters(s, { cat: true }) && s.cat in sCatCounts) sCatCounts[s.cat]++;
+  });
+  const freeBtn = document.querySelector('#sight-filters button[data-sf="free"]');
+  if (freeBtn) {
+    freeBtn.innerHTML = `Gratis <span class="pill-n">${freeN}</span>`;
+    freeBtn.classList.toggle('zero', freeN === 0);
+  }
+  const sCatLabels = { temple: 'Templi', museum: 'Musei', park: 'Parchi', district: 'Quartieri' };
+  Object.entries(sCatLabels).forEach(([k, lbl]) => {
+    const btn = document.querySelector(`#sight-filters button[data-scat="${k}"]`);
+    if (btn) {
+      btn.innerHTML = `${lbl} <span class="pill-n">${sCatCounts[k]}</span>`;
+      btn.classList.toggle('zero', sCatCounts[k] === 0);
+    }
+  });
 }
 
 function renderDishChips() {
@@ -4535,7 +5537,7 @@ function renderDishChips() {
   [['dish-section', 'dish-chips', 'dish-hint'], ['map-dish-section', 'map-dish-chips', 'map-dish-hint']].forEach(([secId, boxId, hintId]) => {
     const sec = $(secId), box = $(boxId), hEl = $(hintId);
     if (!sec || !box) return;
-    sec.hidden = items.length === 0;
+    sec.hidden = (secId === 'dish-section' && listMode !== 'food') || items.length === 0;
     if (hEl) hEl.textContent = hint;
     box.innerHTML = '';
     items.forEach(({ spec, liveN }) => {
@@ -4558,62 +5560,85 @@ function renderDishChips() {
 
 function renderActiveFilterChips(drawerCount) {
   const box = $('active-filters');
-  if (!box) return;
-  const mealLabels = { breakfast: 'Colazione', lunch: 'Pranzo', dinner: 'Cena', late: 'Tarda sera' };
-  const priceLabels = { '1': '≤ ¥2.000', '2': '¥2.000–5.000', '3': '> ¥5.000' };
-  const resLabels = { booked: 'Prenotato', required: 'Obbligatoria', available: 'Prenotabile', walkin: 'Solo walk-in' };
-  const sortLabels = { tabelog: 'Ord: Tabelog ★', 'price-asc': 'Ord: Più economici', hotel: 'Ord: Alloggio' };
+  if (!box) return false;
   const chips = [];
-  if (nearAnchor) {
-    chips.push({
-      label: 'Vicino a: ' + nearAnchor.name,
-      cls: 'anchor',
-      clear: () => { clearNearAnchor(); }
+  if (listMode === 'sights') {
+    if (searchQuery) {
+      chips.push({
+        label: `“${$('search').value.trim()}”`,
+        clear: () => { $('search').value = ''; searchQuery = ''; $('search-clear').hidden = true; }
+      });
+    }
+    if (dayChoice !== 'oggi') {
+      chips.push({ label: 'Giorno: ' + formatDayChoiceLabel(dayChoice), clear: () => { dayChoice = 'oggi'; } });
+    }
+    if (sightCatFilter && SIGHT_CATS[sightCatFilter]) {
+      chips.push({ label: SIGHT_CATS[sightCatFilter].label, clear: () => { sightCatFilter = ''; } });
+    }
+    if (sightFilters.open) {
+      const openLbl = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice));
+      chips.push({ label: openLbl, clear: () => { sightFilters.open = false; } });
+    }
+    if (sightFilters.free) chips.push({ label: 'Gratis', clear: () => { sightFilters.free = false; } });
+    if (sightFilters.star) chips.push({ label: '★ Preferiti', clear: () => { sightFilters.star = false; } });
+    if (sightFilters.todo) chips.push({ label: 'Non visti', clear: () => { sightFilters.todo = false; } });
+    if (sightFilters.near) chips.push({ label: 'Vicini', clear: () => { sightFilters.near = false; } });
+  } else {
+    const mealLabels = { breakfast: 'Colazione', lunch: 'Pranzo', dinner: 'Cena', late: 'Tarda sera' };
+    const priceLabels = { '1': '≤ ¥2.000', '2': '¥2.000–5.000', '3': '> ¥5.000' };
+    const resLabels = { booked: 'Prenotato', required: 'Obbligatoria', available: 'Prenotabile', walkin: 'Solo walk-in' };
+    const sortLabels = { tabelog: 'Ord: Tabelog ★', 'price-asc': 'Ord: Più economici', hotel: 'Ord: Alloggio' };
+    if (nearAnchor) {
+      chips.push({
+        label: 'Vicino a: ' + nearAnchor.name,
+        cls: 'anchor',
+        clear: () => { clearNearAnchor(); }
+      });
+    }
+    if (searchQuery) {
+      chips.push({
+        label: `“${$('search').value.trim()}”`,
+        clear: () => { $('search').value = ''; searchQuery = ''; $('search-clear').hidden = true; }
+      });
+    }
+    if (dayChoice !== 'oggi') {
+      chips.push({ label: 'Giorno: ' + formatDayChoiceLabel(dayChoice), clear: () => { dayChoice = 'oggi'; } });
+    }
+    if (mealFilter) {
+      chips.push({ label: mealLabels[mealFilter] || mealFilter, clear: () => { mealFilter = ''; } });
+    }
+    if (priceFilter) {
+      chips.push({ label: priceLabels[priceFilter] || priceFilter, clear: () => { priceFilter = ''; } });
+    }
+    if (catFilter && CATS[catFilter]) {
+      chips.push({ label: CATS[catFilter].label, clear: () => { catFilter = ''; } });
+    }
+    if (resFilter) {
+      chips.push({ label: resLabels[resFilter] || resFilter, clear: () => { resFilter = ''; } });
+    }
+    if (sortMode) {
+      chips.push({ label: sortLabels[sortMode] || sortMode, clear: () => { sortMode = ''; } });
+    }
+    selectedDishes.forEach(id => {
+      const spec = DISH_SPEC_MAP[id];
+      if (spec) chips.push({ label: spec.label, clear: () => { selectedDishes.delete(id); } });
     });
+    if (filters.open) {
+      const openLbl = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice));
+      chips.push({ label: openLbl, clear: () => { filters.open = false; } });
+    }
+    if (filters.walkin) chips.push({ label: 'Walk-in', clear: () => { filters.walkin = false; } });
+    if (filters.donburi) chips.push({ label: 'Donburi', clear: () => { filters.donburi = false; } });
+    if (filters.uni) chips.push({ label: 'Uni', clear: () => { filters.uni = false; } });
+    if (filters.award) chips.push({ label: '★ Premiati', clear: () => { filters.award = false; } });
+    if (filters.star) chips.push({ label: '★ Preferiti', clear: () => { filters.star = false; } });
+    if (filters.nochain) chips.push({ label: 'No catene', clear: () => { filters.nochain = false; } });
+    if (filters.todo) chips.push({ label: 'Da provare', clear: () => { filters.todo = false; } });
+    if (filters.card) chips.push({ label: 'Accetta carte', clear: () => { filters.card = false; } });
+    if (filters.near) chips.push({ label: 'Vicini', clear: () => { filters.near = false; } });
   }
-  if (searchQuery) {
-    chips.push({
-      label: `“${$('search').value.trim()}”`,
-      clear: () => { $('search').value = ''; searchQuery = ''; $('search-clear').hidden = true; }
-    });
-  }
-  if (dayChoice !== 'oggi') {
-    chips.push({ label: 'Giorno: ' + formatDayChoiceLabel(dayChoice), clear: () => { dayChoice = 'oggi'; } });
-  }
-  if (mealFilter) {
-    chips.push({ label: mealLabels[mealFilter] || mealFilter, clear: () => { mealFilter = ''; } });
-  }
-  if (priceFilter) {
-    chips.push({ label: priceLabels[priceFilter] || priceFilter, clear: () => { priceFilter = ''; } });
-  }
-  if (catFilter && CATS[catFilter]) {
-    chips.push({ label: CATS[catFilter].label, clear: () => { catFilter = ''; } });
-  }
-  if (resFilter) {
-    chips.push({ label: resLabels[resFilter] || resFilter, clear: () => { resFilter = ''; } });
-  }
-  if (sortMode) {
-    chips.push({ label: sortLabels[sortMode] || sortMode, clear: () => { sortMode = ''; } });
-  }
-  selectedDishes.forEach(id => {
-    const spec = DISH_SPEC_MAP[id];
-    if (spec) chips.push({ label: spec.label, clear: () => { selectedDishes.delete(id); } });
-  });
-  if (filters.open) {
-    const openLbl = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice));
-    chips.push({ label: openLbl, clear: () => { filters.open = false; } });
-  }
-  if (filters.walkin) chips.push({ label: 'Walk-in', clear: () => { filters.walkin = false; } });
-  if (filters.donburi) chips.push({ label: 'Donburi', clear: () => { filters.donburi = false; } });
-  if (filters.uni) chips.push({ label: 'Uni', clear: () => { filters.uni = false; } });
-  if (filters.award) chips.push({ label: '★ Premiati', clear: () => { filters.award = false; } });
-  if (filters.star) chips.push({ label: '★ Preferiti', clear: () => { filters.star = false; } });
-  if (filters.nochain) chips.push({ label: 'No catene', clear: () => { filters.nochain = false; } });
-  if (filters.todo) chips.push({ label: 'Da provare', clear: () => { filters.todo = false; } });
-  if (filters.card) chips.push({ label: 'Accetta carte', clear: () => { filters.card = false; } });
-  if (filters.near) chips.push({ label: 'Vicini', clear: () => { filters.near = false; } });
 
-  const showStrip = drawerCount > 0 || !!searchQuery || !!nearAnchor || chips.length >= 2;
+  const showStrip = drawerCount > 0 || !!searchQuery || (listMode === 'food' && !!nearAnchor) || chips.length >= 2;
   box.innerHTML = '';
   if (!showStrip) {
     box.hidden = true;
@@ -4639,18 +5664,21 @@ function renderActiveFilterChips(drawerCount) {
 }
 
 function syncFilterUI() {
-  const drawerCount =
-    (dayChoice !== 'oggi' ? 1 : 0) +
-    (mealFilter ? 1 : 0) +
-    (priceFilter ? 1 : 0) +
-    (catFilter ? 1 : 0) +
-    (resFilter ? 1 : 0) +
-    (sortMode ? 1 : 0) +
-    selectedDishes.size +
-    (filters.award ? 1 : 0) +
-    (filters.nochain ? 1 : 0) +
-    (filters.todo ? 1 : 0) +
-    (filters.card ? 1 : 0);
+  const drawerCount = listMode === 'sights'
+    ? ((dayChoice !== 'oggi' ? 1 : 0) + (sightFilters.todo ? 1 : 0))
+    : (
+      (dayChoice !== 'oggi' ? 1 : 0) +
+      (mealFilter ? 1 : 0) +
+      (priceFilter ? 1 : 0) +
+      (catFilter ? 1 : 0) +
+      (resFilter ? 1 : 0) +
+      (sortMode ? 1 : 0) +
+      selectedDishes.size +
+      (filters.award ? 1 : 0) +
+      (filters.nochain ? 1 : 0) +
+      (filters.todo ? 1 : 0) +
+      (filters.card ? 1 : 0)
+    );
   const badge = $('more-count');
   badge.textContent = String(drawerCount);
   badge.hidden = drawerCount === 0;
@@ -4663,28 +5691,39 @@ function syncFilterUI() {
   if (openBtn) {
     openBtn.textContent = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice));
   }
+  const sOpenBtn = $('btn-s-open');
+  if (sOpenBtn) {
+    sOpenBtn.textContent = dayChoice === 'oggi' ? 'Solo aperti' : ('Aperti ' + formatDayChoiceLabel(dayChoice));
+  }
   syncToggleButtons();
   syncSelectControls();
   syncDynamicCounts();
   renderDishChips();
   const stripShown = renderActiveFilterChips(drawerCount);
-  const anyActive = drawerCount > 0 || !!nearAnchor || filters.near || filters.open || filters.walkin || filters.donburi || filters.uni || filters.star || !!searchQuery;
-  $('btn-reset-quick').hidden = !anyActive || stripShown;
+  const anyFoodActive = drawerCount > 0 || !!nearAnchor || filters.near || filters.open || filters.walkin || filters.donburi || filters.uni || filters.star || !!searchQuery;
+  $('btn-reset-quick').hidden = !anyFoodActive || stripShown;
+  const anySightActive = drawerCount > 0 || !!sightCatFilter || sightFilters.near || sightFilters.open || sightFilters.free || sightFilters.star || sightFilters.todo || !!searchQuery;
+  if ($('btn-s-reset-quick')) $('btn-s-reset-quick').hidden = !anySightActive || stripShown;
 }
 
 function resetFilters() {
-  clearNearAnchor();
   searchQuery = '';
   dayChoice = 'oggi';
-  catFilter = '';
-  resFilter = '';
-  mealFilter = '';
-  priceFilter = '';
-  sortMode = '';
-  selectedDishes.clear();
   $('search').value = '';
   $('search-clear').hidden = true;
-  Object.keys(filters).forEach(k => { filters[k] = false; });
+  if (listMode === 'sights') {
+    sightCatFilter = '';
+    Object.keys(sightFilters).forEach(k => { sightFilters[k] = false; });
+  } else {
+    clearNearAnchor();
+    catFilter = '';
+    resFilter = '';
+    mealFilter = '';
+    priceFilter = '';
+    sortMode = '';
+    selectedDishes.clear();
+    Object.keys(filters).forEach(k => { filters[k] = false; });
+  }
   applyFilter(false);
 }
 
@@ -4697,18 +5736,32 @@ function applyFilter(fitMap = false) {
   const list = $('list'); list.innerHTML = ''; list.scrollTop = 0;
   const visible = [];
   const matchedIdx = [];
+  const matchedSightIdx = [];
 
   RISTORANTI.forEach((r, i) => {
     const ok = matchesAllFilters(r);
-    if (ok) {
-      matchedIdx.push(i);
-      if (hasMap && markers[i]) {
+    if (ok) matchedIdx.push(i);
+    if (hasMap && markers[i]) {
+      if (showFoodOnMap && ok) {
         refreshMarker(i);
         markers[i].addTo(map);
-        visible.push(markers[i]);
+        if (listMode === 'food' || !showSightsOnMap) visible.push(markers[i]);
+      } else {
+        markers[i].remove();
       }
-    } else if (hasMap && markers[i]) {
-      markers[i].remove();
+    }
+  });
+
+  ATTRAZIONI.forEach((s, si) => {
+    if (matchesSightFilters(s)) matchedSightIdx.push(si);
+    if (hasMap && sightMarkers[si]) {
+      if (matchesSightOnMap(s)) {
+        refreshSightMarker(si);
+        sightMarkers[si].addTo(map);
+        if (listMode === 'sights' || !showFoodOnMap) visible.push(sightMarkers[si]);
+      } else {
+        sightMarkers[si].remove();
+      }
     }
   });
 
@@ -4739,48 +5792,97 @@ function applyFilter(fitMap = false) {
     matchedIdx.sort((a, b) => (hKm(RISTORANTI[a]) - hKm(RISTORANTI[b])) || (a - b));
   }
 
+  if (sightFilters.near && userPos) {
+    matchedSightIdx.sort((a, b) =>
+      distKm(userPos.lat, userPos.lng, ATTRAZIONI[a].lat, ATTRAZIONI[a].lng) -
+      distKm(userPos.lat, userPos.lng, ATTRAZIONI[b].lat, ATTRAZIONI[b].lng)
+    );
+  }
+
   lastMatchedIdx = matchedIdx.slice();
+  lastMatchedSightIdx = matchedSightIdx.slice();
   syncAnchorPin();
 
   const showCityInRow = current === 'Tutte' || current === 'Prenotati';
-  let cityTotal = 0;
-  RISTORANTI.forEach(r => { if (matchesCity(r, current)) cityTotal++; });
+  let foodCityTotal = 0, sightsCityTotal = 0;
+  RISTORANTI.forEach(r => { if (matchesCity(r, current)) foodCityTotal++; });
+  ATTRAZIONI.forEach(s => { if (matchesSightCity(s, current)) sightsCityTotal++; });
 
-  matchedIdx.forEach(i => {
-    const r = RISTORANTI[i], st = getState(r);
-    const li = document.createElement('li');
-    li.className = 'row' + (st.done ? ' done' : '');
-    li.dataset.i = i;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'row-main';
-    const badges = badgesHtml(r, { includeHotelDist: true });
-    const tlogBadge = r.tabelog ? `<span class="tlog-pill" title="Tabelog">★ ${esc(r.tabelog)}</span>` : '';
-    const distBadge = userPos ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>` : '';
-    const rightMeta = (tlogBadge || distBadge) ? `<div class="row-right-meta">${tlogBadge}${distBadge}</div>` : '';
-    const subParts = [showCityInRow ? r.citta : '', (r.zona && r.zona !== '—') ? r.zona : '', r.cosa || ''].filter(Boolean);
-    b.innerHTML = `${catDotHtml(r)}<div class="row-body">
-      <div class="row-head"><div class="row-title">${esc(baseName(r.nome))}</div>${rightMeta}</div>
-      <div class="row-sub">${esc(subParts.join(' · '))}</div>
-      ${badges ? '<div class="row-badges">' + badges + '</div>' : ''}
-    </div>`;
-    b.onclick = () => show(i);
+  if ($('cnt-food')) $('cnt-food').textContent = String(listMode === 'food' ? matchedIdx.length : foodCityTotal);
+  if ($('cnt-sights')) $('cnt-sights').textContent = String(listMode === 'sights' ? matchedSightIdx.length : sightsCityTotal);
 
-    const acts = document.createElement('div');
-    acts.className = 'row-actions';
-    const starBtn = document.createElement('button');
-    starBtn.type = 'button';
-    starBtn.className = 'icon-btn star' + (st.star ? ' on' : '');
-    starBtn.title = 'Preferito';
-    starBtn.setAttribute('aria-label', 'Segna come preferito');
-    starBtn.setAttribute('aria-pressed', String(!!st.star));
-    starBtn.innerHTML = st.star ? ICONS.starOn : ICONS.starOff;
-    starBtn.onclick = () => toggleState(i, 'star');
+  if (listMode === 'sights') {
+    matchedSightIdx.forEach(si => {
+      const s = ATTRAZIONI[si], st = getSightState(s);
+      const li = document.createElement('li');
+      li.className = 'row' + (st.done ? ' done' : '');
+      li.dataset.si = si;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'row-main';
+      const badges = sightBadgesHtml(s, { includeHotelDist: true });
+      const distBadge = userPos ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, s.lat, s.lng)))}</span>` : '';
+      const rightMeta = distBadge ? `<div class="row-right-meta">${distBadge}</div>` : '';
+      const subParts = [showCityInRow ? s.citta : '', s.zona || '', s.cosa || ''].filter(Boolean);
+      b.innerHTML = `${sightDotHtml(s)}<div class="row-body">
+        <div class="row-head"><div class="row-title">${esc(s.nome)}</div>${rightMeta}</div>
+        <div class="row-sub">${esc(subParts.join(' · '))}</div>
+        ${badges ? '<div class="row-badges">' + badges + '</div>' : ''}
+      </div>`;
+      b.onclick = () => showSight(si);
 
-    acts.append(starBtn);
-    li.append(b, acts);
-    list.appendChild(li);
-  });
+      const acts = document.createElement('div');
+      acts.className = 'row-actions';
+      const starBtn = document.createElement('button');
+      starBtn.type = 'button';
+      starBtn.className = 'icon-btn star' + (st.star ? ' on' : '');
+      starBtn.title = 'Preferito';
+      starBtn.setAttribute('aria-label', 'Segna come preferito');
+      starBtn.setAttribute('aria-pressed', String(!!st.star));
+      starBtn.innerHTML = st.star ? ICONS.starOn : ICONS.starOff;
+      starBtn.onclick = () => toggleSightState(si, 'star');
+
+      acts.append(starBtn);
+      li.append(b, acts);
+      list.appendChild(li);
+    });
+  } else {
+    matchedIdx.forEach(i => {
+      const r = RISTORANTI[i], st = getState(r);
+      const li = document.createElement('li');
+      li.className = 'row' + (st.done ? ' done' : '');
+      li.dataset.i = i;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'row-main';
+      const badges = badgesHtml(r, { includeHotelDist: true });
+      const tlogBadge = r.tabelog ? `<span class="tlog-pill" title="Tabelog">★ ${esc(r.tabelog)}</span>` : '';
+      const distBadge = userPos ? `<span class="dist">${esc(fmtDist(distKm(userPos.lat, userPos.lng, r.lat, r.lng)))}</span>` : '';
+      const rightMeta = (tlogBadge || distBadge) ? `<div class="row-right-meta">${tlogBadge}${distBadge}</div>` : '';
+      const subParts = [showCityInRow ? r.citta : '', (r.zona && r.zona !== '—') ? r.zona : '', r.cosa || ''].filter(Boolean);
+      b.innerHTML = `${catDotHtml(r)}<div class="row-body">
+        <div class="row-head"><div class="row-title">${esc(baseName(r.nome))}</div>${rightMeta}</div>
+        <div class="row-sub">${esc(subParts.join(' · '))}</div>
+        ${badges ? '<div class="row-badges">' + badges + '</div>' : ''}
+      </div>`;
+      b.onclick = () => show(i);
+
+      const acts = document.createElement('div');
+      acts.className = 'row-actions';
+      const starBtn = document.createElement('button');
+      starBtn.type = 'button';
+      starBtn.className = 'icon-btn star' + (st.star ? ' on' : '');
+      starBtn.title = 'Preferito';
+      starBtn.setAttribute('aria-label', 'Segna come preferito');
+      starBtn.setAttribute('aria-pressed', String(!!st.star));
+      starBtn.innerHTML = st.star ? ICONS.starOn : ICONS.starOff;
+      starBtn.onclick = () => toggleState(i, 'star');
+
+      acts.append(starBtn);
+      li.append(b, acts);
+      list.appendChild(li);
+    });
+  }
 
   if (hasMap) {
     hotelMarkers.forEach(({ h, m }) => {
@@ -4791,18 +5893,26 @@ function applyFilter(fitMap = false) {
   }
   lastVisibleMarkers = visible;
 
-  const shownCount = matchedIdx.length;
-  $('count').textContent = shownCount === RISTORANTI.length ? String(shownCount) : `${shownCount}/${RISTORANTI.length}`;
-  $('count').title = shownCount + (shownCount === 1 ? ' ristorante mostrato' : ' ristoranti mostrati');
-  const unit = shownCount === 1 ? 'posto' : 'posti';
-  const openNowSuffix = (filters.open && dayChoice === 'oggi')
+  const isSights = listMode === 'sights';
+  const shownCount = isSights ? matchedSightIdx.length : matchedIdx.length;
+  const totalAll = isSights ? ATTRAZIONI.length : RISTORANTI.length;
+  const cityTotal = isSights ? sightsCityTotal : foodCityTotal;
+  $('count').textContent = shownCount === totalAll ? String(shownCount) : `${shownCount}/${totalAll}`;
+  $('count').title = shownCount + (isSights
+    ? (shownCount === 1 ? ' attrazione mostrata' : ' attrazioni mostrate')
+    : (shownCount === 1 ? ' ristorante mostrato' : ' ristoranti mostrati'));
+  const unit = isSights
+    ? (shownCount === 1 ? 'attrazione' : 'attrazioni')
+    : (shownCount === 1 ? 'posto' : 'posti');
+  const openFlag = isSights ? sightFilters.open : filters.open;
+  const openNowSuffix = (openFlag && dayChoice === 'oggi')
     ? ` · aperti ora (${tokyoNow().timeStr} JST)`
-    : (filters.open && dayChoice !== 'oggi' ? ` · aperti ${formatDayChoiceLabel(dayChoice)}` : '');
+    : (openFlag && dayChoice !== 'oggi' ? ` · aperti ${formatDayChoiceLabel(dayChoice)}` : '');
   const metaTxt = $('list-meta-txt');
   if (metaTxt) {
     metaTxt.textContent = (shownCount === cityTotal
       ? `${shownCount} ${unit}`
-      : `${shownCount} di ${cityTotal} posti`) + openNowSuffix;
+      : `${shownCount} di ${cityTotal} ${isSights ? 'attrazioni' : 'posti'}`) + openNowSuffix;
   }
   const pickBtn = $('btn-pick');
   if (pickBtn) pickBtn.hidden = shownCount < 2;
@@ -4810,12 +5920,20 @@ function applyFilter(fitMap = false) {
   if (!shownCount) {
     const li = document.createElement('li');
     li.className = 'empty';
-    const allCityN = current !== 'Tutte' ? RISTORANTI.filter(r => matchesAllFilters(r, { city: true })).length : 0;
-    const withClosedN = filters.open ? RISTORANTI.filter(r => matchesAllFilters(r, { open: true })).length : 0;
+    const allCityN = current !== 'Tutte'
+      ? (isSights
+        ? ATTRAZIONI.filter(s => matchesSightFilters(s, { city: true })).length
+        : RISTORANTI.filter(r => matchesAllFilters(r, { city: true })).length)
+      : 0;
+    const withClosedN = openFlag
+      ? (isSights
+        ? ATTRAZIONI.filter(s => matchesSightFilters(s, { open: true })).length
+        : RISTORANTI.filter(r => matchesAllFilters(r, { open: true })).length)
+      : 0;
     const msg = document.createElement('span');
     msg.textContent = current !== 'Tutte' && allCityN > 0
-      ? `Nessun posto a ${current} corrisponde ai filtri attivi.`
-      : 'Nessun ristorante corrisponde ai filtri attivi.';
+      ? `Nessun risultato a ${current} corrisponde ai filtri attivi.`
+      : (isSights ? 'Nessuna attrazione corrisponde ai filtri attivi.' : 'Nessun ristorante corrisponde ai filtri attivi.');
     const actsBox = document.createElement('div');
     actsBox.className = 'empty-acts';
     if (allCityN > 0) {
@@ -4831,7 +5949,11 @@ function applyFilter(fitMap = false) {
       btnOpen.type = 'button';
       btnOpen.className = 'btn-sm' + (!allCityN ? ' primary' : '');
       btnOpen.textContent = `Mostra anche chiusi (${withClosedN})`;
-      btnOpen.onclick = () => { filters.open = false; applyFilter(false); };
+      btnOpen.onclick = () => {
+        if (isSights) sightFilters.open = false;
+        else filters.open = false;
+        applyFilter(false);
+      };
       actsBox.appendChild(btnOpen);
     }
     const btnReset = document.createElement('button');
@@ -4839,7 +5961,9 @@ function applyFilter(fitMap = false) {
     btnReset.className = 'btn-sm' + (!allCityN && !withClosedN ? ' primary' : '');
     btnReset.textContent = 'Azzera filtri';
     btnReset.onclick = () => {
-      const hadSubFilters = searchQuery || nearAnchor || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || sortMode || selectedDishes.size > 0 || Object.values(filters).some(Boolean);
+      const hadSubFilters = isSights
+        ? (searchQuery || dayChoice !== 'oggi' || sightCatFilter || Object.values(sightFilters).some(Boolean))
+        : (searchQuery || nearAnchor || dayChoice !== 'oggi' || catFilter || resFilter || mealFilter || priceFilter || sortMode || selectedDishes.size > 0 || Object.values(filters).some(Boolean));
       if (hadSubFilters) resetFilters();
       else selectCity('Tutte', true);
     };
@@ -4855,6 +5979,35 @@ function applyFilter(fitMap = false) {
   } else {
     pendingMapFit = true;
   }
+}
+
+// Switch Opzione A: Mangiare | Da vedere
+document.querySelectorAll('#mode-switch button[data-mode]').forEach(b => {
+  b.onclick = () => setListMode(b.dataset.mode);
+});
+
+// Toggle livelli sulla mappa (desktop + foglio filtri mobile + bottone rapido mappa mobile)
+document.querySelectorAll('button[data-layer="food"]').forEach(b => {
+  b.onclick = () => {
+    showFoodOnMap = !showFoodOnMap;
+    syncMapLayerControls();
+    applyFilter(false);
+  };
+});
+document.querySelectorAll('button[data-layer="sights"]').forEach(b => {
+  b.onclick = () => {
+    showSightsOnMap = !showSightsOnMap;
+    syncMapLayerControls();
+    applyFilter(false);
+  };
+});
+if ($('map-sights-toggle')) {
+  $('map-sights-toggle').onclick = () => {
+    showSightsOnMap = !showSightsOnMap;
+    syncMapLayerControls();
+    applyFilter(false);
+    showToast(showSightsOnMap ? 'Templi e attrazioni sulla mappa: attivi' : 'Templi e attrazioni sulla mappa: nascosti', 1500);
+  };
 }
 
 // Popola chips città (lista + barra flottante sulla mappa mobile)
@@ -4874,7 +6027,9 @@ function applyFilter(fitMap = false) {
 });
 
 $('map-open-toggle').onclick = () => {
-  filters.open = !filters.open;
+  const next = !(listMode === 'sights' ? sightFilters.open : filters.open);
+  filters.open = next;
+  sightFilters.open = next;
   applyFilter(false);
 };
 $('map-filter-pill').onclick = () => resetFilters();
@@ -4891,6 +6046,7 @@ $('btn-more-filters').onclick = () => {
   syncFilterUI();
 };
 $('btn-reset-quick').onclick = () => resetFilters();
+if ($('btn-s-reset-quick')) $('btn-s-reset-quick').onclick = () => resetFilters();
 $('btn-drawer-reset').onclick = () => resetFilters();
 if ($('btn-pick')) $('btn-pick').onclick = openPickerModal;
 if ($('btn-fx')) $('btn-fx').onclick = () => openFxModal();
@@ -4986,7 +6142,7 @@ $('search-clear').onclick = () => {
   applyFilter(false);
 };
 
-// Filtri rapidi (barra principale + pannello Filtri + foglio filtri Mappa mobile)
+// Filtri rapidi Mangiare (barra principale + pannello Filtri + foglio filtri Mappa mobile)
 document.querySelectorAll('button[data-f]').forEach(b => {
   b.onclick = () => {
     const f = b.dataset.f;
@@ -4998,6 +6154,28 @@ document.querySelectorAll('button[data-f]').forEach(b => {
       return;
     }
     filters[f] = !filters[f];
+    applyFilter(false);
+  };
+});
+
+// Filtri rapidi Da vedere (barra principale + pannello Filtri)
+document.querySelectorAll('button[data-sf]').forEach(b => {
+  b.onclick = () => {
+    const f = b.dataset.sf;
+    if (f === 'near') {
+      if (!sightFilters.near && !userPos) { locateMe({ enableSort: true }); return; }
+      sightFilters.near = !sightFilters.near;
+      applyFilter(false);
+      return;
+    }
+    sightFilters[f] = !sightFilters[f];
+    applyFilter(false);
+  };
+});
+document.querySelectorAll('#sight-filters button[data-scat]').forEach(b => {
+  b.onclick = () => {
+    const c = b.dataset.scat;
+    sightCatFilter = sightCatFilter === c ? '' : c;
     applyFilter(false);
   };
 });
@@ -5018,6 +6196,7 @@ document.querySelectorAll('button[data-f]').forEach(b => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) settleCap(); });
 })();
 
+syncModeUI();
 syncAgendaBadge();
 applyFilter(true);
 const activeChipEl = $('chips').querySelector('button.on');
