@@ -610,6 +610,82 @@
   .pick-foot { display:flex; gap:8px; }
   .pick-foot .btn-sm { flex:1; justify-content:center; padding:10px 12px; font-size:.85rem; }
 
+  /* Live Famiglia (v18): Pulsing Map Beacon, Banner & Check-in Modal */
+  #live-modal { position:fixed; inset:0; z-index:2120; background:rgba(26,25,23,.62); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px; }
+  .live-card { max-width:460px; gap:12px; }
+  .meta-btn.live { background:#eef7f2; border-color:rgba(44,94,74,.25); color:var(--accent); }
+  .meta-btn.live:hover { background:#dfeee6; }
+  .meta-btn.live.has-live, .mlb-btn.live.has-live { background:var(--vermilion-soft); border-color:rgba(198,67,43,.3); color:var(--vermilion); }
+  .mlb-btn.live svg { width:14px; height:14px; }
+  .live-dot { width:7px; height:7px; border-radius:50%; background:var(--accent); display:inline-block; flex-shrink:0; }
+  .live-dot.pulsing { background:#e11d48; box-shadow:0 0 0 0 rgba(225,29,72,.55); animation:liveDotPulse 1.8s infinite; }
+  @keyframes liveDotPulse { 0% { box-shadow:0 0 0 0 rgba(225,29,72,.55); } 70% { box-shadow:0 0 0 7px rgba(225,29,72,0); } 100% { box-shadow:0 0 0 0 rgba(225,29,72,0); } }
+
+  /* Live Pulsing Pin & Trail on Map */
+  .live-pin-wrap { position:relative; display:flex; align-items:center; justify-content:center; width:42px; height:42px; }
+  .live-pin-ring { position:absolute; inset:0; border-radius:50%; background:rgba(198,67,43,.24); animation:liveBeacon 2s cubic-bezier(.22,1,.36,1) infinite; }
+  @keyframes liveBeacon { 0% { transform:scale(.62); opacity:.95; } 85% { transform:scale(1.55); opacity:0; } 100% { transform:scale(1.55); opacity:0; } }
+  .live-pin-core { position:relative; z-index:2; width:34px; height:34px; border-radius:50%; background:var(--vermilion); border:3px solid #fffdf9; box-shadow:0 4px 14px rgba(198,67,43,.45); display:flex; align-items:center; justify-content:center; font-size:16px; line-height:1; }
+  .live-pin-pill { position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); background:var(--ink); color:#fffdf9; font-family:var(--font-sans); font-size:.71rem; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; box-shadow:0 4px 12px rgba(26,25,23,.28); display:inline-flex; align-items:center; gap:5px; pointer-events:none; }
+  .live-trail-dot { width:14px; height:14px; border-radius:50%; background:#fffdf9; border:3px solid var(--vermilion); box-shadow:0 2px 6px rgba(26,25,23,.26); cursor:pointer; transition:transform .14s; }
+  .live-trail-dot:hover { transform:scale(1.3); }
+
+  /* Floating Live Famiglia Banner over Map */
+  #live-banner { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); z-index:680; width:min(440px, calc(100% - 28px)); background:rgba(255,253,249,.97); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(198,67,43,.28); border-radius:18px; padding:11px 13px; box-shadow:0 12px 32px rgba(26,25,23,.2); display:flex; flex-direction:column; gap:7px; }
+  .lb-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .lb-head-left { display:flex; align-items:flex-start; gap:9px; min-width:0; flex:1; }
+  .lb-emoji { width:34px; height:34px; border-radius:11px; background:var(--vermilion-soft); display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0; }
+  .lb-meta { min-width:0; flex:1; }
+  .lb-eyebrow { display:flex; align-items:center; gap:5px; font-size:.66rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--vermilion); }
+  .lb-place { font-family:var(--font-serif); font-size:1.02rem; font-weight:700; color:var(--ink); line-height:1.22; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-status { font-size:.82rem; color:var(--ink); line-height:1.4; background:var(--bg); border-radius:10px; padding:7px 10px; border:1px solid var(--line); }
+  .lb-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+  .lb-time { font-size:.71rem; color:var(--ink-2); font-weight:600; font-variant-numeric:tabular-nums; }
+  .lb-acts { display:inline-flex; align-items:center; gap:5px; }
+  .lb-btn { font:inherit; font-size:.73rem; font-weight:700; padding:5px 9px; border-radius:999px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .lb-btn:hover { background:var(--surface-soft); }
+  .lb-btn.primary { background:var(--vermilion); border-color:var(--vermilion); color:#fffdf9; }
+  .lb-btn.primary:hover { filter:brightness(1.06); }
+  #live-banner.minimized { width:auto; padding:7px 12px; border-radius:999px; flex-direction:row; align-items:center; gap:8px; cursor:pointer; }
+
+  /* Live Modal Internals */
+  .live-tabs { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; background:var(--surface-soft); padding:4px; border-radius:12px; }
+  .live-tabs button { font:inherit; font-size:.77rem; font-weight:700; border:0; background:transparent; color:var(--ink-2); padding:7px 6px; border-radius:9px; cursor:pointer; transition:background .14s, color .14s; white-space:nowrap; }
+  .live-tabs button.on { background:var(--surface); color:var(--ink); box-shadow:0 1px 4px rgba(26,25,23,.1); }
+  .live-act-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .live-act-btn { font:inherit; font-size:.78rem; font-weight:700; padding:8px 6px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface); color:var(--ink-2); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; transition:background .13s, border-color .13s, color .13s; }
+  .live-act-btn:hover { background:var(--surface-soft); color:var(--ink); }
+  .live-act-btn.on { background:var(--vermilion-soft); border-color:var(--vermilion); color:var(--vermilion); }
+  .live-loc-box { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+  .live-loc-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .live-lbl { font-size:.67rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); }
+  .live-coord-pill { font-size:.7rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--accent); background:var(--accent-soft); padding:2px 8px; border-radius:999px; }
+  .live-row-2 { display:grid; grid-template-columns:1fr 124px; gap:7px; }
+  .live-inp, .live-sel, .live-ta { width:100%; font:inherit; font-size:.86rem; padding:8px 10px; border:1px solid var(--line-strong); border-radius:10px; background:var(--surface); color:var(--ink); }
+  .live-ta { min-height:68px; resize:vertical; }
+  .live-inp:focus, .live-sel:focus, .live-ta:focus { outline:none; border-color:var(--ink); }
+  .live-cta-stack { display:flex; flex-direction:column; gap:7px; }
+  .live-cta-stack .btn-sm { width:100%; justify-content:center; padding:10px 12px; font-size:.86rem; }
+  .live-diary-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .live-diary-list { display:flex; flex-direction:column; gap:7px; max-height:46dvh; overflow:auto; padding-right:2px; }
+  .live-diary-item { background:var(--bg); border:1px solid var(--line); border-radius:13px; padding:9px 11px; display:flex; align-items:flex-start; gap:9px; cursor:pointer; text-align:left; transition:background .13s, border-color .13s; }
+  .live-diary-item:hover { background:var(--surface-soft); border-color:var(--line-strong); }
+  .live-diary-item.latest { border-color:rgba(198,67,43,.32); background:var(--vermilion-soft); }
+  .live-diary-body { flex:1; min-width:0; }
+  .live-diary-title { font-weight:700; font-size:.85rem; color:var(--ink); line-height:1.25; }
+  .live-diary-msg { font-size:.8rem; color:var(--ink-2); margin-top:2px; line-height:1.38; }
+  .live-diary-time { font-size:.69rem; font-weight:600; color:var(--ink-3); margin-top:4px; font-variant-numeric:tabular-nums; }
+  .live-diary-del { border:0; background:transparent; color:var(--ink-3); width:26px; height:26px; border-radius:8px; cursor:pointer; font-size:1rem; line-height:1; flex-shrink:0; }
+  .live-diary-del:hover { background:var(--warn-soft); color:var(--warn); }
+  .live-setup-box { background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:9px; font-size:.81rem; color:var(--ink-2); line-height:1.45; }
+  .live-setup-box.active { background:var(--accent-soft); border-color:rgba(44,94,74,.25); }
+  .live-step { display:flex; gap:8px; align-items:flex-start; }
+  .live-step-n { width:20px; height:20px; border-radius:6px; background:var(--vermilion); color:#fffdf9; font-size:.72rem; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+  .live-url-box { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.74rem; color:var(--ink); background:var(--surface); border:1px solid var(--line-strong); border-radius:10px; padding:8px 10px; word-break:break-all; user-select:all; }
+  .live-hint { font-size:.74rem; color:var(--ink-3); line-height:1.4; }
+  .live-family-note { font-size:.76rem; color:var(--ink-3); text-align:center; padding-top:4px; border-top:1px solid var(--line); }
+  .live-family-note button { font:inherit; font-weight:700; color:var(--vermilion); border:0; background:transparent; cursor:pointer; text-decoration:underline; padding:2px 4px; }
+
   #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--ink); color:#fffdf9; padding:10px 16px; border-radius:999px; font-size:.83rem; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s; z-index:2500; max-width:90vw; text-align:center; box-shadow:0 8px 24px rgba(26,25,23,.28); }
   #toast.show { opacity:1; }
   [hidden] { display:none !important; }
@@ -640,10 +716,17 @@
     .map-sight-btn { pointer-events:auto; font:inherit; width:33px; height:33px; padding:0; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink-3); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
     .map-sight-btn svg { width:15px; height:15px; }
     .map-sight-btn.on { background:var(--sight); border-color:var(--sight); color:#fffdf9; }
+    .map-live-btn { pointer-events:auto; font:inherit; width:33px; height:33px; padding:0; border:1px solid rgba(44,94,74,.28); border-radius:999px; background:rgba(255,253,249,.95); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--accent); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; }
+    .map-live-btn svg { width:15px; height:15px; }
+    .map-live-btn.has-live { background:var(--vermilion); border-color:var(--vermilion); color:#fffdf9; }
     .map-filter-btn { pointer-events:auto; font:inherit; height:33px; padding:0 10px; border:1px solid var(--line); border-radius:999px; background:rgba(255,253,249,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--ink); box-shadow:0 3px 12px rgba(26,25,23,.13); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:5px; flex-shrink:0; }
     .map-filter-btn svg { width:15px; height:15px; flex-shrink:0; }
     .map-filter-btn.has-active, .map-filter-btn.open { background:var(--vermilion-soft); border-color:rgba(198,67,43,.28); color:var(--vermilion); }
     #map-filter-pill { display:inline-flex; align-items:center; gap:5px; position:absolute; top:calc(58px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:640; max-width:calc(100vw - 118px); font:inherit; font-size:.75rem; font-weight:700; font-variant-numeric:tabular-nums; padding:6px 12px; border:1px solid rgba(198,67,43,.24); border-radius:999px; background:rgba(255,253,249,.95); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:var(--vermilion); box-shadow:0 3px 12px rgba(26,25,23,.14); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #live-banner { left:10px; right:10px; bottom:12px; transform:none; width:auto; border-radius:16px; padding:10px 12px; }
+    #live-banner.minimized { left:auto; right:10px; width:auto; }
+    .live-inp, .live-sel, .live-ta { font-size:16px; }
+    .live-row-2 { grid-template-columns:1fr; }
 
     /* Mobile Map Live Filter Sheet */
     #map-filter-sheet { display:flex; flex-direction:column; gap:10px; position:absolute; left:10px; right:10px; bottom:12px; z-index:720; max-height:74%; overflow:auto; -webkit-overflow-scrolling:touch; background:var(--surface); border-radius:18px; padding:13px 14px 14px; border:1px solid var(--line); box-shadow:0 14px 38px rgba(26,25,23,.24); }
@@ -688,7 +771,7 @@
     .filter-drawer select, #map-filter-sheet select, #place-note, .item textarea, .ev-form input, .ev-form select, .ev-form textarea, .todo-add-form input, .note-area, .fx-rate-inp { font-size:16px; }
     .filter-drawer-row button { padding:8px 12px; font-size:.82rem; }
     .list-meta { padding:7px 14px 6px; }
-    .meta-btn { padding:5px 10px; font-size:.75rem; }
+    .meta-btn { padding:5px 8px; font-size:.73rem; }
     #list .row-main { padding:13px 4px 13px 15px; gap:11px; }
     .row-actions { padding-right:8px; }
     .icon-btn { width:38px; height:38px; }
@@ -719,7 +802,7 @@
     #toast { bottom:calc(74px + env(safe-area-inset-bottom)); }
   }
   @media (max-width:720px) and (display-mode: standalone){ #ios-status-cap { height:max(env(safe-area-inset-top, 0px), 8px); } }
-  @media (prefers-reduced-motion:reduce){ #toast, .pin { transition:none; } }
+  @media (prefers-reduced-motion:reduce){ #toast, .pin { transition:none; } .live-dot.pulsing, .live-pin-ring { animation:none; } }
 </style>
 </head>
 <body>
@@ -730,16 +813,19 @@
     <div id="map-layer-bar" role="group" aria-label="Livelli sulla mappa">
       <button type="button" class="mlb-btn on" data-layer="food" aria-pressed="true" title="Mostra/nascondi ristoranti sulla mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a8 8 0 0 1-16 0Z"/><path d="M7 19h10"/><path d="M5 8l14-4"/></svg><span>Ristoranti</span></button>
       <button type="button" class="mlb-btn on" data-layer="sights" aria-pressed="true" title="Mostra/nascondi templi e attrazioni sulla mappa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7q9-2 18 0"/><path d="M5 11h14"/><path d="M7 7v14M17 7v14"/><path d="M12 7v4"/></svg><span>Da vedere</span></button>
+      <button type="button" id="btn-map-live" class="mlb-btn live" title="Aggiorna o visualizza la posizione Live Famiglia"><span class="live-dot" id="map-live-dot"></span><span>Live</span></button>
     </div>
     <div id="map-overlay-top">
       <div class="map-chips-scroll" id="map-chips"></div>
       <button type="button" id="map-open-toggle" class="map-open-pill" title="Mostra solo aperti">Aperti</button>
       <button type="button" id="map-sights-toggle" class="map-sight-btn on" aria-pressed="true" title="Mostra/nascondi templi e attrazioni" aria-label="Mostra/nascondi templi e attrazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7q9-2 18 0"/><path d="M5 11h14"/><path d="M7 7v14M17 7v14"/><path d="M12 7v4"/></svg></button>
+      <button type="button" id="map-live-btn" class="map-live-btn" title="Live Famiglia · Dove siamo" aria-label="Live Famiglia · Dove siamo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
       <button type="button" id="map-filter-btn" class="map-filter-btn" aria-expanded="false" aria-controls="map-filter-sheet" title="Filtri mappa" aria-label="Filtri mappa">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg><span id="map-filter-badge" class="f-badge" hidden></span>
       </button>
     </div>
     <button type="button" id="map-filter-pill" hidden title="Azzera filtri attivi"></button>
+    <div id="live-banner" hidden role="region" aria-label="Posizione Live Famiglia"></div>
     <div id="map-card" hidden></div>
     <div id="map-filter-sheet" hidden role="dialog" aria-label="Filtri mappa">
       <div class="mfs-head">
@@ -906,6 +992,7 @@
     <div id="list-meta" class="list-meta">
       <span id="list-meta-txt" class="list-meta-txt"></span>
       <div class="list-meta-acts">
+        <button type="button" id="btn-live" class="meta-btn live" title="Live Famiglia · aggiorna dove siamo o apri il diario"><span class="live-dot" id="btn-live-dot"></span><span>Live</span></button>
         <button type="button" id="btn-pick" class="meta-btn pick" title="Scegli un posto a caso tra quelli filtrati"><span aria-hidden="true">🎲</span><span>Scegli tu</span></button>
         <button type="button" id="btn-fx" class="meta-btn fx" title="Convertitore offline Yen ⇄ Euro">¥⇄€</button>
       </div>
@@ -995,6 +1082,23 @@
       <button type="button" class="btn-sm" id="pick-reroll">🎲 Altro posto</button>
       <button type="button" class="btn-sm primary" id="pick-open">Apri scheda →</button>
     </div>
+  </div>
+</div>
+<div id="live-modal" hidden role="dialog" aria-modal="true" aria-labelledby="live-title">
+  <div class="util-card live-card">
+    <div class="util-head">
+      <div>
+        <div class="pick-eyebrow" id="live-eyebrow">Posizione &amp; Diario</div>
+        <div class="util-title" id="live-title">📍 Live Famiglia</div>
+      </div>
+      <button type="button" class="modal-close" id="live-close" aria-label="Chiudi Live Famiglia">×</button>
+    </div>
+    <div class="live-tabs" id="live-tabs" role="tablist">
+      <button type="button" role="tab" data-ltab="post" class="on">📍 Check-in</button>
+      <button type="button" role="tab" data-ltab="diary">🕒 Diario</button>
+      <button type="button" role="tab" data-ltab="setup">🔗 Famiglia</button>
+    </div>
+    <div id="live-body"></div>
   </div>
 </div>
 <div id="toast"></div>
@@ -4733,7 +4837,13 @@ function renderAgenda() {
     copyText(blocks.join('\n\n'), `${total} preferiti copiati`);
   };
 
-  tools.append(bSync, bNotes, bStars);
+  const bLive = document.createElement('button');
+  bLive.type = 'button';
+  bLive.innerHTML = ICONS.maps + ' Live Famiglia';
+  bLive.title = 'Aggiorna la tua posizione o condividi il link Live per la famiglia';
+  bLive.onclick = () => openLiveModal();
+
+  tools.append(bLive, bSync, bNotes, bStars);
   box.appendChild(tools);
 }
 
@@ -5116,6 +5226,7 @@ document.querySelectorAll('#views button[data-v], #bottom-nav button[data-v]').f
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!$('taxi-modal').hidden) closeTaxiCard();
+  else if (!$('live-modal').hidden) closeLiveModal();
   else if (!$('fx-modal').hidden) closeFxModal();
   else if (!$('pick-modal').hidden) closePickerModal();
   else if ($('map-filter-sheet') && !$('map-filter-sheet').hidden) setMapFilterSheetOpen(false);
@@ -5341,9 +5452,10 @@ function showSight(si) {
   const onMapBtn = hasMap ? `<button type="button" class="btn-sm indigo" id="btn-on-map">${ICONS.locate} Su mappa</button>` : '';
   const nearbyFoodBtn = `<button type="button" class="btn-sm plum" id="btn-sight-nearby">${ICONS.maps} Posti vicini</button>`;
   const addAgendaBtn = `<button type="button" class="btn-sm agenda-add" id="btn-add-agenda">${ICONS.calendar} + Agenda</button>`;
+  const checkinBtn = `<button type="button" class="btn-sm" id="btn-checkin-here" title="Condividi alla famiglia che siete qui">📍 Siamo qui</button>`;
   const actionStrip = s.ind
-    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${nearbyFoodBtn}${addAgendaBtn}</div>`
-    : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${nearbyFoodBtn}${addAgendaBtn}</div>`;
+    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${nearbyFoodBtn}${addAgendaBtn}${checkinBtn}</div>`
+    : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${nearbyFoodBtn}${addAgendaBtn}${checkinBtn}</div>`;
 
   const eurEst = eurEstimateForSight(s);
   const eurBtnHtml = eurEst
@@ -5447,6 +5559,11 @@ function showSight(si) {
     note: getSightNote(s).trim(),
     sight: s.nome
   });
+  const chkBtn = $('btn-checkin-here');
+  if (chkBtn) chkBtn.onclick = () => openLiveModal({
+    tab: 'post',
+    preset: { lat: s.lat, lng: s.lng, city: s.citta, place: s.nome, activity: 'sight' }
+  });
   const pNote = $('place-note');
   pNote.value = getSightNote(s);
   pNote.addEventListener('input', () => {
@@ -5534,9 +5651,10 @@ function show(i) {
   const onMapBtn = hasMap ? `<button type="button" class="btn-sm indigo" id="btn-on-map">${ICONS.locate} Su mappa</button>` : '';
   const callBtn = phone ? `<a class="btn-sm" href="tel:${esc(phone)}">${ICONS.phone} Chiama</a>` : '';
   const addAgendaBtn = `<button type="button" class="btn-sm agenda-add" id="btn-add-agenda">${ICONS.calendar} + Agenda</button>`;
+  const checkinBtn = `<button type="button" class="btn-sm" id="btn-checkin-here" title="Condividi alla famiglia che siete qui">📍 Siamo qui</button>`;
   const actionStrip = r.ind
-    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}</div>`
-    : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}</div>`;
+    ? `<div class="action-strip"><button type="button" class="btn-sm primary" id="btn-taxi">${ICONS.taxi} Tassista</button><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}${checkinBtn}</div>`
+    : `<div class="action-strip"><a class="btn-sm maps" href="${maps}" target="_blank" rel="noopener">${ICONS.maps} Maps</a>${onMapBtn}${callBtn}${addAgendaBtn}${checkinBtn}</div>`;
 
   const eurEst = eurEstimateInfo(r);
   const eurBtnHtml = eurEst
@@ -5640,6 +5758,17 @@ function show(i) {
     addr: r.ind || '',
     note: getPlaceNote(r).trim(),
     restaurant: baseName(r.nome)
+  });
+  const chkBtn = $('btn-checkin-here');
+  if (chkBtn) chkBtn.onclick = () => openLiveModal({
+    tab: 'post',
+    preset: {
+      lat: r.lat,
+      lng: r.lng,
+      city: r.citta,
+      place: baseName(r.nome),
+      activity: r.cat === 'sweet' ? 'coffee' : 'eat'
+    }
   });
   const pNote = $('place-note');
   pNote.value = getPlaceNote(r);
@@ -6465,9 +6594,873 @@ document.querySelectorAll('#sight-filters button[data-scat]').forEach(b => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) settleCap(); });
 })();
 
+// ============================================================
+// LIVE FAMIGLIA · DOVE SIAMO (v18)
+// - Link fisso auto-aggiornante tramite GitHub Gist segreto (gratis, solo token gist locale sul tuo telefono)
+// - Fallback istantaneo WhatsApp #live=... senza alcuna configurazione
+// ============================================================
+const LIVE_CFG_KEY = 'jp_live_cfg_v1';
+const LIVE_DATA_KEY = 'jp_live_data_v1';
+const LIVE_FILE_NAME = 'japan_live.json';
+const LIVE_ACTIVITIES = [
+  { id: 'eat',    emoji: '🍜', label: 'Mangiando' },
+  { id: 'sight',  emoji: '⛩️', label: 'Visitando' },
+  { id: 'walk',   emoji: '🚶', label: 'In giro' },
+  { id: 'train',  emoji: '🚅', label: 'In treno' },
+  { id: 'coffee', emoji: '☕', label: 'Pausa' },
+  { id: 'hotel',  emoji: '🏨', label: 'In hotel' }
+];
+const liveActById = id => LIVE_ACTIVITIES.find(a => a.id === id) || LIVE_ACTIVITIES[2];
+
+function loadLiveCfg() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LIVE_CFG_KEY) || '{}');
+    return {
+      token: typeof raw.token === 'string' ? raw.token.trim() : '',
+      gistId: typeof raw.gistId === 'string' ? raw.gistId.trim() : '',
+      showTrail: raw.showTrail !== false
+    };
+  } catch (e) {
+    return { token: '', gistId: '', showTrail: true };
+  }
+}
+function saveLiveCfg() {
+  try { localStorage.setItem(LIVE_CFG_KEY, JSON.stringify(liveCfg)); } catch (e) {}
+}
+function loadLiveCache() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LIVE_DATA_KEY) || 'null');
+    if (d && typeof d === 'object' && d.current && typeof d.current.lat === 'number') return d;
+  } catch (e) {}
+  return null;
+}
+function saveLiveCache(d) {
+  try {
+    if (d) localStorage.setItem(LIVE_DATA_KEY, JSON.stringify(d));
+    else localStorage.removeItem(LIVE_DATA_KEY);
+  } catch (e) {}
+}
+
+let liveCfg = loadLiveCfg();
+let liveData = loadLiveCache();
+let liveViewingGistId = '';
+let liveFamilyMode = false;
+let liveShowAllTabs = false;
+let liveActiveTab = 'post';
+let liveBannerMinimized = false;
+let liveMarker = null;
+let liveTrailLine = null;
+let liveTrailDots = [];
+let livePollTimer = null;
+let liveBusy = false;
+let liveDraft = {
+  lat: null, lng: null, city: 'Tokyo', place: '', activity: 'walk', status: ''
+};
+
+function fmtLiveTimes(isoTs) {
+  const dt = new Date(isoTs || Date.now());
+  if (isNaN(dt.getTime())) return { jst: '', it: '', rel: '', full: '' };
+  const jstTime = new Intl.DateTimeFormat('it-IT', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(dt);
+  const jstDay = new Intl.DateTimeFormat('it-IT', { timeZone: 'Asia/Tokyo', day: 'numeric', month: 'short' }).format(dt);
+  const itTime = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hour12: false }).format(dt);
+  const diffMin = Math.round((Date.now() - dt.getTime()) / 60000);
+  let rel = '';
+  if (diffMin < 1) rel = 'adesso';
+  else if (diffMin < 60) rel = diffMin + ' min fa';
+  else if (diffMin < 1440) { const h = Math.floor(diffMin / 60); rel = h + (h === 1 ? ' ora fa' : ' ore fa'); }
+  else { const d = Math.floor(diffMin / 1440); rel = d + (d === 1 ? ' giorno fa' : ' giorni fa'); }
+  return {
+    jst: `${jstDay} · ${jstTime}`,
+    it: itTime,
+    rel,
+    full: `${jstDay} · ${jstTime} Giappone (${itTime} Italia) · ${rel}`
+  };
+}
+
+function nearestKnownSpot(lat, lng) {
+  let best = null, bestD = Infinity;
+  for (const r of RISTORANTI) {
+    const d = distKm(lat, lng, r.lat, r.lng);
+    if (d < bestD) { bestD = d; best = { place: baseName(r.nome), city: r.citta, activity: r.cat === 'sweet' ? 'coffee' : 'eat' }; }
+  }
+  for (const s of ATTRAZIONI) {
+    const d = distKm(lat, lng, s.lat, s.lng);
+    if (d < bestD) { bestD = d; best = { place: s.nome, city: s.citta, activity: 'sight' }; }
+  }
+  for (const h of HOTELS) {
+    const d = distKm(lat, lng, h.lat, h.lng);
+    if (d < bestD) { bestD = d; best = { place: h.nome, city: h.citta, activity: 'hotel' }; }
+  }
+  if (best && bestD <= 0.35) return best;
+  let nearCity = 'Tokyo', cityD = Infinity;
+  Object.entries(CITTA).forEach(([c, [clat, clng]]) => {
+    const d = distKm(lat, lng, clat, clng);
+    if (d < cityD) { cityD = d; nearCity = c; }
+  });
+  return { place: '', city: nearCity, activity: '' };
+}
+
+function activeLiveGistId() {
+  return liveViewingGistId || liveCfg.gistId || '';
+}
+function liveBaseUrl() {
+  return location.origin && location.origin !== 'null'
+    ? location.origin + location.pathname
+    : location.href.split('#')[0].split('?')[0];
+}
+function buildFamilyLiveUrl(gid) {
+  const id = gid || activeLiveGistId();
+  return id ? liveBaseUrl() + '?live=' + encodeURIComponent(id) : '';
+}
+function buildSnapshotLiveUrl(entry) {
+  const compact = {
+    v: 1,
+    la: Math.round(entry.lat * 100000) / 100000,
+    ln: Math.round(entry.lng * 100000) / 100000,
+    c: entry.city || '',
+    p: entry.place || '',
+    a: entry.activity || 'walk',
+    s: entry.status || '',
+    t: entry.ts || new Date().toISOString()
+  };
+  return liveBaseUrl() + '#live=' + encodeSyncPayload(compact);
+}
+
+function parseLiveEntryFromSnapshot(raw) {
+  if (!raw || typeof raw.la !== 'number' || typeof raw.ln !== 'number') return null;
+  const act = liveActById(raw.a);
+  return {
+    id: 'snap-' + (raw.t || Date.now()),
+    lat: raw.la,
+    lng: raw.ln,
+    city: String(raw.c || ''),
+    place: String(raw.p || ''),
+    activity: act.id,
+    emoji: act.emoji,
+    status: String(raw.s || ''),
+    ts: String(raw.t || new Date().toISOString())
+  };
+}
+
+function normalizeLivePayload(obj) {
+  if (!obj || typeof obj !== 'object') return null;
+  const normOne = x => {
+    if (!x || typeof x.lat !== 'number' || typeof x.lng !== 'number') return null;
+    const act = liveActById(x.activity);
+    return {
+      id: String(x.id || ('lk-' + Date.now().toString(36))),
+      lat: Number(x.lat),
+      lng: Number(x.lng),
+      city: String(x.city || ''),
+      place: String(x.place || ''),
+      activity: act.id,
+      emoji: x.emoji || act.emoji,
+      status: String(x.status || ''),
+      ts: String(x.ts || new Date().toISOString())
+    };
+  };
+  const hist = Array.isArray(obj.history) ? obj.history.map(normOne).filter(Boolean) : [];
+  const cur = normOne(obj.current) || hist[0] || null;
+  if (!cur) return { v: 1, updatedAt: obj.updatedAt || '', current: null, history: [] };
+  if (!hist.length || hist[0].id !== cur.id) hist.unshift(cur);
+  return { v: 1, updatedAt: obj.updatedAt || cur.ts, current: cur, history: hist.slice(0, 60) };
+}
+
+function syncLiveButtons() {
+  const hasLive = !!(liveData && liveData.current);
+  const bList = $('btn-live'), bListDot = $('btn-live-dot');
+  if (bList) bList.classList.toggle('has-live', hasLive);
+  if (bListDot) bListDot.classList.toggle('pulsing', hasLive);
+  const bMap = $('btn-map-live'), bMapDot = $('map-live-dot');
+  if (bMap) bMap.classList.toggle('has-live', hasLive);
+  if (bMapDot) bMapDot.classList.toggle('pulsing', hasLive);
+  const bMob = $('map-live-btn');
+  if (bMob) bMob.classList.toggle('has-live', hasLive);
+}
+
+function clearLiveMapLayers() {
+  if (liveMarker && map) { try { map.removeLayer(liveMarker); } catch (e) {} }
+  liveMarker = null;
+  if (liveTrailLine && map) { try { map.removeLayer(liveTrailLine); } catch (e) {} }
+  liveTrailLine = null;
+  liveTrailDots.forEach(m => { try { if (map) map.removeLayer(m); } catch (e) {} });
+  liveTrailDots = [];
+}
+
+function renderLiveOnMap() {
+  syncLiveButtons();
+  renderLiveBanner();
+  if (!hasMap || !map) return;
+  clearLiveMapLayers();
+  if (!liveData || !liveData.current) return;
+  const cur = liveData.current;
+  const act = liveActById(cur.activity);
+  const pillLbl = cur.city ? `Siamo qui · ${cur.city}` : 'Siamo qui';
+  const iconHtml = `<div class="live-pin-wrap"><div class="live-pin-ring"></div><div class="live-pin-pill"><span class="live-dot pulsing"></span>${esc(pillLbl)}</div><div class="live-pin-core">${esc(cur.emoji || act.emoji)}</div></div>`;
+  liveMarker = L.marker([cur.lat, cur.lng], {
+    icon: L.divIcon({ className: '', html: iconHtml, iconSize: [42, 42], iconAnchor: [21, 21] }),
+    zIndexOffset: 2200
+  }).addTo(map);
+  const t = fmtLiveTimes(cur.ts);
+  const popTitle = cur.place || cur.city || 'Posizione Live';
+  liveMarker.bindPopup(`<div class="pop"><strong>${esc(cur.emoji || act.emoji)} ${esc(popTitle)}</strong><small>${esc(act.label)}${cur.city && cur.place ? ' · ' + esc(cur.city) : ''}</small>${cur.status ? `<div style="margin:5px 0 3px;font-size:.82rem;color:var(--ink)">${esc(cur.status)}</div>` : ''}<small style="display:block;margin-top:3px">${esc(t.full)}</small></div>`);
+  liveMarker.on('click', () => {
+    liveBannerMinimized = false;
+    renderLiveBanner();
+  });
+
+  // Journey trail (chronological dashed polyline + older check-in dots)
+  const hist = Array.isArray(liveData.history) ? liveData.history : [];
+  if (liveCfg.showTrail && hist.length > 1) {
+    const coords = hist.slice().reverse().map(x => [x.lat, x.lng]);
+    liveTrailLine = L.polyline(coords, {
+      color: '#c6432b', weight: 3, opacity: 0.72, dashArray: '6 7', interactive: false
+    }).addTo(map);
+    hist.slice(1).forEach(item => {
+      const ia = liveActById(item.activity);
+      const it = fmtLiveTimes(item.ts);
+      const dm = L.marker([item.lat, item.lng], {
+        icon: L.divIcon({ className: '', html: '<div class="live-trail-dot"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }),
+        zIndexOffset: 1700
+      }).addTo(map);
+      dm.bindPopup(`<div class="pop"><strong>${esc(item.emoji || ia.emoji)} ${esc(item.place || item.city || 'Tappa')}</strong><small>${esc(ia.label)}${item.city && item.place ? ' · ' + esc(item.city) : ''}</small>${item.status ? `<div style="margin:4px 0 2px;font-size:.8rem">${esc(item.status)}</div>` : ''}<small style="display:block;margin-top:2px">${esc(it.full)}</small></div>`);
+      dm._liveEntryId = item.id;
+      liveTrailDots.push(dm);
+    });
+  }
+}
+
+function flyToLivePoint(entry) {
+  const pt = entry || (liveData && liveData.current);
+  if (!pt) return;
+  if (isMobileLayout() && activeView !== 'mappa') setView('mappa');
+  const isCurrent = !entry || (liveData && liveData.current && entry.id === liveData.current.id);
+  if (isCurrent && liveBannerMinimized) {
+    liveBannerMinimized = false;
+    renderLiveBanner();
+  }
+  if (hasMap && map) {
+    setTimeout(() => {
+      map.invalidateSize();
+      map.flyTo([pt.lat, pt.lng], 15, { duration: 0.7 });
+      if (!isCurrent) {
+        const dot = liveTrailDots.find(m => m._liveEntryId === pt.id);
+        if (dot) setTimeout(() => { try { dot.openPopup(); } catch (e) {} }, 720);
+      } else {
+        try { map.closePopup(); } catch (e) {}
+      }
+    }, isMobileLayout() ? 90 : 10);
+  }
+}
+
+function syncLiveBannerVisibility() {
+  const b = $('live-banner');
+  if (!b) return;
+  const hasCur = !!(liveData && liveData.current);
+  const blocked = ($('map-card') && !$('map-card').hidden) || ($('map-filter-sheet') && !$('map-filter-sheet').hidden);
+  b.hidden = !hasCur || blocked;
+}
+
+function renderLiveBanner() {
+  const b = $('live-banner');
+  if (!b) return;
+  if (!liveData || !liveData.current) {
+    b.hidden = true;
+    b.innerHTML = '';
+    return;
+  }
+  const cur = liveData.current;
+  const act = liveActById(cur.activity);
+  const t = fmtLiveTimes(cur.ts);
+  const title = cur.place ? cur.place : (cur.city || 'In Giappone');
+  const citySub = cur.place && cur.city ? ` · ${cur.city}` : '';
+  const histCount = (liveData.history || []).length;
+  const hasGist = !!activeLiveGistId();
+
+  if (liveBannerMinimized) {
+    b.className = 'minimized';
+    b.innerHTML = `<span class="live-dot pulsing"></span><strong style="font-size:.78rem;color:var(--ink)">${esc(cur.emoji || act.emoji)} ${esc(title)}</strong><span style="font-size:.72rem;color:var(--ink-3)">${esc(t.rel)}</span>`;
+    b.onclick = () => { liveBannerMinimized = false; renderLiveBanner(); };
+    syncLiveBannerVisibility();
+    return;
+  }
+
+  b.className = '';
+  b.onclick = null;
+  b.innerHTML = `
+    <div class="lb-top">
+      <div class="lb-head-left">
+        <div class="lb-emoji" aria-hidden="true">${esc(cur.emoji || act.emoji)}</div>
+        <div class="lb-meta">
+          <div class="lb-eyebrow"><span class="live-dot pulsing"></span><span>LIVE · ${esc(act.label)}${esc(citySub)}</span></div>
+          <div class="lb-place">${esc(title)}</div>
+        </div>
+      </div>
+      <button type="button" class="mc-close" id="lb-min" title="Riduci a icona" aria-label="Riduci banner Live">−</button>
+    </div>
+    ${cur.status ? `<div class="lb-status">${esc(cur.status)}</div>` : ''}
+    <div class="lb-foot">
+      <span class="lb-time">🕒 ${esc(t.full)}</span>
+      <div class="lb-acts">
+        <button type="button" class="lb-btn primary" id="lb-fly">⌖ Vai lì</button>
+        <button type="button" class="lb-btn" id="lb-diary">🕒 Diario${histCount > 1 ? ' (' + histCount + ')' : ''}</button>
+        ${hasGist ? '<button type="button" class="lb-btn" id="lb-refresh" title="Aggiorna ora" aria-label="Aggiorna posizione Live">↻</button>' : ''}
+      </div>
+    </div>`;
+  const minBtn = $('lb-min');
+  if (minBtn) minBtn.onclick = e => { e.stopPropagation(); liveBannerMinimized = true; renderLiveBanner(); };
+  const flyBtn = $('lb-fly');
+  if (flyBtn) flyBtn.onclick = () => flyToLivePoint(cur);
+  const diaryBtn = $('lb-diary');
+  if (diaryBtn) diaryBtn.onclick = () => openLiveModal({ tab: 'diary' });
+  const refBtn = $('lb-refresh');
+  if (refBtn) refBtn.onclick = () => fetchLiveGist(activeLiveGistId(), { silent: false, fly: true });
+  syncLiveBannerVisibility();
+}
+
+// GitHub Gist API helpers (100% free, CORS-enabled, unlisted secret Gist)
+async function ghGistHeaders(token) {
+  const h = { 'Accept': 'application/vnd.github+json' };
+  if (token) {
+    h['Authorization'] = 'Bearer ' + token;
+    h['Content-Type'] = 'application/json';
+  }
+  return h;
+}
+
+async function fetchLiveGist(gistId, { silent = false, fly = false } = {}) {
+  if (!gistId) return false;
+  try {
+    const hdrs = { 'Accept': 'application/vnd.github+json' };
+    if (liveCfg.token) hdrs['Authorization'] = 'Bearer ' + liveCfg.token;
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+      cache: 'no-store',
+      headers: hdrs
+    });
+    if (!res.ok) {
+      if (!silent) {
+        const msg = res.status === 404 ? 'Link Live non trovato (controlla il Gist ID)' : res.status === 403 ? 'Limite richieste GitHub raggiunto, riprova tra poco' : `Errore caricamento Live (${res.status})`;
+        showToast(msg, 2800);
+      }
+      return false;
+    }
+    const json = await res.json();
+    const fileObj = (json.files && (json.files[LIVE_FILE_NAME] || Object.values(json.files)[0])) || null;
+    if (!fileObj || !fileObj.content) return false;
+    const parsed = normalizeLivePayload(JSON.parse(fileObj.content));
+    if (parsed) {
+      liveData = parsed;
+      saveLiveCache(liveData);
+      renderLiveOnMap();
+      if (!$('live-modal').hidden) renderLiveModal();
+      if (fly && liveData.current) flyToLivePoint(liveData.current);
+      if (!silent) showToast(liveData.current ? 'Posizione Live aggiornata' : 'Connesso · nessun check-in ancora pubblicato', 2000);
+      return true;
+    }
+  } catch (e) {
+    if (!silent) showToast('Connessione non disponibile per aggiornare Live', 2400);
+  }
+  return false;
+}
+
+async function createLiveGist(token) {
+  const initPayload = liveData && liveData.current
+    ? liveData
+    : { v: 1, updatedAt: new Date().toISOString(), current: null, history: [] };
+  const res = await fetch('https://api.github.com/gists', {
+    method: 'POST',
+    headers: await ghGistHeaders(token),
+    body: JSON.stringify({
+      description: 'Giappone 2026 · Posizione Live Famiglia',
+      public: false,
+      files: { [LIVE_FILE_NAME]: { content: JSON.stringify(initPayload, null, 2) } }
+    })
+  });
+  if (!res.ok) {
+    if (res.status === 401) throw new Error('Token GitHub non valido o scaduto.');
+    if (res.status === 403 || res.status === 404) throw new Error('Permesso mancante: assicurati di aver spuntato la casella "gist" sul token classico.');
+    throw new Error('Errore GitHub (' + res.status + ').');
+  }
+  return await res.json();
+}
+
+async function pushLiveGist(token, gistId, payload) {
+  const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+    method: 'PATCH',
+    headers: await ghGistHeaders(token),
+    body: JSON.stringify({
+      files: { [LIVE_FILE_NAME]: { content: JSON.stringify(payload, null, 2) } }
+    })
+  });
+  if (!res.ok) {
+    if (res.status === 401) throw new Error('Token GitHub non valido o scaduto.');
+    if (res.status === 403 || res.status === 404) throw new Error('Impossibile aggiornare questo Gist (verifica Gist ID e permesso "gist").');
+    throw new Error('Errore salvataggio GitHub (' + res.status + ').');
+  }
+  return await res.json();
+}
+
+function buildWhatsAppLiveText(entry) {
+  const act = liveActById(entry.activity);
+  const t = fmtLiveTimes(entry.ts);
+  const where = entry.place && entry.city && !entry.place.includes(entry.city)
+    ? `${entry.place} (${entry.city})`
+    : (entry.place || entry.city || 'Giappone');
+  const url = activeLiveGistId() ? buildFamilyLiveUrl() : buildSnapshotLiveUrl(entry);
+  const lines = [
+    `${entry.emoji || act.emoji} Siamo a ${where} — ${act.label}`,
+    entry.status ? `«${entry.status}»` : '',
+    `🕒 ${t.jst} in Giappone (${t.it} in Italia)`,
+    `📍 Mappa live: ${url}`
+  ].filter(Boolean);
+  return { text: lines.join('\n'), url };
+}
+
+function shareLiveWhatsApp(entry) {
+  const { text, url } = buildWhatsAppLiveText(entry);
+  if (location.protocol === 'file:') {
+    copyText(text, 'Messaggio copiato (carica prima su GitHub Pages per un link apribile!)');
+    return;
+  }
+  if (navigator.share) {
+    navigator.share({ title: 'Live dal Giappone', text, url }).catch(err => {
+      if (err && err.name !== 'AbortError') copyText(text, 'Messaggio Live copiato per WhatsApp');
+    });
+  } else {
+    copyText(text, 'Messaggio Live copiato per WhatsApp');
+  }
+}
+
+function defaultLiveDraft() {
+  const todayCity = tripCityForDate(tokyoNow().iso) || (current !== 'Tutte' && current !== 'Prenotati' ? current : 'Tokyo');
+  const [lat, lng] = CITTA[todayCity] || CITTA.Tokyo;
+  if (userPos) {
+    const near = nearestKnownSpot(userPos.lat, userPos.lng);
+    return {
+      lat: userPos.lat,
+      lng: userPos.lng,
+      city: near.city || todayCity,
+      place: near.place || '',
+      activity: near.activity || 'walk',
+      status: ''
+    };
+  }
+  return { lat, lng, city: todayCity, place: '', activity: 'walk', status: '' };
+}
+
+function openLiveModal({ tab, preset } = {}) {
+  if (preset) {
+    liveDraft = {
+      lat: preset.lat,
+      lng: preset.lng,
+      city: preset.city || 'Tokyo',
+      place: preset.place || '',
+      activity: preset.activity || 'walk',
+      status: ''
+    };
+    liveActiveTab = 'post';
+    liveShowAllTabs = true;
+  } else {
+    if (liveDraft.lat == null) liveDraft = defaultLiveDraft();
+    if (tab) liveActiveTab = tab;
+    else if (liveFamilyMode && !liveShowAllTabs) liveActiveTab = 'diary';
+    else liveActiveTab = 'post';
+  }
+  renderLiveModal();
+  $('live-modal').hidden = false;
+}
+function closeLiveModal() { $('live-modal').hidden = true; }
+$('live-close').onclick = closeLiveModal;
+$('live-modal').addEventListener('click', e => { if (e.target === $('live-modal')) closeLiveModal(); });
+
+function renderLiveModal() {
+  const tabsEl = $('live-tabs');
+  const isCleanFamily = liveFamilyMode && !liveShowAllTabs && !liveCfg.token;
+  tabsEl.hidden = isCleanFamily;
+  if (isCleanFamily) liveActiveTab = 'diary';
+  tabsEl.querySelectorAll('button[data-ltab]').forEach(b => {
+    b.classList.toggle('on', b.dataset.ltab === liveActiveTab);
+    b.onclick = () => { liveActiveTab = b.dataset.ltab; renderLiveModal(); };
+  });
+
+  const body = $('live-body');
+  const eyebrow = $('live-eyebrow');
+  const isConfigured = !!(liveCfg.token && liveCfg.gistId);
+
+  if (liveActiveTab === 'post') {
+    eyebrow.textContent = isConfigured ? 'Live Famiglia connesso' : 'Aggiorna posizione';
+    const cityOpts = Object.keys(CITTA).map(c => `<option value="${esc(c)}"${liveDraft.city === c ? ' selected' : ''}>${esc(c)}</option>`).join('');
+    const hasCoords = typeof liveDraft.lat === 'number' && typeof liveDraft.lng === 'number';
+    const coordLbl = hasCoords ? `${liveDraft.lat.toFixed(4)}, ${liveDraft.lng.toFixed(4)}` : 'Nessuna coordinata';
+
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div>
+          <div class="live-lbl" style="margin-bottom:6px">Cosa state facendo?</div>
+          <div class="live-act-grid">
+            ${LIVE_ACTIVITIES.map(a => `<button type="button" class="live-act-btn${liveDraft.activity === a.id ? ' on' : ''}" data-act="${a.id}">${a.emoji} ${esc(a.label)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="live-loc-box">
+          <div class="live-loc-head">
+            <span class="live-lbl">Dove siete</span>
+            <span class="live-coord-pill" id="live-coord-pill">${esc(coordLbl)}</span>
+          </div>
+          <button type="button" class="btn-sm indigo" id="live-btn-gps" style="width:100%;justify-content:center">⌖ Rileva posizione GPS adesso</button>
+          <div class="live-row-2">
+            <input id="live-place-inp" class="live-inp" type="text" placeholder="Luogo (es. Fushimi Inari, ramen...)" value="${esc(liveDraft.place)}">
+            <select id="live-city-sel" class="live-sel" aria-label="Città">${cityOpts}</select>
+          </div>
+        </div>
+        <div>
+          <div class="live-lbl" style="margin-bottom:5px">Messaggio per la famiglia (facoltativo)</div>
+          <textarea id="live-status-ta" class="live-ta" maxlength="240" placeholder="Es. Appena usciti dal tempio, sole pazzesco! Ora andiamo a provare il ramen...">${esc(liveDraft.status)}</textarea>
+        </div>
+        <div class="live-cta-stack">
+          ${isConfigured
+            ? `<button type="button" class="btn-sm primary" id="live-btn-publish" ${liveBusy ? 'disabled' : ''}>${liveBusy ? 'Pubblicazione...' : '📡 Aggiorna posizione Live Famiglia'}</button>
+               <button type="button" class="btn-sm" id="live-btn-wa">💬 Invia aggiornamento anche su WhatsApp</button>`
+            : `<button type="button" class="btn-sm primary" id="live-btn-wa-only">💬 Invia posizione su WhatsApp (senza setup)</button>
+               <button type="button" class="btn-sm indigo" id="live-btn-go-setup">🔗 Attiva link fisso auto-aggiornante (gratis · 1 min)</button>`}
+        </div>
+      </div>`;
+
+    body.querySelectorAll('.live-act-btn').forEach(b => {
+      b.onclick = () => {
+        liveDraft.activity = b.dataset.act;
+        body.querySelectorAll('.live-act-btn').forEach(x => x.classList.toggle('on', x === b));
+      };
+    });
+    $('live-place-inp').addEventListener('input', e => { liveDraft.place = e.target.value; });
+    $('live-status-ta').addEventListener('input', e => { liveDraft.status = e.target.value; });
+    $('live-city-sel').addEventListener('change', e => {
+      liveDraft.city = e.target.value;
+      if (CITTA[liveDraft.city]) {
+        liveDraft.lat = CITTA[liveDraft.city][0];
+        liveDraft.lng = CITTA[liveDraft.city][1];
+        const cp = $('live-coord-pill');
+        if (cp) cp.textContent = `${liveDraft.lat.toFixed(4)}, ${liveDraft.lng.toFixed(4)}`;
+      }
+    });
+    $('live-btn-gps').onclick = () => {
+      if (!navigator.geolocation) { showToast('GPS non supportato su questo browser', 2200); return; }
+      const btn = $('live-btn-gps');
+      btn.textContent = '⌖ Rilevamento GPS...';
+      btn.disabled = true;
+      navigator.geolocation.getCurrentPosition(pos => {
+        liveDraft.lat = pos.coords.latitude;
+        liveDraft.lng = pos.coords.longitude;
+        userPos = { lat: liveDraft.lat, lng: liveDraft.lng, acc: pos.coords.accuracy || 0 };
+        const near = nearestKnownSpot(liveDraft.lat, liveDraft.lng);
+        if (near.city) liveDraft.city = near.city;
+        if (near.place && !liveDraft.place.trim()) liveDraft.place = near.place;
+        if (near.activity) liveDraft.activity = near.activity;
+        renderLiveModal();
+        showToast(near.place ? 'GPS rilevato vicino a ' + near.place : 'Posizione GPS aggiornata', 2200);
+      }, err => {
+        btn.disabled = false;
+        btn.textContent = '⌖ Rileva posizione GPS adesso';
+        showToast(err && err.code === 1 ? 'Permesso GPS negato' : 'GPS non disponibile ora', 2400);
+      }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 });
+    };
+
+    const buildEntry = () => {
+      const act = liveActById(liveDraft.activity);
+      const city = liveDraft.city || 'Tokyo';
+      const fallbackCoord = CITTA[city] || CITTA.Tokyo;
+      return {
+        id: 'lk-' + Date.now().toString(36),
+        lat: typeof liveDraft.lat === 'number' ? liveDraft.lat : fallbackCoord[0],
+        lng: typeof liveDraft.lng === 'number' ? liveDraft.lng : fallbackCoord[1],
+        city,
+        place: (liveDraft.place || '').trim(),
+        activity: act.id,
+        emoji: act.emoji,
+        status: (liveDraft.status || '').trim(),
+        ts: new Date().toISOString()
+      };
+    };
+
+    const pubBtn = $('live-btn-publish');
+    if (pubBtn) pubBtn.onclick = async () => {
+      if (liveBusy) return;
+      liveBusy = true;
+      renderLiveModal();
+      const entry = buildEntry();
+      const prevHist = (liveData && Array.isArray(liveData.history)) ? liveData.history.slice() : [];
+      const nextPayload = {
+        v: 1,
+        updatedAt: entry.ts,
+        current: entry,
+        history: [entry, ...prevHist].slice(0, 60)
+      };
+      try {
+        await pushLiveGist(liveCfg.token, liveCfg.gistId, nextPayload);
+        liveData = nextPayload;
+        saveLiveCache(liveData);
+        liveDraft.status = '';
+        liveBannerMinimized = false;
+        renderLiveOnMap();
+        closeLiveModal();
+        flyToLivePoint(entry);
+        showToast('📡 Posizione Live aggiornata per la famiglia!', 2800);
+      } catch (err) {
+        showToast(err.message || 'Errore durante la pubblicazione', 3200);
+      } finally {
+        liveBusy = false;
+        if (!$('live-modal').hidden) renderLiveModal();
+      }
+    };
+
+    const waBtn = $('live-btn-wa') || $('live-btn-wa-only');
+    if (waBtn) waBtn.onclick = () => {
+      const entry = buildEntry();
+      const prevHist = (liveData && Array.isArray(liveData.history)) ? liveData.history.slice() : [];
+      if (!isConfigured) {
+        liveData = { v: 1, updatedAt: entry.ts, current: entry, history: [entry, ...prevHist].slice(0, 60) };
+        saveLiveCache(liveData);
+        liveBannerMinimized = false;
+        renderLiveOnMap();
+      }
+      shareLiveWhatsApp(entry);
+    };
+
+    const goSetup = $('live-btn-go-setup');
+    if (goSetup) goSetup.onclick = () => { liveActiveTab = 'setup'; renderLiveModal(); };
+    return;
+  }
+
+  if (liveActiveTab === 'diary') {
+    const hist = (liveData && Array.isArray(liveData.history)) ? liveData.history : [];
+    eyebrow.textContent = hist.length ? `${hist.length} ${hist.length === 1 ? 'aggiornamento' : 'aggiornamenti'}` : 'Diario del viaggio';
+    const hasGist = !!activeLiveGistId();
+    const canEdit = isConfigured;
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="live-diary-head">
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:.8rem;font-weight:700;color:var(--ink);cursor:pointer">
+            <input type="checkbox" id="live-trail-chk" ${liveCfg.showTrail ? 'checked' : ''} style="accent-color:var(--vermilion);width:16px;height:16px">
+            <span>Mostra percorso sulla mappa</span>
+          </label>
+          ${hasGist ? '<button type="button" class="lb-btn" id="live-diary-ref">↻ Aggiorna</button>' : ''}
+        </div>
+        ${hist.length
+          ? `<div class="live-diary-list">${hist.map((it, idx) => {
+              const a = liveActById(it.activity);
+              const t = fmtLiveTimes(it.ts);
+              const title = it.place || it.city || 'Tappa in Giappone';
+              const subCity = it.place && it.city ? ` · ${it.city}` : '';
+              return `<div class="live-diary-item${idx === 0 ? ' latest' : ''}" data-didx="${idx}">
+                <div class="lb-emoji" style="width:30px;height:30px;font-size:1rem">${esc(it.emoji || a.emoji)}</div>
+                <div class="live-diary-body">
+                  <div class="live-diary-title">${esc(title)}${esc(subCity)}</div>
+                  ${it.status ? `<div class="live-diary-msg">${esc(it.status)}</div>` : ''}
+                  <div class="live-diary-time">${esc(a.label)} · ${esc(t.full)}</div>
+                </div>
+                ${canEdit ? `<button type="button" class="live-diary-del" data-del="${idx}" title="Elimina check-in" aria-label="Elimina check-in">×</button>` : ''}
+              </div>`;
+            }).join('')}</div>`
+          : `<div class="live-setup-box">Nessun check-in ancora pubblicato. Appena aggiornerete la posizione, qui apparirà tutto il diario del viaggio con orari in Giappone e in Italia!</div>`}
+        ${isCleanFamily ? `<div class="live-family-note">Stai seguendo il viaggio in modalità Famiglia · <button type="button" id="live-unlock-traveler">Sei in viaggio? Aggiorna →</button></div>` : ''}
+      </div>`;
+
+    const trailChk = $('live-trail-chk');
+    if (trailChk) trailChk.onchange = () => {
+      liveCfg.showTrail = trailChk.checked;
+      saveLiveCfg();
+      renderLiveOnMap();
+    };
+    const dRef = $('live-diary-ref');
+    if (dRef) dRef.onclick = () => fetchLiveGist(activeLiveGistId(), { silent: false, fly: false });
+    body.querySelectorAll('.live-diary-item').forEach(el => {
+      el.onclick = e => {
+        if (e.target.closest('.live-diary-del')) return;
+        const item = hist[Number(el.dataset.didx)];
+        if (item) { closeLiveModal(); flyToLivePoint(item); }
+      };
+    });
+    body.querySelectorAll('.live-diary-del').forEach(btn => {
+      btn.onclick = async e => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.del);
+        const nextHist = hist.filter((_, i) => i !== idx);
+        const nextPayload = {
+          v: 1,
+          updatedAt: new Date().toISOString(),
+          current: nextHist[0] || null,
+          history: nextHist
+        };
+        try {
+          await pushLiveGist(liveCfg.token, liveCfg.gistId, nextPayload);
+          liveData = nextPayload;
+          saveLiveCache(liveData);
+          renderLiveOnMap();
+          renderLiveModal();
+          showToast('Check-in eliminato', 1800);
+        } catch (err) {
+          showToast(err.message || 'Errore eliminazione', 2600);
+        }
+      };
+    });
+    const unlock = $('live-unlock-traveler');
+    if (unlock) unlock.onclick = () => { liveShowAllTabs = true; liveActiveTab = 'post'; renderLiveModal(); };
+    return;
+  }
+
+  // Tab: setup / Link Famiglia
+  eyebrow.textContent = '100% gratis · GitHub Gist segreto';
+  if (isConfigured) {
+    const famUrl = buildFamilyLiveUrl(liveCfg.gistId);
+    const isFileProto = location.protocol === 'file:';
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="live-setup-box active">
+          <strong style="color:var(--accent)">✅ Link fisso per la famiglia attivo!</strong>
+          <span>Manda questo link una sola volta alla famiglia su WhatsApp: gli basterà aprirlo o ricaricarlo per vedere in diretta dove siete e cosa state facendo (senza alcun login).</span>
+          <div class="live-url-box" id="live-fam-url">${esc(famUrl)}</div>
+          ${isFileProto ? '<div class="live-hint" style="color:var(--vermilion)">⚠️ Stai aprendo il file in locale: carica prima la pagina su GitHub Pages, poi copia il link da lì!</div>' : ''}
+          <div style="display:flex;gap:7px">
+            <button type="button" class="btn-sm primary" id="live-copy-fam" style="flex:1;justify-content:center">📋 Copia link Famiglia</button>
+            <button type="button" class="btn-sm" id="live-wa-fam" style="flex:1;justify-content:center">💬 Invia link</button>
+          </div>
+        </div>
+        <div class="live-setup-box">
+          <div class="live-lbl">Gist ID (per collegare un 2° telefono)</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <div class="live-url-box" style="flex:1;padding:6px 9px">${esc(liveCfg.gistId)}</div>
+            <button type="button" class="btn-sm" id="live-copy-gid">Copia ID</button>
+          </div>
+          <div class="live-hint">Il tuo token GitHub resta salvato <strong>solo sul tuo telefono</strong> (non è mai incluso nel link famiglia né in «Condividi link»).</div>
+        </div>
+        <button type="button" class="btn-sm" id="live-disconnect" style="justify-content:center;color:var(--warn)">Scollega questo telefono</button>
+      </div>`;
+    $('live-copy-fam').onclick = () => copyText(famUrl, 'Link fisso Famiglia copiato!');
+    $('live-wa-fam').onclick = () => {
+      const msg = `🇯🇵 Segui il nostro viaggio in Giappone in diretta su questa mappa (puoi salvarla nei preferiti!):\n${famUrl}`;
+      if (navigator.share && !isFileProto) {
+        navigator.share({ title: 'Viaggio in Giappone · Live', text: msg, url: famUrl }).catch(() => copyText(msg, 'Messaggio copiato'));
+      } else {
+        copyText(msg, 'Messaggio con link Famiglia copiato!');
+      }
+    };
+    $('live-copy-gid').onclick = () => copyText(liveCfg.gistId, 'Gist ID copiato');
+    $('live-disconnect').onclick = () => {
+      liveCfg.token = '';
+      liveCfg.gistId = '';
+      saveLiveCfg();
+      syncLiveButtons();
+      renderLiveModal();
+      showToast('Token rimosso da questo telefono', 2000);
+    };
+  } else {
+    const ghTokenUrl = 'https://github.com/settings/tokens/new?scopes=gist&description=Giappone+Live+Famiglia';
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="live-setup-box">
+          <strong style="color:var(--ink)">Configurazione unica (gratis · 1 minuto)</strong>
+          <div class="live-step"><span class="live-step-n">1</span><div>Tocca il pulsante qui sotto su GitHub: la casella <strong>gist</strong> è già spuntata. Scegli scadenza <strong>60 days</strong>, scorri in fondo, tocca <strong>Generate token</strong> e copia il codice (<code>ghp_...</code>).</div></div>
+          <a class="btn-sm indigo" href="${ghTokenUrl}" target="_blank" rel="noopener" style="width:100%;justify-content:center">🔑 Apri GitHub e crea token (solo gist) ↗</a>
+          <div class="live-step"><span class="live-step-n">2</span><div>Incolla qui il token (resta privato sul tuo telefono):</div></div>
+          <input id="live-token-inp" class="live-inp" type="password" autocomplete="off" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+          <details style="font-size:.77rem;color:var(--ink-2)">
+            <summary style="cursor:pointer;font-weight:700">Hai già un Gist ID? (es. 2° telefono)</summary>
+            <input id="live-gid-inp" class="live-inp" type="text" autocomplete="off" placeholder="Incolla Gist ID esistente (opzionale)" style="margin-top:6px" value="${esc(liveViewingGistId)}">
+          </details>
+          <button type="button" class="btn-sm primary" id="live-btn-activate" style="width:100%;justify-content:center;padding:10px 12px" ${liveBusy ? 'disabled' : ''}>${liveBusy ? 'Creazione link...' : '✨ Attiva Live Famiglia (crea link fisso)'}</button>
+        </div>
+        <div class="live-hint">Il Gist creato è <strong>segreto (non indicizzato)</strong>: solo chi ha il link può vedere la posizione. Il token ha permesso limitato solo ai Gist (nessun accesso ai tuoi repository) e non viene mai condiviso.</div>
+      </div>`;
+    $('live-btn-activate').onclick = async () => {
+      if (liveBusy) return;
+      const tok = ($('live-token-inp').value || '').trim();
+      const existingGid = ($('live-gid-inp') ? $('live-gid-inp').value : '').trim();
+      if (!tok) { showToast('Incolla prima il token GitHub (ghp_...)', 2400); return; }
+      liveBusy = true;
+      $('live-btn-activate').disabled = true;
+      $('live-btn-activate').textContent = 'Connessione a GitHub...';
+      try {
+        let gid = existingGid;
+        if (gid) {
+          const ok = await fetchLiveGist(gid, { silent: true, fly: false });
+          if (!ok) throw new Error('Gist ID non trovato. Lascia vuoto per crearne uno nuovo!');
+        } else {
+          const created = await createLiveGist(tok);
+          gid = created.id;
+        }
+        liveCfg.token = tok;
+        liveCfg.gistId = gid;
+        saveLiveCfg();
+        liveFamilyMode = false;
+        showToast('✅ Live Famiglia attivato! Ora copia il link fisso.', 3200);
+        renderLiveModal();
+      } catch (err) {
+        showToast(err.message || 'Impossibile attivare Live Famiglia', 3400);
+      } finally {
+        liveBusy = false;
+        if (!$('live-modal').hidden) renderLiveModal();
+      }
+    };
+  }
+}
+
+function initLiveFamiglia() {
+  if ($('btn-live')) $('btn-live').onclick = () => openLiveModal();
+  if ($('btn-map-live')) $('btn-map-live').onclick = () => openLiveModal();
+  if ($('map-live-btn')) $('map-live-btn').onclick = () => openLiveModal();
+
+  // Keep #live-banner out of the way whenever #map-card or #map-filter-sheet opens
+  ['map-card', 'map-filter-sheet'].forEach(id => {
+    const el = $(id);
+    if (el && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(syncLiveBannerVisibility).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  });
+
+  // 1. Check ?live=<GIST_ID> or ?famiglia=<GIST_ID>
+  const params = new URLSearchParams(location.search || '');
+  const qGist = (params.get('live') || params.get('famiglia') || '').trim();
+  if (qGist && /^[A-Za-z0-9_-]{8,64}$/.test(qGist)) {
+    liveViewingGistId = qGist;
+    if (!liveCfg.token) liveFamilyMode = true;
+  }
+
+  // 2. Check #live=<snapshot> zero-setup WhatsApp link
+  const snapM = (location.hash || '').match(/^#live=([A-Za-z0-9_-]+)$/);
+  if (snapM) {
+    try {
+      const entry = parseLiveEntryFromSnapshot(decodeSyncPayload(snapM[1]));
+      if (entry) {
+        const prevHist = (liveData && Array.isArray(liveData.history)) ? liveData.history.filter(x => x.id !== entry.id) : [];
+        liveData = { v: 1, updatedAt: entry.ts, current: entry, history: [entry, ...prevHist].slice(0, 60) };
+        saveLiveCache(liveData);
+        if (!liveCfg.token) liveFamilyMode = true;
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  renderLiveOnMap();
+
+  const gid = activeLiveGistId();
+  if (gid) {
+    fetchLiveGist(gid, { silent: true, fly: !!liveViewingGistId }).then(ok => {
+      if (ok && liveViewingGistId && liveData && liveData.current) {
+        if (isMobileLayout() && activeView !== 'mappa') setView('mappa');
+      }
+    });
+    if (livePollTimer) clearInterval(livePollTimer);
+    livePollTimer = setInterval(() => {
+      if (!document.hidden && activeLiveGistId()) fetchLiveGist(activeLiveGistId(), { silent: true, fly: false });
+    }, 90000);
+  } else if (snapM && liveData && liveData.current) {
+    flyToLivePoint(liveData.current);
+  }
+}
+
 syncModeUI();
 syncAgendaBadge();
 applyFilter(true);
+initLiveFamiglia();
 const activeChipEl = $('chips').querySelector('button.on');
 if (activeChipEl && current !== 'Tutte') {
   try { activeChipEl.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
